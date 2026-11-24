@@ -154,7 +154,23 @@
       "empty": "No commands added\nClick below\n\"Delete\", \"Add\", \"Replace\"\nto add"
     },
     "organize": {
-      "target": "Please select target folder"
+      "tip1": "<b>Top folder:</b> Move files to the top parent folder except the disk root directory",
+      "tip2": "<b>Delete checked:</b> Delete checked files to recycle bin",
+      "tip3": "<b>Delete empty folder:</b> Delete all empty folders in the selected folders to recycle bin",
+      "target": "Please select target folder",
+      "group": "By group",
+      "groupFolder": "Group folders",
+      "type": "By type",
+      "typeFolder": "Type folders",
+      "date": "By date",
+      "top": "By top folder",
+      "ymd": "YMD",
+      "ym": "YM",
+      "y": "Y",
+      "m": "M",
+      "deleteChecked": "Checked",
+      "deleteEmpty": "Empty folder",
+      "apply": "Apply"
     },
     "digit": "digits",
     "start": "start",
@@ -163,7 +179,9 @@
     "append": "Append Mode",
     "addFile": "Add file",
     "selectFolder": "Select folder",
-    "apply": "Apply"
+    "apply": "Apply",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "content": {
     "origin": "Origin",

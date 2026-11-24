@@ -23,7 +23,7 @@ class _SettingViewState extends State<SettingView> {
   @override
   Widget build(BuildContext context) {
     ThemeData theme = Theme.of(context);
-    return EasyDialog(
+    return BaseDialog(
       width: MediaQuery.of(context).size.width * .6,
       child: SideAnchorNav(
         controller: _controller,
@@ -31,6 +31,7 @@ class _SettingViewState extends State<SettingView> {
             .map((e) => SideTabView(label: e.label, child: e.view))
             .toList(),
         style: SideTabStyle(
+          showIndicator: false,
           labelStyle: theme.textTheme.bodyMedium,
           tabMouseCursor: SystemMouseCursors.click,
           tabBarWidth: AppNumber.settingTab,

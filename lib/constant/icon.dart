@@ -42,6 +42,7 @@ class AppIcons {
   static const String success = '${basePath}success.svg';
   static const String swap = '${basePath}swap.svg';
   static const String today = '${basePath}today.svg';
+  static const String trash = '${basePath}trash.svg';
   static const String tv = '${basePath}tv.svg';
   static const String typeAscending = '${basePath}type-ascending.svg';
   static const String typeDescending = '${basePath}type-descending.svg';

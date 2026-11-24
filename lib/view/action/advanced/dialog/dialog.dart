@@ -30,7 +30,7 @@ class _AdvanceActionDialogState extends State<AdvanceActionDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return EasyDialog(
+    return BaseDialog(
       width: AppNumber.dialog,
       child: LayoutBuilder(
         builder: (context, constraints) {

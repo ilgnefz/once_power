@@ -13,7 +13,7 @@ class CaseGroup extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: EdgeInsets.only(
-        left: AppNumber.paddingSmall,
+        left: AppNumber.paddingSmall + 2,
         right: AppNumber.padding,
       ),
       child: Row(

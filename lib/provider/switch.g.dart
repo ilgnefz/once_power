@@ -113,6 +113,58 @@ abstract class _$CurrentDate extends $Notifier<DateType> {
   }
 }
 
+@ProviderFor(CurrentOrganize)
+final currentOrganizeProvider = CurrentOrganizeProvider._();
+
+final class CurrentOrganizeProvider
+    extends $NotifierProvider<CurrentOrganize, OrganizeMode> {
+  CurrentOrganizeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'currentOrganizeProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$currentOrganizeHash();
+
+  @$internal
+  @override
+  CurrentOrganize create() => CurrentOrganize();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(OrganizeMode value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<OrganizeMode>(value),
+    );
+  }
+}
+
+String _$currentOrganizeHash() => r'dca6a28d665d56a9b77764289c4ee58fd3dee544';
+
+abstract class _$CurrentOrganize extends $Notifier<OrganizeMode> {
+  OrganizeMode build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<OrganizeMode, OrganizeMode>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<OrganizeMode, OrganizeMode>,
+              OrganizeMode,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(CurrentTheme)
 final currentThemeProvider = CurrentThemeProvider._();
 

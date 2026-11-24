@@ -148,7 +148,23 @@ class AppL10n {
   static const String okExist = 'action.advance.common.okExist';
 
   /* ---------- Action Organize ---------- */
+  static const String tip1 = 'action.organize.tip1';
+  static const String tip2 = 'action.organize.tip2';
+  static const String tip3 = 'action.organize.tip3';
   static const String target = 'action.organize.target';
+  static const String byGroup = 'action.organize.group';
+  static const String groupFolder = 'action.organize.groupFolder';
+  static const String byType = 'action.organize.type';
+  static const String typeFolder = 'action.organize.typeFolder';
+  static const String byDate = 'action.organize.date';
+  static const String topFolder = 'action.organize.top';
+  static const String yMD = 'action.organize.ymd';
+  static const String yM = 'action.organize.ym';
+  static const String y = 'action.organize.y';
+  static const String m = 'action.organize.m';
+  static const String deleteChecked = 'action.organize.deleteChecked';
+  static const String deleteEmpty = 'action.organize.deleteEmpty';
+  static const String applyOrganize = 'action.organize.apply';
 
   /* ---------- Action Common ---------- */
   static const String digit = 'action.digit';
@@ -159,6 +175,8 @@ class AppL10n {
   static const String addFile = 'action.addFile';
   static const String selectFolder = 'action.selectFolder';
   static const String apply = 'action.apply';
+  static const String dialogSave = 'action.save';
+  static const String dialogCancel = 'action.cancel';
 
   /* ---------- Content ---------- */
   static const String originName = 'content.origin';

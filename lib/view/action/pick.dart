@@ -6,15 +6,14 @@ import 'package:once_power/widget/base/button.dart';
 import 'package:once_power/widget/base/text.dart';
 
 class PickerGroup extends StatelessWidget {
-  const PickerGroup({super.key});
+  const PickerGroup({super.key, this.isOrganize = false});
+
+  final bool isOrganize;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(
-        left: AppNumber.paddingMedium,
-        right: AppNumber.padding,
-      ),
+      padding: .symmetric(horizontal: AppNumber.padding),
       child: Row(
         children: [
           EasyButton(label: context.tr(AppL10n.addFile), onPressed: () {}),
@@ -27,7 +26,10 @@ class PickerGroup extends StatelessWidget {
               enabledMouseCursor: SystemMouseCursors.click,
             ),
             onPressed: () {},
-            child: BaseText(context.tr(AppL10n.apply), color: Colors.white),
+            child: BaseText(
+              context.tr(isOrganize ? AppL10n.applyOrganize : AppL10n.apply),
+              color: Colors.white,
+            ),
           ),
         ],
       ),

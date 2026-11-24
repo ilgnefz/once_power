@@ -1,7 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 
-class const EasyDialog({
+import 'text.dart';
+
+class const BaseDialog({
   super.key,
   required final Widget child,
   final double width = AppNumber.dialog,
@@ -27,6 +31,59 @@ class const EasyDialog({
             borderRadius: .circular(AppNumber.radius),
             child: child,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class const EasyDialog({
+  super.key,
+  required final String title,
+  required final Widget child,
+  final EdgeInsets? padding,
+  required final void Function() onSave,
+  final void Function()? onCancel,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return BaseDialog(
+      child: Padding(
+        padding: const .symmetric(vertical: AppNumber.padding),
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            SizedBox(
+              height: AppNumber.widgetHeight,
+              child: BaseText(title, fontSize: 16),
+            ),
+            const SizedBox(height: AppNumber.spaceMedium),
+            padding == null ? child : Padding(padding: padding!, child: child),
+            const SizedBox(height: AppNumber.space),
+            Padding(
+              padding: const .symmetric(horizontal: AppNumber.padding),
+              child: OverflowBar(
+                alignment: .end,
+                spacing: AppNumber.spaceSmall,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      onCancel?.call();
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(context.tr(AppL10n.dialogCancel)),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      onSave();
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(context.tr(AppL10n.dialogSave)),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
