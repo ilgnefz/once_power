@@ -1,7 +1,7 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:once_power/constant/icon.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/app.dart';
@@ -33,8 +33,9 @@ class EmptyView extends ConsumerWidget {
             child: Center(
               key: ValueKey(viewInfo),
               child: BaseIcon(
-                icon: viewInfo ? null : Icons.drive_folder_upload_rounded,
-                svg: viewInfo ? AppIcons.image : null,
+                icon: viewInfo
+                    ? CupertinoIcons.photo_fill
+                    : Icons.drive_folder_upload_rounded,
                 size: 88,
                 color: color,
               ),

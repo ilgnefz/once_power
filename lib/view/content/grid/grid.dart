@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/core/context_menu.dart';
 import 'package:once_power/core/dialog.dart';
 import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/controller.dart';
@@ -44,7 +45,9 @@ class ContentGridView extends ConsumerWidget {
       mainAxisSpacing: 4,
       crossAxisSpacing: 4,
       onDoubleTap: (int i) => showPreviewView(context, i),
-      onSecondaryTap: (index, globalPosition) {},
+      // 右键哪一格就用哪一格的菜单（同 list：按当前文件生成条目）。
+      onSecondaryTap: (int index, Offset globalPosition) =>
+          showRightContextMenu(context, ref, globalPosition, index, files),
       itemKeyBuilder: (index) => ValueKey<String>(files[index].id),
       itemId: (index) => files[index].id,
       itemBuilder: (_, int index, bool _) =>

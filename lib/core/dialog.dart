@@ -37,7 +37,20 @@ void showPreviewView(BuildContext context, int index) {
   //   ),
   // );
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (context) => PreviewView(index: index)),
+    PageRouteBuilder<void>(
+      opaque: false,
+      barrierColor: Colors.black54,
+      transitionDuration: const Duration(milliseconds: 200),
+      reverseTransitionDuration: const Duration(milliseconds: 150),
+      pageBuilder: (context, animation, secondaryAnimation) =>
+          PreviewView(index: index),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        return FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+          child: child,
+        );
+      },
+    ),
   );
 }
 

@@ -210,6 +210,42 @@ class AppL10n {
   static const String archive = 'content.type.archive';
   static const String typeOther = 'content.type.other';
 
+  /* ---------- Content ContextMenu ---------- */
+  static const String menuLocal = 'content.menu.local';
+  static const String menuMatch = 'content.menu.match';
+  static const String menuModify = 'content.menu.modify';
+  static const String menuDate = 'content.menu.date';
+  static const String menuAll = 'content.menu.all';
+  static const String menuMove = 'content.menu.move';
+  static const String menuFirst = 'content.menu.first';
+  static const String menuMiddle = 'content.menu.middle';
+  static const String menuLast = 'content.menu.last';
+  static const String menuStash = 'content.menu.stash';
+  static const String menuRestore = 'content.menu.restore';
+  static const String menuFront = 'content.menu.front';
+  static const String menuBehind = 'content.menu.behind';
+  static const String menuPath = 'content.menu.path';
+  static const String menuGroup = 'content.menu.group';
+  static const String menuAutoGroup = 'content.menu.autoGroup';
+  static const String menuRuleGroup = 'content.menu.ruleGroup';
+  static const String menuRule = 'content.menu.rule';
+  static const String menuEdit = 'content.menu.edit';
+  static const String menuAutoDateTitle = 'content.menu.autoDate.title';
+  static const String menuAutoDateYear = 'content.menu.autoDate.year';
+  static const String menuAutoDateMonth = 'content.menu.autoDate.month';
+  static const String menuAutoDateDay = 'content.menu.autoDate.day';
+  static const String menuAutoDateWeek = 'content.menu.autoDate.week';
+  static const String menuCheck = 'content.menu.check';
+  static const String menuUncheck = 'content.menu.uncheck';
+  static const String menuBatchSelect = 'content.menu.batchSelect';
+  static const String menuSameGroup = 'content.menu.sameGroup';
+  static const String menuSameType = 'content.menu.sameType';
+  static const String menuSameFolder = 'content.menu.sameFolder';
+  static const String menuRemove = 'content.menu.remove';
+  static const String menuBatchRemove = 'content.menu.batchRemove';
+  static const String menuToggle = 'content.menu.toggle';
+  static const String menuCancel = 'content.menu.cancel';
+
   /* ---------- Bottom ---------- */
   static const String save = 'bottom.save';
   static const String view = 'bottom.view';

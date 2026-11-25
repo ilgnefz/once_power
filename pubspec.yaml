@@ -50,6 +50,8 @@ dependencies:
     path: E:/Workspace/FlutterPackages/flutter_anchored_overlay
   flutter_color_picker:
     path: E:/Workspace/FlutterPackages/flutter_color_picker
+  flutter_context_menu:
+    path: E:/Workspace/FlutterPackages/flutter_context_menu
   flutter_dropdown:
     path: E:/Workspace/FlutterPackages/flutter_dropdown
   flutter_avif: ^3.1.0

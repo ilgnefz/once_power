@@ -29,6 +29,7 @@ import 'provider/value.dart';
 // TODO: 输入框日期可以选择
 // TODO: 序列类型：罗马数字、中文
 // TODO: 滑动时bottom添加个快速到顶部的按钮
+// TODO: 统计重命名文件个数和次数
 
 Future<void> main(List<String> args) async {
   await AppConfig.init(args);

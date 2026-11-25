@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/core/context_menu.dart';
 import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/controller.dart';
 import 'package:once_power/provider/file.dart';
@@ -21,7 +22,8 @@ class ContentListView extends ConsumerWidget {
       padding: .only(right: AppNumber.padding),
       itemExtent: AppNumber.topHeight,
       itemCount: files.length,
-      onSecondaryTap: (index, globalPosition) {},
+      onSecondaryTap: (int index, Offset globalPosition) =>
+          showRightContextMenu(context, ref, globalPosition, index, files),
       itemKeyBuilder: (index) => ValueKey<String>(files[index].id),
       itemId: (int index) => files[index].id,
       itemBuilder: (_, index, _) => ContentListItem(file: files[index]),

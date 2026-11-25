@@ -20,6 +20,9 @@ class ContentView extends StatelessWidget {
       children: [
         const RepaintBoundary(child: ContentTop()),
         Expanded(
+          // 空白处（空态、列表末尾的留白）右键：只有这一份通用菜单。
+          // 行 / 格子里各自有自己的菜单，由 onSecondaryTap 自己弹
+          // （内层手势先赢，这里不会再触发）。
           child: Consumer(
             builder: (BuildContext context, WidgetRef ref, Widget? child) {
               return DropTarget(
@@ -27,7 +30,9 @@ class ContentView extends StatelessWidget {
                   builder: (BuildContext context) {
                     List<FileInfo> files = ref.watch(fileListProvider);
                     if (files.isEmpty) return EmptyView();
-                    if (ref.watch(isViewModeProvider)) return ContentGridView();
+                    if (ref.watch(isViewModeProvider)) {
+                      return ContentGridView();
+                    }
                     return ContentListView();
                   },
                 ),

@@ -66,7 +66,7 @@ class const EasyAnchoredDropdown<T extends Object>({
       items: items ?? [],
       itemStyle: DropdownItemStyle.of(context).copyWith(
         width: const DropdownWidth.fixed(120.0),
-        // maxHeight: MediaQuery.of(context).size.height * .9,
+        maxHeight: MediaQuery.of(context).size.height * .9,
         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderColor: Theme.of(context)
             .inputDecorationTheme

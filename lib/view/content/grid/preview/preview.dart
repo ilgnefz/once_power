@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/model/file.dart';
@@ -63,14 +64,14 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_left_rounded),
+                  icon: const Icon(CupertinoIcons.chevron_back),
                   onPressed: prev,
                 ),
               ),
               Align(
                 alignment: Alignment.centerRight,
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_right_rounded),
+                  icon: const Icon(CupertinoIcons.chevron_forward),
                   onPressed: next,
                 ),
               ),
