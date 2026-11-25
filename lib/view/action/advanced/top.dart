@@ -16,7 +16,7 @@ class AdvancedTop extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          OneLineText(
+          BaseText(
             context.tr(AppL10n.presetTotal, namedArgs: {'count': '0'}),
             fontSize: 13,
             color: Colors.grey,

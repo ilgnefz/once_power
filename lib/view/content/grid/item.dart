@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/model/file.dart';
 import 'package:once_power/view/content/grid/image.dart';
-import 'package:once_power/widget/base/advance_text/advance_text.dart';
+import 'package:once_power/widget/base/text.dart';
 
 class ContentGridItem extends ConsumerWidget {
   const ContentGridItem({super.key, required this.file});
@@ -36,7 +36,7 @@ class ContentGridItem extends ConsumerWidget {
               right: AppNumber.spaceSmall,
               bottom: AppNumber.spaceSmall,
             ),
-            child: AdvanceText.rich(
+            child: EasyAdvanceRichText(
               TextSpan(
                 children: <InlineSpan>[
                   TextSpan(
@@ -58,6 +58,11 @@ class ContentGridItem extends ConsumerWidget {
                 ],
               ),
               maxLines: 2,
+              style: textStyle.copyWith(
+                color: file.name == file.newName
+                    ? Colors.grey
+                    : theme.colorScheme.primary,
+              ),
             ),
           ),
         ],

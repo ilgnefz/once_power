@@ -9,6 +9,8 @@ class const BaseDialog({
   super.key,
   required final Widget child,
   final double width = AppNumber.dialog,
+  final double? minWidth,
+  final double? maxWidth,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -19,11 +21,11 @@ class const BaseDialog({
           maxHeight: MediaQuery.of(context).size.height * 0.95,
           // UnconstrainedBox 会把父级约束全部解除；只给 minWidth 的话
           // maxWidth 仍是 infinity，内部 Row + Expanded 会抛
-          // 「RenderFlex ... incoming width constraints are unbounded」，
+          // 「RenderFlex ... incoming width constraints are unbounded」,
           // 后续 hit test / hover 回调再抛异常就会污染 MouseTracker 状态。
-          minWidth: width,
-          maxWidth: width,
-        ),
+          minWidth: minWidth ?? width,
+          maxWidth: maxWidth ?? width,
+        ).normalize(),
         child: Material(
           borderRadius: .circular(AppNumber.radius),
           color: theme.scaffoldBackgroundColor,

@@ -35,6 +35,7 @@ class ContentGridView extends ConsumerWidget {
     final List<FileInfo> files = all.where(_isImage).toList();
     return MultiSelectReorder.grid(
       controller: ref.watch(selectionControllerProvider),
+      scrollController: ref.watch(contentScrollProvider).grid,
       padding: .only(right: AppNumber.padding),
       itemCount: files.length,
       maxCellWidth: AppNumber.gridCellWidth,

@@ -221,6 +221,17 @@ class IsHiddenUnit extends _$IsHiddenUnit {
 }
 
 @riverpod
+class IsEllipsisMiddle extends _$IsEllipsisMiddle {
+  @override
+  bool build() => StorageService.getBoolDefault(AppKeys.isEllipsisMiddle);
+
+  void toggle() {
+    state = !state;
+    unawaited(StorageService.setBool(AppKeys.isEllipsisMiddle, state));
+  }
+}
+
+@riverpod
 class IsLightSync extends _$IsLightSync {
   @override
   bool build() => StorageService.getBoolDefault(AppKeys.isLightSync);

@@ -1,4 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/provider/toggle.dart';
+
+import 'advance_text/advance_text.dart';
 
 class const BaseText(
   final String data, {
@@ -29,13 +33,12 @@ class const BaseText(
   }
 }
 
-class OneLineText extends StatelessWidget {
-  const OneLineText(this.data, {super.key, this.color, this.fontSize});
-
-  final String data;
-  final Color? color;
-  final double? fontSize;
-
+class const OneLineText(
+  final String data, {
+  super.key,
+  final Color? color,
+  final double? fontSize,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -47,6 +50,40 @@ class OneLineText extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
+    );
+  }
+}
+
+class const EasyAdvanceText(
+  final String data, {
+  super.key,
+  final int maxLines = 1,
+  final TextStyle? style,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AdvanceText(
+      data,
+      maxLines: maxLines,
+      ellipsisPosition: ref.watch(isEllipsisMiddleProvider) ? .middle : .end,
+      style: style,
+    );
+  }
+}
+
+class const EasyAdvanceRichText(
+  final InlineSpan richText, {
+  super.key,
+  final int maxLines = 1,
+  final TextStyle? style,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AdvanceText.rich(
+      richText,
+      maxLines: maxLines,
+      ellipsisPosition: ref.watch(isEllipsisMiddleProvider) ? .middle : .end,
+      style: style,
     );
   }
 }

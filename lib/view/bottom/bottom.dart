@@ -6,6 +6,7 @@ import 'package:once_power/view/bottom/csv.dart';
 import 'package:once_power/view/bottom/export.dart';
 import 'package:once_power/view/bottom/progress.dart';
 import 'package:once_power/view/bottom/setting.dart';
+import 'package:once_power/view/bottom/top.dart';
 import 'package:once_power/view/bottom/view.dart';
 
 import 'date.dart';
@@ -46,8 +47,10 @@ class BottomView extends ConsumerWidget {
           SettingButton(),
           UndoButton(),
           Spacer(),
+          ListTopButton(),
+          SizedBox(width: AppNumber.spaceSmall),
           ProgressButton(),
-          SizedBox(width: 8),
+          SizedBox(width: AppNumber.spaceSmall),
           VersionButton(),
         ],
       ),

@@ -12,30 +12,70 @@ class const EasyTextDropdown<T extends Object>({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    double num = 10, gap = 2;
+    final double num = 10, gap = 2;
+    final TextStyle textStyle = TextStyle(
+      fontSize: 14,
+      fontFamily: ThemeConfig.font,
+    );
+    final Color borderColor = Theme.of(context)
+        .inputDecorationTheme
+        .outlineBorder!
+        .color;
     return TextDropdown<T>(
       value: value,
       items: items,
       onChanged: onChanged,
-      textStyle: TextStyle(fontSize: 14, fontFamily: ThemeConfig.font),
-      width: width,
-      height: AppNumber.widgetHeight,
-      maxPanelHeight: AppNumber.widgetHeight * num + gap * (num - 1) + 8,
-      itemGap: gap,
-      radius: AppNumber.radius,
-      borderColor: Theme.of(context).inputDecorationTheme.outlineBorder!.color,
-      style: DropdownStyle.of(context).copyWith(
-        // 与输入框 / 菜单 / tooltip 共用控件底色（同步时跟随页面背景）。
+      fieldStyle: DropdownFieldStyle.of(context).copyWith(
+        width: width,
+        height: AppNumber.widgetHeight,
+        radius: AppNumber.radius,
+        borderColor: borderColor,
+        textStyle: textStyle,
+        padding: .symmetric(horizontal: AppNumber.paddingMedium),
+      ),
+      itemStyle: DropdownItemStyle.of(context).copyWith(
+        radius: AppNumber.radius,
+        borderColor: borderColor,
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+        maxHeight: AppNumber.widgetHeight * num + gap * (num - 1) + 8,
+        itemGap: gap,
+        itemHeight: AppNumber.widgetHeight,
+        itemPadding: .symmetric(horizontal: AppNumber.paddingMedium),
+        textStyle: textStyle,
+      ),
+    );
+  }
+}
+
+class const EasyAnchoredDropdown<T extends Object>({
+  super.key,
+  required final Widget child,
+  required final T value,
+  required final List<AnchoredDropdownItem<T>>? items,
+  final ValueChanged<T>? onChanged,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return AnchoredDropdown<T>(
+      trigger: child,
+      semanticsLabel: null,
+      alignment: .center,
+      reveal: .unfold,
+      value: value,
+      onChanged: onChanged,
+      items: items ?? [],
+      itemStyle: DropdownItemStyle.of(context).copyWith(
+        width: const DropdownWidth.fixed(120.0),
+        // maxHeight: MediaQuery.of(context).size.height * .9,
         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderColor: Theme.of(context)
             .inputDecorationTheme
             .outlineBorder!
             .color,
-        itemHeight: AppNumber.widgetHeight,
+        radius: AppNumber.radius,
+        itemGap: 2,
+        itemHeight: AppNumber.widgetHeight - 4,
         itemPadding: .symmetric(horizontal: AppNumber.paddingMedium),
-        fieldPadding: .symmetric(horizontal: AppNumber.paddingMedium),
-        // radius: AppNumber.radius,
-        // borderColor: Theme.of(context).inputDecorationTheme.outlineBorder!.color,
       ),
     );
   }

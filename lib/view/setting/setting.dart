@@ -24,7 +24,8 @@ class _SettingViewState extends State<SettingView> {
   Widget build(BuildContext context) {
     ThemeData theme = Theme.of(context);
     return BaseDialog(
-      width: MediaQuery.of(context).size.width * .6,
+      minWidth: AppNumber.settingDialog,
+      maxWidth: MediaQuery.of(context).size.width * .6,
       child: SideAnchorNav(
         controller: _controller,
         views: SettingType.values
@@ -33,6 +34,8 @@ class _SettingViewState extends State<SettingView> {
         style: SideTabStyle(
           showIndicator: false,
           labelStyle: theme.textTheme.bodyMedium,
+          selectedColor: theme.colorScheme.primary,
+          selectedTextColor: Colors.white,
           tabMouseCursor: SystemMouseCursors.click,
           tabBarWidth: AppNumber.settingTab,
           tabHeight: AppNumber.topHeight,

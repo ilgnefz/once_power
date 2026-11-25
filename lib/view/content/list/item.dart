@@ -10,6 +10,7 @@ import 'package:once_power/provider/value.dart';
 import 'package:once_power/widget/base/advance_text/advance_text.dart';
 import 'package:once_power/widget/base/checkbox.dart';
 import 'package:once_power/widget/base/icon.dart';
+import 'package:once_power/widget/base/text.dart';
 
 class ContentListItem extends ConsumerWidget {
   const ContentListItem({super.key, required this.file});
@@ -28,10 +29,10 @@ class ContentListItem extends ConsumerWidget {
     TextStyle textStyle = theme.textTheme.labelLarge!.copyWith(fontSize: 13);
     (int, int) flexValues = ref.watch(splitValuesProvider);
 
-    Widget originalLabel = AdvanceText(file.name, style: textStyle);
+    Widget originalLabel = EasyAdvanceText(file.name, style: textStyle);
     Widget newLabel = isOrganize
-        ? AdvanceText(file.folder, style: textStyle)
-        : AdvanceText(
+        ? EasyAdvanceText(file.folder, style: textStyle)
+        : EasyAdvanceText(
             file.newName,
             style: textStyle.copyWith(
               color: color(theme, file.name == file.newName),

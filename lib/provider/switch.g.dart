@@ -165,6 +165,58 @@ abstract class _$CurrentOrganize extends $Notifier<OrganizeMode> {
   }
 }
 
+@ProviderFor(CurrentSort)
+final currentSortProvider = CurrentSortProvider._();
+
+final class CurrentSortProvider
+    extends $NotifierProvider<CurrentSort, SortType> {
+  CurrentSortProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'currentSortProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$currentSortHash();
+
+  @$internal
+  @override
+  CurrentSort create() => CurrentSort();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SortType value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SortType>(value),
+    );
+  }
+}
+
+String _$currentSortHash() => r'5201bbff8d1e91693db5c66316524e91af29ecc1';
+
+abstract class _$CurrentSort extends $Notifier<SortType> {
+  SortType build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<SortType, SortType>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<SortType, SortType>,
+              SortType,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(CurrentTheme)
 final currentThemeProvider = CurrentThemeProvider._();
 

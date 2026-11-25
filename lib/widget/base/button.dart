@@ -51,7 +51,7 @@ class const DeleteButton({
   Widget build(BuildContext context) {
     return Material(
       borderRadius: .circular(AppNumber.widgetHeight),
-      color: Colors.red.withValues(alpha: .2),
+      color: Colors.red.withValues(alpha: .1),
       clipBehavior: .hardEdge,
       child: Ink(
         child: InkWell(

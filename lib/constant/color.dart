@@ -15,7 +15,7 @@ class AppColors {
   ///
   /// 第一个是默认值，就是 Material 3 基线紫 #6750A4 —— 整套主题色由它派生出
   /// 明暗两套 `ColorScheme`（见 `ThemeConfig.colorScheme`），除了这里和
-  /// `DropdownStyle.dark()` 之类需要硬编码表面色的地方，界面里不该再出现
+  /// `DropdownItemStyle.dark()` 之类需要硬编码表面色的地方，界面里不该再出现
   /// 强调色的字面量。
   static const List<int> themeSeeds = <int>[
     0xFF6750A4,

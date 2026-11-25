@@ -193,6 +193,23 @@
     "empty2": "Drag images/videos/folder here",
     "loading": "Loading...",
     "error": "Image loading failed",
+    "sort": {
+      "default": "Default",
+      "nameAscending": "Name",
+      "nameDescending": "Name",
+      "dateAscending": "Date",
+      "dateDescending": "Date",
+      "typeAscending": "Type",
+      "typeDescending": "Type",
+      "checkAscending": "Selected",
+      "checkDescending": "Selected",
+      "sizeAscending": "Size",
+      "sizeDescending": "Size",
+      "groupAscending": "Group",
+      "groupDescending": "Group",
+      "folderAscending": "Folder",
+      "folderDescending": "Folder"
+    },
     "type": {
       "image": "Image",
       "video": "Video",
@@ -220,6 +237,7 @@
       "self": "Add the folder itself when adding its subfolder",
       "swapLabel": "Swap new and old name positions",
       "hiddenUnit": "Hidden unit",
+      "ellipsis": "Ellipsis in the middle",
       "cancelRename": "Cancel rename on empty",
       "autoRename": "Auto rename on duplicate",
       "autoRenameFormat": "Auto rename format"

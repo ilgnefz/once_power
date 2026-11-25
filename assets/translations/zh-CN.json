@@ -155,8 +155,8 @@
     },
     "organize": {
       "tip1": "<b>顶级文件夹:</b> 将文件移动到除磁盘根目录外的顶级父文件夹中",
-      "tip2": "<b>删除勾选项:</b> 将勾选的文件删除至回收站",
-      "tip3": "<b>删除空文件夹:</b> 删除勾选文件夹下的所有空文件夹",
+      "tip2": "<b>删除选中项:</b> 将选中的文件删除至回收站",
+      "tip3": "<b>删除空文件夹:</b> 删除选中文件夹下的所有空文件夹",
       "target": "请选择目标文件夹",
       "group": "组名分类",
       "groupFolder": "组文件夹",
@@ -168,7 +168,7 @@
       "ym": "年月",
       "y": "年",
       "m": "月",
-      "deleteChecked": "勾选项",
+      "deleteChecked": "选中项",
       "deleteEmpty": "空文件夹",
       "apply": "应用整理"
     },
@@ -193,6 +193,23 @@
     "empty2": "拖动图片视频文件（夹）到这里",
     "loading": "加载中...",
     "error": "图片加载失败",
+    "sort": {
+      "default": "默认排序",
+      "nameAscending": "名称升序",
+      "nameDescending": "名称降序",
+      "dateAscending": "日期升序",
+      "dateDescending": "日期降序",
+      "typeAscending": "类型升序",
+      "typeDescending": "类型降序",
+      "checkAscending": "选择升序",
+      "checkDescending": "选择降序",
+      "sizeAscending": "大小升序",
+      "sizeDescending": "大小降序",
+      "groupAscending": "组升序",
+      "groupDescending": "组降序",
+      "folderAscending": "文件夹升",
+      "folderDescending": "文件夹降"
+    },
     "type": {
       "image": "图片",
       "video": "视频",
@@ -220,6 +237,7 @@
       "self": "添加子文件夹时添加文件夹本身",
       "swapLabel": "交换新旧名称位置",
       "hiddenUnit": "隐藏单位",
+      "ellipsis": "在文本中间省略",
       "cancelRename": "名称为空不重命名",
       "autoRename": "同名时自动重命名",
       "autoRenameFormat": "自动重命名序列格式"

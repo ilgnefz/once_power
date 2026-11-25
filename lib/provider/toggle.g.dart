@@ -984,6 +984,58 @@ abstract class _$IsHiddenUnit extends $Notifier<bool> {
   }
 }
 
+@ProviderFor(IsEllipsisMiddle)
+final isEllipsisMiddleProvider = IsEllipsisMiddleProvider._();
+
+final class IsEllipsisMiddleProvider
+    extends $NotifierProvider<IsEllipsisMiddle, bool> {
+  IsEllipsisMiddleProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'isEllipsisMiddleProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$isEllipsisMiddleHash();
+
+  @$internal
+  @override
+  IsEllipsisMiddle create() => IsEllipsisMiddle();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$isEllipsisMiddleHash() => r'9a57b0f885d80de4b542236129526340d68d4301';
+
+abstract class _$IsEllipsisMiddle extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(IsLightSync)
 final isLightSyncProvider = IsLightSyncProvider._();
 

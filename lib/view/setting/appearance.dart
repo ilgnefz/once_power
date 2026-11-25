@@ -31,6 +31,25 @@ const List<Color> _pickerWheelColors = [
   Color(0xFFFF4D4F),
 ];
 
+/// 给定明暗与种子，算实际生效的 primary。
+///
+/// 色块要预览「真正生效的 primary」，不能只画种子色：深色下种子跟表面
+/// 对比度不够时 ThemeConfig 会回落到 fromSeed 的 tone 80。
+Color _primaryFor(
+  AppearanceSettings appearance,
+  Color seed,
+  Brightness brightness,
+) => ThemeConfig.colorScheme(
+  seed,
+  brightness,
+  background: appearance.backgroundFor(brightness),
+  componentSurface: appearance.componentSurfaceFor(brightness),
+  containerSurface: appearance.containerSurfaceFor(brightness),
+  icon: appearance.iconFor(brightness),
+  outline: appearance.outlineFor(brightness),
+  syncBackground: appearance.syncFor(brightness),
+).scheme.primary;
+
 class AppearanceView extends ConsumerStatefulWidget {
   const AppearanceView({super.key});
 
@@ -42,211 +61,162 @@ class _ThemeViewState extends ConsumerState<AppearanceView> {
   @override
   Widget build(BuildContext context) {
     final AppearanceSettings appearance = ref.watch(appearanceProvider);
-    // 色块要预览「真正生效的 primary」，不能只画种子色：深色下种子跟表面
-    // 对比度不够时 ThemeConfig 会回落到 fromSeed 的 tone 80。
-    final Color lightPrimary = _primaryFor(appearance, Brightness.light);
-    final Color darkPrimary = _primaryFor(appearance, Brightness.dark);
     return SettingCard(
       title: context.tr(AppL10n.appearance),
       children: [
-        GridView(
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            crossAxisSpacing: AppNumber.spaceMedium,
-            childAspectRatio: 3 / 2,
-          ),
-          shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(),
-          children: ThemeType.values.map((e) {
-            final bool selected = appearance.theme == e;
-            final double width = selected ? 2.0 : 1.0;
-            if (e.isSystem) {
-              return SystemThemeCard(
-                lightBorder: selected ? lightPrimary : AppColors.outline,
-                darkBorder: selected ? darkPrimary : AppColors.darkOutline,
-                borderWidth: width,
-                lightPrimary: lightPrimary,
-                darkPrimary: darkPrimary,
-                lightBackground: appearance.lightBackgroundColor,
-                darkBackground: appearance.darkBackgroundColor,
-              );
-            }
-            return ThemeCard(
-              type: e,
-              border: selected
-                  ? Theme.of(context).colorScheme.primary
-                  : e.isDark
-                  ? AppColors.darkOutline
-                  : AppColors.outline,
-              borderWidth: width,
-              lightPrimary: lightPrimary,
-              darkPrimary: darkPrimary,
-              lightBackground: appearance.lightBackgroundColor,
-              darkBackground: appearance.darkBackgroundColor,
-            );
-          }).toList(),
+        _themeGrid(
+          appearance,
+          _primaryFor(appearance, appearance.lightSeedColor, Brightness.light),
+          _primaryFor(appearance, appearance.darkSeedColor, Brightness.dark),
         ),
-        // SizedBox(height: AppNumber.spaceSmall / 2),
-        BaseText(
-          context.tr(AppL10n.light),
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        _ThemeColorMenu(
-          label: context.tr(AppL10n.color),
-          seed: appearance.lightSeed,
-          brightness: Brightness.light,
-          appearance: appearance,
-          onChanged: ref.read(lightThemeColorProvider.notifier).update,
-        ),
-        _ThemeColorMenu(
-          label: context.tr(AppL10n.background),
-          seed: appearance.lightBackground,
-          seeds: AppColors.backgroundSeeds,
-          isBackground: true,
-          brightness: Brightness.light,
-          appearance: appearance,
-          onChanged: ref.read(lightBackgroundColorProvider.notifier).update,
-        ),
-        _ThemeColorMenu(
-          label: context.tr(AppL10n.controlSurface),
-          seed: appearance.lightComponentSurface,
-          seeds: [AppColors.controlSurface.toARGB32()],
-          isBackground: true,
-          brightness: Brightness.light,
-          appearance: appearance,
-          onChanged: ref
-              .read(lightComponentSurfaceColorProvider.notifier)
-              .update,
-        ),
-        _ThemeColorMenu(
-          label: context.tr(AppL10n.containerSurface),
-          seed: appearance.lightContainerSurface,
-          seeds: [AppColors.containerSurface.toARGB32()],
-          isBackground: true,
-          brightness: Brightness.light,
-          appearance: appearance,
-          onChanged: ref
-              .read(lightContainerSurfaceColorProvider.notifier)
-              .update,
-        ),
-        _ThemeColorMenu(
-          label: context.tr(AppL10n.icon),
-          seed: appearance.lightIcon,
-          seeds: [AppColors.icon.toARGB32()],
-          isBackground: true,
-          brightness: Brightness.light,
-          appearance: appearance,
-          onChanged: ref.read(lightIconColorProvider.notifier).update,
-        ),
-        _ThemeColorMenu(
-          label: context.tr(AppL10n.outline),
-          seed: appearance.lightOutline,
-          seeds: [AppColors.outline.toARGB32()],
-          isBackground: true,
-          brightness: Brightness.light,
-          appearance: appearance,
-          onChanged: ref.read(lightOutlineColorProvider.notifier).update,
-        ),
-        SettingMenu.toggle(
-          label: context.tr(AppL10n.sync),
-          value: appearance.lightSync,
-          onChanged: (_) => ref.read(isLightSyncProvider.notifier).toggle(),
-        ),
-        SettingMenu.toggle(
-          label: context.tr(AppL10n.divider),
-          value: appearance.lightTransparent,
-          onChanged: (_) =>
-              ref.read(isLightTransparentProvider.notifier).toggle(),
-        ),
-        BaseText(
-          context.tr(AppL10n.dark),
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        _ThemeColorMenu(
-          label: context.tr(AppL10n.color),
-          seed: appearance.darkSeed,
-          brightness: Brightness.dark,
-          appearance: appearance,
-          onChanged: ref.read(darkThemeColorProvider.notifier).update,
-        ),
-        _ThemeColorMenu(
-          label: context.tr(AppL10n.background),
-          seed: appearance.darkBackground,
-          seeds: AppColors.darkBackgroundSeeds,
-          isBackground: true,
-          brightness: Brightness.dark,
-          appearance: appearance,
-          onChanged: ref.read(darkBackgroundColorProvider.notifier).update,
-        ),
-        _ThemeColorMenu(
-          label: context.tr(AppL10n.controlSurface),
-          seed: appearance.darkComponentSurface,
-          seeds: [AppColors.darkControlSurface.toARGB32()],
-          isBackground: true,
-          brightness: Brightness.dark,
-          appearance: appearance,
-          onChanged: ref
-              .read(darkComponentSurfaceColorProvider.notifier)
-              .update,
-        ),
-        _ThemeColorMenu(
-          label: context.tr(AppL10n.containerSurface),
-          seed: appearance.darkContainerSurface,
-          seeds: [AppColors.darkContainerSurface.toARGB32()],
-          isBackground: true,
-          brightness: Brightness.dark,
-          appearance: appearance,
-          onChanged: ref
-              .read(darkContainerSurfaceColorProvider.notifier)
-              .update,
-        ),
-        _ThemeColorMenu(
-          label: context.tr(AppL10n.icon),
-          seed: appearance.darkIcon,
-          seeds: [AppColors.darkIcon.toARGB32()],
-          isBackground: true,
-          brightness: Brightness.dark,
-          appearance: appearance,
-          onChanged: ref.read(darkIconColorProvider.notifier).update,
-        ),
-        _ThemeColorMenu(
-          label: context.tr(AppL10n.outline),
-          seed: appearance.darkOutline,
-          seeds: [AppColors.darkOutline.toARGB32()],
-          isBackground: true,
-          brightness: Brightness.dark,
-          appearance: appearance,
-          onChanged: ref.read(darkOutlineColorProvider.notifier).update,
-        ),
-        SettingMenu.toggle(
-          label: context.tr(AppL10n.sync),
-          value: appearance.darkSync,
-          onChanged: (_) => ref.read(isDarkSyncProvider.notifier).toggle(),
-        ),
-        SettingMenu.toggle(
-          label: context.tr(AppL10n.divider),
-          value: appearance.darkTransparent,
-          onChanged: (_) =>
-              ref.read(isDarkTransparentProvider.notifier).toggle(),
-        ),
+        ..._modeSettings(appearance, Brightness.light),
+        ..._modeSettings(appearance, Brightness.dark),
       ],
     );
   }
 
-  /// 给定明暗下实际生效的 primary（种子对比度不足时会回落到派生 tone）。
-  static Color _primaryFor(
+  /// 顶部主题卡网格（跟随系统卡 + 浅色 / 深色卡）。
+  Widget _themeGrid(
     AppearanceSettings appearance,
-    Brightness brightness,
-  ) => ThemeConfig.colorScheme(
-    appearance.seedFor(brightness),
-    brightness,
-    background: appearance.backgroundFor(brightness),
-    componentSurface: appearance.componentSurfaceFor(brightness),
-    containerSurface: appearance.containerSurfaceFor(brightness),
-    icon: appearance.iconFor(brightness),
-    outline: appearance.outlineFor(brightness),
-    syncBackground: appearance.syncFor(brightness),
-  ).scheme.primary;
+    Color lightPrimary,
+    Color darkPrimary,
+  ) {
+    return GridView(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: AppNumber.spaceMedium,
+        childAspectRatio: 3 / 2,
+      ),
+      shrinkWrap: true,
+      physics: NeverScrollableScrollPhysics(),
+      children: ThemeType.values.map((e) {
+        final bool selected = appearance.theme == e;
+        final double width = selected ? 2.0 : 1.0;
+        if (e.isSystem) {
+          return SystemThemeCard(
+            lightBorder: selected ? lightPrimary : AppColors.outline,
+            darkBorder: selected ? darkPrimary : AppColors.darkOutline,
+            borderWidth: width,
+            lightPrimary: lightPrimary,
+            darkPrimary: darkPrimary,
+            lightBackground: appearance.lightBackgroundColor,
+            darkBackground: appearance.darkBackgroundColor,
+          );
+        }
+        return ThemeCard(
+          type: e,
+          border: selected
+              ? Theme.of(context).colorScheme.primary
+              : e.isDark
+              ? AppColors.darkOutline
+              : AppColors.outline,
+          borderWidth: width,
+          lightPrimary: lightPrimary,
+          darkPrimary: darkPrimary,
+          lightBackground: appearance.lightBackgroundColor,
+          darkBackground: appearance.darkBackgroundColor,
+        );
+      }).toList(),
+    );
+  }
+
+  /// 一个明暗模式下的全部设置行：标题 + 6 行颜色 + 2 个开关。
+  /// 明暗只有取值和 provider 不同，统一在这里按 [brightness] 选择。
+  List<Widget> _modeSettings(AppearanceSettings a, Brightness brightness) {
+    final bool dark = brightness == Brightness.dark;
+    return [
+      BaseText(
+        context.tr(dark ? AppL10n.dark : AppL10n.light),
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
+      _ThemeColorMenu(
+        label: context.tr(AppL10n.color),
+        seed: dark ? a.darkSeed : a.lightSeed,
+        brightness: brightness,
+        appearance: a,
+        onChanged: dark
+            ? ref.read(darkThemeColorProvider.notifier).update
+            : ref.read(lightThemeColorProvider.notifier).update,
+      ),
+      _ThemeColorMenu(
+        label: context.tr(AppL10n.background),
+        seed: dark ? a.darkBackground : a.lightBackground,
+        seeds: dark ? AppColors.darkBackgroundSeeds : AppColors.backgroundSeeds,
+        isBackground: true,
+        brightness: brightness,
+        appearance: a,
+        onChanged: dark
+            ? ref.read(darkBackgroundColorProvider.notifier).update
+            : ref.read(lightBackgroundColorProvider.notifier).update,
+      ),
+      _ThemeColorMenu(
+        label: context.tr(AppL10n.controlSurface),
+        seed: dark ? a.darkComponentSurface : a.lightComponentSurface,
+        seeds: [
+          dark ? AppColors.darkControlSurface : AppColors.controlSurface,
+        ].map((c) => c.toARGB32()).toList(),
+        isBackground: true,
+        brightness: brightness,
+        appearance: a,
+        onChanged: dark
+            ? ref.read(darkComponentSurfaceColorProvider.notifier).update
+            : ref.read(lightComponentSurfaceColorProvider.notifier).update,
+      ),
+      _ThemeColorMenu(
+        label: context.tr(AppL10n.containerSurface),
+        seed: dark ? a.darkContainerSurface : a.lightContainerSurface,
+        seeds: [
+          dark ? AppColors.darkContainerSurface : AppColors.containerSurface,
+        ].map((c) => c.toARGB32()).toList(),
+        isBackground: true,
+        brightness: brightness,
+        appearance: a,
+        onChanged: dark
+            ? ref.read(darkContainerSurfaceColorProvider.notifier).update
+            : ref.read(lightContainerSurfaceColorProvider.notifier).update,
+      ),
+      _ThemeColorMenu(
+        label: context.tr(AppL10n.icon),
+        seed: dark ? a.darkIcon : a.lightIcon,
+        seeds: [dark ? AppColors.darkIcon : AppColors.icon]
+            .map((c) => c.toARGB32())
+            .toList(),
+        isBackground: true,
+        brightness: brightness,
+        appearance: a,
+        onChanged: dark
+            ? ref.read(darkIconColorProvider.notifier).update
+            : ref.read(lightIconColorProvider.notifier).update,
+      ),
+      _ThemeColorMenu(
+        label: context.tr(AppL10n.outline),
+        seed: dark ? a.darkOutline : a.lightOutline,
+        seeds: [dark ? AppColors.darkOutline : AppColors.outline]
+            .map((c) => c.toARGB32())
+            .toList(),
+        isBackground: true,
+        brightness: brightness,
+        appearance: a,
+        onChanged: dark
+            ? ref.read(darkOutlineColorProvider.notifier).update
+            : ref.read(lightOutlineColorProvider.notifier).update,
+      ),
+      SettingMenu.toggle(
+        label: context.tr(AppL10n.sync),
+        value: dark ? a.darkSync : a.lightSync,
+        onChanged: (_) => dark
+            ? ref.read(isDarkSyncProvider.notifier).toggle()
+            : ref.read(isLightSyncProvider.notifier).toggle(),
+      ),
+      SettingMenu.toggle(
+        label: context.tr(AppL10n.divider),
+        value: dark ? a.darkTransparent : a.lightTransparent,
+        onChanged: (_) => dark
+            ? ref.read(isDarkTransparentProvider.notifier).toggle()
+            : ref.read(isLightTransparentProvider.notifier).toggle(),
+      ),
+    ];
+  }
 }
 
 /// 一行颜色：预设色块 + 自定义取色。
@@ -293,20 +263,8 @@ class _ThemeColorMenu extends StatelessWidget {
                 // 主题色画实际生效的 primary；其他颜色画颜色本身。
                 color: isBackground
                     ? color
-                    : ThemeConfig.colorScheme(
-                        Color(color),
-                        brightness,
-                        background: appearance.backgroundFor(brightness),
-                        componentSurface: appearance.componentSurfaceFor(
-                          brightness,
-                        ),
-                        containerSurface: appearance.containerSurfaceFor(
-                          brightness,
-                        ),
-                        icon: appearance.iconFor(brightness),
-                        outline: appearance.outlineFor(brightness),
-                        syncBackground: appearance.syncFor(brightness),
-                      ).scheme.primary.toARGB32(),
+                    : _primaryFor(appearance, Color(color), brightness)
+                        .toARGB32(),
                 isSelected: seed == color,
                 onTap: () => onChanged(color),
               ),

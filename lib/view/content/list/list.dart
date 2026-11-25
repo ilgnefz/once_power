@@ -17,6 +17,7 @@ class ContentListView extends ConsumerWidget {
     List<FileInfo> files = ref.watch(sortListProvider);
     return MultiSelectReorder.list(
       controller: ref.watch(selectionControllerProvider),
+      scrollController: ref.watch(contentScrollProvider).list,
       padding: .only(right: AppNumber.padding),
       itemExtent: AppNumber.topHeight,
       itemCount: files.length,

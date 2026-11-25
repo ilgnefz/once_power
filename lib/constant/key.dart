@@ -4,6 +4,9 @@ class AppKeys {
   static const String addSubfolder = 'addSubfolder';
   static const String append = 'append';
   static const String autoRename = 'autoRename';
+  static const String autoRenameNum = 'autoRenameNum';
+  static const String autoRenamePrefix = 'autoRenamePrefix';
+  static const String autoRenameSuffix = 'autoRenameSuffix';
   static const String autoRun = 'autoRun';
   static const String cancelRename = 'cancelRename';
   static const String caseExtension = 'caseExtension';
@@ -26,6 +29,7 @@ class AppKeys {
   static const String isDarkSync = 'isDarkSync';
   static const String isDarkTransparent = 'isDarkTransparent';
   static const String isDateRename = 'isDateRename';
+  static const String isEllipsisMiddle = 'isEllipsisMiddle';
   static const String isHiddenUnit = 'isHiddenUnit';
   static const String isLightSync = 'isLightSync';
   static const String isLightTransparent = 'isLightTransparent';
@@ -58,6 +62,7 @@ class AppKeys {
   static const String saveLog = 'saveLog';
   static const String sendNotification = 'sendNotification';
   static const String size = 'size';
+  static const String sort = 'sort';
   static const String suffix = 'suffix';
   static const String suffixDigits = 'suffixDigits';
   static const String suffixStart = 'suffixStart';

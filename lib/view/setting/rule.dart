@@ -5,19 +5,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/constant/number.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/service/storage.dart';
+import 'package:once_power/widget/action/input.dart';
+import 'package:once_power/widget/action/number_input.dart';
 import 'package:once_power/widget/setting/card.dart';
 import 'package:once_power/widget/setting/menu.dart';
 
-class RuleView extends StatefulWidget {
+class RuleView extends ConsumerStatefulWidget {
   const RuleView({super.key});
 
   @override
-  State<RuleView> createState() => _RuleViewState();
+  ConsumerState<RuleView> createState() => _RuleViewState();
 }
 
-class _RuleViewState extends State<RuleView> {
+class _RuleViewState extends ConsumerState<RuleView> {
+  late int renameNum;
+  late String renamePrefix, renameSuffix;
+
   /// 「用时读一次」就够的开关：只落盘，不通知别处。
   /// swapLabel 不放这里——它要驱动 action 区，状态统一由 isSwapLabelProvider 持有。
   static const List<String> _storageKeys = [
@@ -31,6 +37,9 @@ class _RuleViewState extends State<RuleView> {
   @override
   void initState() {
     super.initState();
+    renameNum = StorageService.getInt(AppKeys.autoRenameNum) ?? 0;
+    renamePrefix = StorageService.getString(AppKeys.autoRenamePrefix) ?? '_';
+    renameSuffix = StorageService.getString(AppKeys.autoRenameSuffix) ?? '';
     _values = {
       for (final String key in _storageKeys)
         key: StorageService.getBoolDefault(key),
@@ -49,40 +58,84 @@ class _RuleViewState extends State<RuleView> {
     onChanged: (bool value) => _setBool(key, value),
   );
 
+  /// Riverpod 开关：值由外部 watch 传入，切换交给对应 notifier。
+  Widget _providerToggle(String label, bool value, void Function() onToggle) =>
+      SettingMenu.toggle(
+        label: context.tr(label),
+        value: value,
+        onChanged: (_) => onToggle(),
+      );
+
   @override
   Widget build(BuildContext context) {
     return SettingCard(
       title: context.tr(AppL10n.rule),
       children: [
         _storageToggle(AppKeys.addSelf, AppL10n.addSelf),
-        Consumer(
-          builder: (context, ref, _) {
-            return SettingMenu.toggle(
-              label: context.tr(AppL10n.swapLabel),
-              value: ref.watch(isSwapLabelProvider),
-              onChanged: (_) => ref.read(isSwapLabelProvider.notifier).toggle(),
-            );
-          },
+        _providerToggle(
+          AppL10n.swapLabel,
+          ref.watch(isSwapLabelProvider),
+          () => ref.read(isSwapLabelProvider.notifier).toggle(),
         ),
-        Consumer(
-          builder: (context, ref, _) {
-            return SettingMenu.toggle(
-              label: context.tr(AppL10n.hiddenUnit),
-              value: ref.watch(isHiddenUnitProvider),
-              onChanged: (_) =>
-                  ref.read(isHiddenUnitProvider.notifier).toggle(),
-            );
-          },
+        _providerToggle(
+          AppL10n.hiddenUnit,
+          ref.watch(isHiddenUnitProvider),
+          () => ref.read(isHiddenUnitProvider.notifier).toggle(),
+        ),
+        _providerToggle(
+          AppL10n.ellipsis,
+          ref.watch(isEllipsisMiddleProvider),
+          () => ref.read(isEllipsisMiddleProvider.notifier).toggle(),
         ),
         _storageToggle(AppKeys.cancelRename, AppL10n.cancelRename),
         _storageToggle(AppKeys.autoRename, AppL10n.autoRename),
-        SettingMenu.toggle(
+        SettingMenu(
           label: context.tr(AppL10n.renameFormat),
-          value: true,
-          onChanged: (bool value) {
-            // setState(() => renameFormat = value);
-            // unawaited(StorageService.setBool(AppKeys.renameFormat, value));
-          },
+          action: Row(
+            spacing: AppNumber.spaceSmall,
+            children: [
+              SizedBox(
+                width: 80,
+                child: EasyInput(
+                  value: renamePrefix,
+                  hintText: context.tr(AppL10n.prefix),
+                  onChanged: (value) {
+                    setState(() => renamePrefix = value);
+                    unawaited(
+                      StorageService.setString(AppKeys.autoRenamePrefix, value),
+                    );
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 100,
+                child: NumberInput(
+                  unit: context.tr(AppL10n.digit),
+                  value: renameNum,
+                  min: 1,
+                  onChanged: (value) {
+                    setState(() => renameNum = value);
+                    unawaited(
+                      StorageService.setInt(AppKeys.autoRenameNum, value),
+                    );
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 80,
+                child: EasyInput(
+                  value: renameSuffix,
+                  hintText: context.tr(AppL10n.suffix),
+                  onChanged: (value) {
+                    setState(() => renameSuffix = value);
+                    unawaited(
+                      StorageService.setString(AppKeys.autoRenameSuffix, value),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

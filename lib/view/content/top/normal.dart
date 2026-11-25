@@ -31,11 +31,14 @@ class NormalTop extends ConsumerWidget {
       views: [
         SplitPaneView(
           minExtent: 100.0,
-          child: Row(children: [OneLineText('$title ($count/$total)')]),
+          child: Row(children: [EasyAdvanceText('$title ($count/$total)')]),
         ),
         SplitPaneView(
           minExtent: 100.0,
-          child: Row(children: [OneLineText(subtitle), const TopSort()]),
+          child: Row(
+            mainAxisAlignment: .spaceBetween,
+            children: [EasyAdvanceText(subtitle), const TopSort()],
+          ),
         ),
       ],
       style: SplitPaneStyle(

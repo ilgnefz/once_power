@@ -4,6 +4,7 @@ import 'package:once_power/constant/key.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/enmu/date.dart';
 import 'package:once_power/enmu/organize.dart';
+import 'package:once_power/enmu/sort.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -50,8 +51,20 @@ class CurrentOrganize extends _$CurrentOrganize {
   }
 }
 
-/* ---------- Setting ---------- */
+/* ---------- Content ---------- */
+@riverpod
+class CurrentSort extends _$CurrentSort {
+  @override
+  SortType build() => SortType.values[StorageService.getInt(AppKeys.sort) ?? 0];
 
+  void update(SortType value) {
+    state = value;
+    int index = SortType.values.indexOf(value);
+    unawaited(StorageService.setInt(AppKeys.sort, index));
+  }
+}
+
+/* ---------- Setting ---------- */
 @riverpod
 class CurrentTheme extends _$CurrentTheme {
   @override

@@ -17,7 +17,9 @@ class ViewTop extends StatelessWidget {
           builder: (context, ref, _) {
             int total = ref.watch(fileListProvider).length;
             int count = total;
-            return OneLineText('${context.tr(AppL10n.files)} ($count/$total)');
+            return EasyAdvanceText(
+              '${context.tr(AppL10n.files)} ($count/$total)',
+            );
           },
         ),
         const TopSort(),
