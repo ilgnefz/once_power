@@ -3,13 +3,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/config/theme/theme.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/model/file.dart';
 
 class ContextMenuService {
   /// 行内菜单的外观：比空白区域那份宽一点，标题行要放得下文件名。
-  static ContextMenuStyle style() => ContextMenuStyle(
+  static ContextMenuStyle style(BuildContext context) => ContextMenuStyle(
     width: 136.0,
     itemHeight: AppNumber.widgetHeight,
     padding: 4.0,
@@ -19,6 +20,8 @@ class ContextMenuService {
     reveal: .unfold,
     mouseCursor: SystemMouseCursors.click,
     elevation: 4,
+    backgroundColor: context.controlSurface,
+    textStyle: Theme.of(context).textTheme.bodySmall,
   );
 
   /// 行内菜单：标题写上右键的那个文件，动作只作用于它。
@@ -46,7 +49,6 @@ class ContextMenuService {
         width: 96.0,
         children: <ContextMenuItem<String>>[
           ContextMenuItem<String>('first', label: tr(AppL10n.menuFirst)),
-          // 更改图标
           ContextMenuItem<String>('middle', label: tr(AppL10n.menuMiddle)),
           ContextMenuItem<String>('last', label: tr(AppL10n.menuLast)),
         ],
@@ -80,7 +82,7 @@ class ContextMenuService {
       ),
       ContextMenuItem<String>.submenu(
         tr(AppL10n.menuBatchSelect),
-        width: 102.0,
+        width: 106.0,
         children: <ContextMenuItem<String>>[
           ContextMenuItem<String>(
             'selectedType',
@@ -105,7 +107,7 @@ class ContextMenuService {
       ContextMenuItem<String>.submenu(
         tr(AppL10n.menuBatchRemove),
         danger: true,
-        width: 102.0,
+        width: 106.0,
         children: <ContextMenuItem<String>>[
           ContextMenuItem<String>(
             'removeType',
@@ -121,6 +123,7 @@ class ContextMenuService {
           ContextMenuItem<String>(
             'removeGroup',
             label: tr(AppL10n.menuSameGroup),
+            danger: true,
           ),
         ],
       ),

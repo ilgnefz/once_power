@@ -218,6 +218,10 @@
       "archive": "Archive",
       "other": "Other"
     },
+    "removeUnchecked": "Drop uncheck",
+    "removeChecked": "Drop checked",
+    "invertSelection": "Invert",
+    "conditionFilter": "Condition",
     "menu": {
       "local": "Open Location",
       "match": "Fill match",

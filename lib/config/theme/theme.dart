@@ -173,3 +173,15 @@ class ThemeConfig {
     );
   }
 }
+
+/// 控件表面色：输入框、下拉面板、右键菜单、tooltip 共用的那一层底。
+///
+/// 值恒为 `colorScheme.surfaceContainerHighest`（见 [ThemeConfig.colorScheme]
+/// 里的 `surfaceContainerHighest: component`）。TextDropdown、AnchoredDropdown
+/// 和右键菜单都从这里取，别再各写一遍表达式 —— 换强调色 / 切换「同步背景」
+/// 时三处才会一起变。
+extension AppControlSurface on BuildContext {
+  /// 浮层与输入框统一使用的背景色。
+  Color get controlSurface =>
+      Theme.of(this).colorScheme.surfaceContainerHighest;
+}

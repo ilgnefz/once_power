@@ -218,6 +218,10 @@
       "archive": "压缩包",
       "other": "其他"
     },
+    "removeUnchecked": "移除未勾选",
+    "removeChecked": "移除已勾选",
+    "invertSelection": "反向选择",
+    "conditionFilter": "条件过滤",
     "menu": {
       "local": "打开位置",
       "match": "填入匹配",

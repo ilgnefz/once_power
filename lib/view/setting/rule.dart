@@ -108,7 +108,7 @@ class _RuleViewState extends ConsumerState<RuleView> {
                 ),
               ),
               SizedBox(
-                width: 100,
+                width: 116,
                 child: NumberInput(
                   unit: context.tr(AppL10n.digit),
                   value: renameNum,

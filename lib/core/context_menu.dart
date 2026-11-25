@@ -18,7 +18,7 @@ void showRightContextMenu(
     context,
     position: globalPosition,
     items: ContextMenuService.items(ref, file, primaryColor),
-    style: ContextMenuService.style(),
+    style: ContextMenuService.style(context),
     onSelected: (String value) => onSelectedFileMenu(value, file),
   );
 }

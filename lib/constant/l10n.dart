@@ -209,6 +209,10 @@ class AppL10n {
   static const String doc = 'content.type.doc';
   static const String archive = 'content.type.archive';
   static const String typeOther = 'content.type.other';
+  static const String removeUnchecked = 'content.removeUnchecked';
+  static const String removeChecked = 'content.removeChecked';
+  static const String invertSelection = 'content.invertSelection';
+  static const String conditionFilter = 'content.conditionFilter';
 
   /* ---------- Content ContextMenu ---------- */
   static const String menuLocal = 'content.menu.local';

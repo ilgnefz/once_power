@@ -76,6 +76,7 @@ class const EasyAdvanceRichText(
   super.key,
   final int maxLines = 1,
   final TextStyle? style,
+  final TextAlign? textAlign,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -83,6 +84,7 @@ class const EasyAdvanceRichText(
       richText,
       maxLines: maxLines,
       ellipsisPosition: ref.watch(isEllipsisMiddleProvider) ? .middle : .end,
+      textAlign: textAlign ?? .left,
       style: style,
     );
   }

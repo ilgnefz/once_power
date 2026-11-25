@@ -58,6 +58,7 @@ class ContentGridItem extends ConsumerWidget {
                 ],
               ),
               maxLines: 2,
+              textAlign: .center,
               style: textStyle.copyWith(
                 color: file.name == file.newName
                     ? Colors.grey

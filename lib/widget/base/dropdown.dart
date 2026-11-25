@@ -29,6 +29,7 @@ class const EasyTextDropdown<T extends Object>({
         width: width,
         height: AppNumber.widgetHeight,
         radius: AppNumber.radius,
+        backgroundColor: context.controlSurface,
         borderColor: borderColor,
         textStyle: textStyle,
         padding: .symmetric(horizontal: AppNumber.paddingMedium),
@@ -36,7 +37,7 @@ class const EasyTextDropdown<T extends Object>({
       itemStyle: DropdownItemStyle.of(context).copyWith(
         radius: AppNumber.radius,
         borderColor: borderColor,
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+        backgroundColor: context.controlSurface,
         maxHeight: AppNumber.widgetHeight * num + gap * (num - 1) + 8,
         itemGap: gap,
         itemHeight: AppNumber.widgetHeight,
@@ -50,8 +51,10 @@ class const EasyTextDropdown<T extends Object>({
 class const EasyAnchoredDropdown<T extends Object>({
   super.key,
   required final Widget child,
-  required final T value,
+  final T? value,
   required final List<AnchoredDropdownItem<T>>? items,
+  final double? width,
+  final TextStyle? textStyle,
   final ValueChanged<T>? onChanged,
 }) extends StatelessWidget {
   @override
@@ -65,13 +68,14 @@ class const EasyAnchoredDropdown<T extends Object>({
       onChanged: onChanged,
       items: items ?? [],
       itemStyle: DropdownItemStyle.of(context).copyWith(
-        width: const DropdownWidth.fixed(120.0),
+        width: DropdownWidth.fixed(width ?? 120.0),
         maxHeight: MediaQuery.of(context).size.height * .9,
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+        backgroundColor: context.controlSurface,
         borderColor: Theme.of(context)
             .inputDecorationTheme
             .outlineBorder!
             .color,
+        textStyle: textStyle,
         radius: AppNumber.radius,
         itemGap: 2,
         itemHeight: AppNumber.widgetHeight - 4,

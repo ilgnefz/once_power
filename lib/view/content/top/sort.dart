@@ -16,6 +16,7 @@ class TopSort extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return EasyAnchoredDropdown<SortType>(
       value: ref.watch(currentSortProvider),
+      textStyle: Theme.of(context).textTheme.bodySmall,
       items: SortType.values.map((e) {
         return AnchoredDropdownItem(
           e,

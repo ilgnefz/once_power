@@ -410,14 +410,14 @@ packages:
       path: "E:/Workspace/FlutterPackages/flutter_context_menu"
       relative: false
     source: path
-    version: "0.7.0"
+    version: "0.8.1"
   flutter_dropdown:
     dependency: "direct main"
     description:
       path: "E:/Workspace/FlutterPackages/flutter_dropdown"
       relative: false
     source: path
-    version: "1.0.4"
+    version: "1.0.6"
   flutter_lints:
     dependency: "direct dev"
     description:
