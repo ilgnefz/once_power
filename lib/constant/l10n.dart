@@ -260,6 +260,8 @@ class AppL10n {
   static const String setting = 'bottom.setting';
   static const String undo = 'bottom.undo';
   static const String task = 'bottom.task';
+  static const String added = 'bottom.added';
+  static const String processed = 'bottom.processed';
   static const String time = 'bottom.time';
 
   /* ---------- Setting ---------- */

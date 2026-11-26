@@ -29,10 +29,13 @@ Future<void> dropFiles(DropDetails details, WidgetRef ref) async {
   bool isAddSubfolder = ref.read(isAddSubfolderProvider);
   bool isAddSelf = StorageService.getBoolDefault(AppKeys.addSelf);
   List<String> paths = [];
+  // 用户添加的条目数：文件夹只算 1 个，不管它展开出多少子文件。
+  int added = 0;
   for (DropItem item in items) {
     if (item is DropDirectoryItem) {
       String? folderPath = item.localPath;
       if (folderPath == null) continue;
+      added++;
       if (isAddFolder) {
         _Condition condition = _Condition(isAddSubfolder, isAddSelf);
         paths.addAll(await _handleFolder(folderPath, condition));
@@ -42,10 +45,11 @@ Future<void> dropFiles(DropDetails details, WidgetRef ref) async {
     } else if (item is DropFileItem) {
       String? filePath = item.localPath;
       if (filePath == null) continue;
+      added++;
       paths.add(filePath);
     }
   }
-  getFileInfo(ref, paths);
+  getFileInfo(ref, paths, added: added);
 }
 
 Future<List<String>> _handleFolder(String? folder, _Condition condition) async {
