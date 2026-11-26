@@ -1,0 +1,24 @@
+[package]
+name = "rust_lib_once_power"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+anyhow = "1.0.105"
+chrono = "0.4.45"
+dirs = "7.0.0"
+exiftool-rs = "1.0.0"  # 音视频 Metadata 获取
+filetime_creation = "0.2.0"
+flutter_rust_bridge = "=2.14.0-beta.2"
+imagesize = "0.15.0"  # 图片尺寸获取
+rayon = "1.12.0"
+rexif = "0.7.6"  # 图片 EXIF 数据获取
+trash = "5.4.0"
+uuid = { version = "1.29.3", features = ["v4"] }
+zhconv = "0.4.2"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
