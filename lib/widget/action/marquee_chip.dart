@@ -104,7 +104,9 @@ class MarqueeChipRow<T extends Object> extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final int count = items.length;
-        final double total = constraints.hasBoundedWidth ? constraints.maxWidth : 0;
+        final double total = constraints.hasBoundedWidth
+            ? constraints.maxWidth
+            : 0;
         final double available = total - spacing * (count - 1);
 
         String label(int i) => labelOf?.call(items[i]) ?? items[i].toString();
@@ -355,7 +357,10 @@ class _MarqueeChipState extends State<MarqueeChip>
             elevation: 0,
             color: background,
             child: Ink(
-              decoration: BoxDecoration(color: background, borderRadius: radius),
+              decoration: BoxDecoration(
+                color: background,
+                borderRadius: radius,
+              ),
               child: InkWell(
                 onTap: widget.onTap,
                 mouseCursor: widget.onTap == null
@@ -398,9 +403,9 @@ TextStyle _chipTextStyle(
   bool selected, {
   Color? color,
 }) {
-  final EasyChipTheme? chipTheme =
-      Theme.of(context).extension<EasyChipTheme>();
-  final TextStyle base = override ??
+  final EasyChipTheme? chipTheme = Theme.of(context).extension<EasyChipTheme>();
+  final TextStyle base =
+      override ??
       (selected ? chipTheme?.selectTextStyle : chipTheme?.textStyle) ??
       Theme.of(context).textTheme.bodyMedium ??
       const TextStyle();
@@ -430,7 +435,8 @@ List<double> _allocateWidths(
   // 极窄父宽度时下限之和仍可能超过 available，再用平均宽度兜一层，避免 Row 溢出。
   final double cap = available / count;
   final List<double> lower = <double>[
-    for (final double width in desired) math.min(math.min(width, minWidth), cap),
+    for (final double width in desired)
+      math.min(math.min(width, minWidth), cap),
   ];
   final List<double> widths = List<double>.of(lower);
   final double budget = available - lower.fold<double>(0, (a, b) => a + b);

@@ -60,12 +60,15 @@ class AppearanceSettings {
   /// 按明暗取当前模式下生效的值，构建主题时不用再写一遍三元判断。
   Color seedFor(Brightness brightness) =>
       brightness == Brightness.dark ? darkSeedColor : lightSeedColor;
-  Color backgroundFor(Brightness brightness) =>
-      brightness == Brightness.dark ? darkBackgroundColor : lightBackgroundColor;
-  Color componentSurfaceFor(Brightness brightness) => brightness == Brightness.dark
+  Color backgroundFor(Brightness brightness) => brightness == Brightness.dark
+      ? darkBackgroundColor
+      : lightBackgroundColor;
+  Color componentSurfaceFor(Brightness brightness) =>
+      brightness == Brightness.dark
       ? darkComponentSurfaceColor
       : lightComponentSurfaceColor;
-  Color containerSurfaceFor(Brightness brightness) => brightness == Brightness.dark
+  Color containerSurfaceFor(Brightness brightness) =>
+      brightness == Brightness.dark
       ? darkContainerSurfaceColor
       : lightContainerSurfaceColor;
   Color iconFor(Brightness brightness) =>

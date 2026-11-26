@@ -22,8 +22,8 @@ class SelectionController extends _$SelectionController {
 /// `ScrollController attached to multiple scroll views` 断言。
 class ContentScrollControllers {
   ContentScrollControllers()
-      : list = ScrollController(),
-        grid = ScrollController();
+    : list = ScrollController(),
+      grid = ScrollController();
 
   final ScrollController list;
   final ScrollController grid;

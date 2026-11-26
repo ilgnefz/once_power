@@ -12,6 +12,7 @@ class ViewTop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisAlignment: .spaceBetween,
       children: [
         Consumer(
           builder: (context, ref, _) {

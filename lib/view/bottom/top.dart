@@ -12,8 +12,12 @@ class ListTopButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool isGrid = ref.watch(isViewModeProvider);
-    final ContentScrollControllers controllers = ref.watch(contentScrollProvider);
-    final ScrollController controller = isGrid ? controllers.grid : controllers.list;
+    final ContentScrollControllers controllers = ref.watch(
+      contentScrollProvider,
+    );
+    final ScrollController controller = isGrid
+        ? controllers.grid
+        : controllers.list;
     return _TopButton(controller: controller);
   }
 }
@@ -51,8 +55,8 @@ class _TopButtonState extends State<_TopButton> {
 
   void _sync() {
     final ScrollController controller = widget.controller;
-    final bool show = controller.hasClients &&
-        controller.offset > AppNumber.topHeight;
+    final bool show =
+        controller.hasClients && controller.offset > AppNumber.topHeight;
     if (show != _show) setState(() => _show = show);
   }
 

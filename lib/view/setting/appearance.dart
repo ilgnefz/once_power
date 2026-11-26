@@ -152,9 +152,9 @@ class _ThemeViewState extends ConsumerState<AppearanceView> {
       _ThemeColorMenu(
         label: context.tr(AppL10n.controlSurface),
         seed: dark ? a.darkComponentSurface : a.lightComponentSurface,
-        seeds: [
-          dark ? AppColors.darkControlSurface : AppColors.controlSurface,
-        ].map((c) => c.toARGB32()).toList(),
+        seeds: [dark ? AppColors.darkControlSurface : AppColors.controlSurface]
+            .map((c) => c.toARGB32())
+            .toList(),
         isBackground: true,
         brightness: brightness,
         appearance: a,
@@ -263,8 +263,11 @@ class _ThemeColorMenu extends StatelessWidget {
                 // 主题色画实际生效的 primary；其他颜色画颜色本身。
                 color: isBackground
                     ? color
-                    : _primaryFor(appearance, Color(color), brightness)
-                        .toARGB32(),
+                    : _primaryFor(
+                        appearance,
+                        Color(color),
+                        brightness,
+                      ).toARGB32(),
                 isSelected: seed == color,
                 onTap: () => onChanged(color),
               ),

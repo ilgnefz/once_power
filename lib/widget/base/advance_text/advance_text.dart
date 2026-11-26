@@ -250,9 +250,8 @@ class _AdvanceTextState extends State<AdvanceText> {
 
     // Text 内部就是把它和 DefaultTextStyle 合并；测量必须用同一份样式，
     // 否则量出来的宽度和实际排版的宽度对不上，最后会露出半个字。
-    final TextStyle effectiveStyle = DefaultTextStyle.of(
-      context,
-    ).style.merge(widget.style);
+    final TextStyle effectiveStyle = DefaultTextStyle.of(context).style
+        .merge(widget.style);
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -405,10 +404,7 @@ class _AdvanceTextState extends State<AdvanceText> {
       return !painter.didExceedMaxLines;
     }
 
-    final _RichDocument doc = _RichDocument.of(
-      root,
-      maxLines: widget.maxLines,
-    );
+    final _RichDocument doc = _RichDocument.of(root, maxLines: widget.maxLines);
 
     final InlineSpan value =
         _fitRich(

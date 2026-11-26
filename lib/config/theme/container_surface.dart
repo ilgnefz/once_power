@@ -19,8 +19,6 @@ class ContainerSurfaceTheme extends ThemeExtension<ContainerSurfaceTheme> {
     double t,
   ) {
     if (other is! ContainerSurfaceTheme) return this;
-    return ContainerSurfaceTheme(
-      color: Color.lerp(color, other.color, t)!,
-    );
+    return ContainerSurfaceTheme(color: Color.lerp(color, other.color, t)!);
   }
 }

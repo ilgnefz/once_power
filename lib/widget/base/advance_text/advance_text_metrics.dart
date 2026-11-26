@@ -215,12 +215,7 @@ InlineSpan? _fitRich({
     final List<InlineSpan> children = <InlineSpan>[];
 
     void add(int start, int end) {
-      final InlineSpan? run = _composeAtoms(
-        doc,
-        start,
-        end,
-        asText: asText,
-      );
+      final InlineSpan? run = _composeAtoms(doc, start, end, asText: asText);
       if (run != null) children.add(run);
     }
 
