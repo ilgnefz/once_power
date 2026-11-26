@@ -805,10 +805,10 @@ impl SseDecode for bool {
 impl SseDecode for crate::api::model::ExtensionRule {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_extension_ = <String>::sse_decode(deserializer);
+        let mut var_ext = <String>::sse_decode(deserializer);
         let mut var_fileType = <crate::api::model::FileType>::sse_decode(deserializer);
         return crate::api::model::ExtensionRule {
-            extension: var_extension_,
+            ext: var_ext,
             file_type: var_fileType,
         };
     }
@@ -830,8 +830,8 @@ impl SseDecode for crate::api::model::FileInfo {
         let mut var_folder = <String>::sse_decode(deserializer);
         let mut var_path = <String>::sse_decode(deserializer);
         let mut var_tempPath = <String>::sse_decode(deserializer);
-        let mut var_extension_ = <String>::sse_decode(deserializer);
-        let mut var_newExtension = <String>::sse_decode(deserializer);
+        let mut var_ext = <String>::sse_decode(deserializer);
+        let mut var_newExt = <String>::sse_decode(deserializer);
         let mut var_created = <Option<i64>>::sse_decode(deserializer);
         let mut var_modified = <Option<i64>>::sse_decode(deserializer);
         let mut var_accessed = <Option<i64>>::sse_decode(deserializer);
@@ -840,7 +840,7 @@ impl SseDecode for crate::api::model::FileInfo {
         let mut var_visual = <Option<crate::api::model::VisualInfo>>::sse_decode(deserializer);
         let mut var_meta = <Option<crate::api::model::MetaInfo>>::sse_decode(deserializer);
         let mut var_group = <String>::sse_decode(deserializer);
-        let mut var_check = <bool>::sse_decode(deserializer);
+        let mut var_checked = <bool>::sse_decode(deserializer);
         return crate::api::model::FileInfo {
             id: var_id,
             name: var_name,
@@ -848,8 +848,8 @@ impl SseDecode for crate::api::model::FileInfo {
             folder: var_folder,
             path: var_path,
             temp_path: var_tempPath,
-            extension: var_extension_,
-            new_extension: var_newExtension,
+            ext: var_ext,
+            new_ext: var_newExt,
             created: var_created,
             modified: var_modified,
             accessed: var_accessed,
@@ -858,7 +858,7 @@ impl SseDecode for crate::api::model::FileInfo {
             visual: var_visual,
             meta: var_meta,
             group: var_group,
-            check: var_check,
+            checked: var_checked,
         };
     }
 }
@@ -1205,7 +1205,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::model::AudioMetaInfo>
 impl flutter_rust_bridge::IntoDart for crate::api::model::ExtensionRule {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.extension.into_into_dart().into_dart(),
+            self.ext.into_into_dart().into_dart(),
             self.file_type.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -1232,8 +1232,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::model::FileInfo {
             self.folder.into_into_dart().into_dart(),
             self.path.into_into_dart().into_dart(),
             self.temp_path.into_into_dart().into_dart(),
-            self.extension.into_into_dart().into_dart(),
-            self.new_extension.into_into_dart().into_dart(),
+            self.ext.into_into_dart().into_dart(),
+            self.new_ext.into_into_dart().into_dart(),
             self.created.into_into_dart().into_dart(),
             self.modified.into_into_dart().into_dart(),
             self.accessed.into_into_dart().into_dart(),
@@ -1242,7 +1242,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::model::FileInfo {
             self.visual.into_into_dart().into_dart(),
             self.meta.into_into_dart().into_dart(),
             self.group.into_into_dart().into_dart(),
-            self.check.into_into_dart().into_dart(),
+            self.checked.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -1416,7 +1416,7 @@ impl SseEncode for bool {
 impl SseEncode for crate::api::model::ExtensionRule {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <String>::sse_encode(self.extension, serializer);
+        <String>::sse_encode(self.ext, serializer);
         <crate::api::model::FileType>::sse_encode(self.file_type, serializer);
     }
 }
@@ -1437,8 +1437,8 @@ impl SseEncode for crate::api::model::FileInfo {
         <String>::sse_encode(self.folder, serializer);
         <String>::sse_encode(self.path, serializer);
         <String>::sse_encode(self.temp_path, serializer);
-        <String>::sse_encode(self.extension, serializer);
-        <String>::sse_encode(self.new_extension, serializer);
+        <String>::sse_encode(self.ext, serializer);
+        <String>::sse_encode(self.new_ext, serializer);
         <Option<i64>>::sse_encode(self.created, serializer);
         <Option<i64>>::sse_encode(self.modified, serializer);
         <Option<i64>>::sse_encode(self.accessed, serializer);
@@ -1447,7 +1447,7 @@ impl SseEncode for crate::api::model::FileInfo {
         <Option<crate::api::model::VisualInfo>>::sse_encode(self.visual, serializer);
         <Option<crate::api::model::MetaInfo>>::sse_encode(self.meta, serializer);
         <String>::sse_encode(self.group, serializer);
-        <bool>::sse_encode(self.check, serializer);
+        <bool>::sse_encode(self.checked, serializer);
     }
 }
 

@@ -1,8 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/file.dart';
+import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/grid/preview/image.dart';
 
 class PreviewView extends ConsumerStatefulWidget {
@@ -46,7 +46,8 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
       createRectTween: (Rect? begin, Rect? end) =>
           RectTween(begin: begin, end: end),
       child: Material(
-        color: Theme.of(context).scaffoldBackgroundColor,
+        // color: Theme.of(context).scaffoldBackgroundColor,
+        color: Colors.transparent,
         child: InkWell(
           onTap: () => Navigator.pop(context),
           child: Stack(
@@ -65,6 +66,7 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
                 alignment: Alignment.centerLeft,
                 child: IconButton(
                   icon: const Icon(CupertinoIcons.chevron_back),
+                  color: Colors.white,
                   onPressed: prev,
                 ),
               ),
@@ -72,6 +74,7 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
                 alignment: Alignment.centerRight,
                 child: IconButton(
                   icon: const Icon(CupertinoIcons.chevron_forward),
+                  color: Colors.white,
                   onPressed: next,
                 ),
               ),

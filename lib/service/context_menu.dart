@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/config/theme/theme.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
-import 'package:once_power/model/file.dart';
+import 'package:once_power/src/rust/api/model.dart';
 
 class ContextMenuService {
   /// 行内菜单的外观：比空白区域那份宽一点，标题行要放得下文件名。

@@ -8,7 +8,7 @@ import 'model.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `calculate_dir_size`, `cancel_flag`, `get_timestamp`, `process_one`, `read_visual_meta`, `ts`
+// These functions are ignored because they are not marked as `pub`: `calculate_dir_size`, `cancel_flag`, `get_timestamp`, `process_one`, `read_visual_meta`
 
 /// 同步函数：只置一个原子标志。若将来上 Web 且 sync 受限，去掉 #[frb(sync)]
 /// Dart 侧改成 unawaited(cancelScan()) 即可
@@ -19,7 +19,6 @@ void cancelScan() => RustLib.instance.api.crateApiFileCancelScan();
 ///   required List<String> paths,
 ///   required List<ExtRule> rules,
 ///   required int chunkSize,
-///   required int threads,
 /// })
 ///
 /// 顺序保证：批内 par_iter().collect() 按下标写回 → 单线程逐条 sink.add

@@ -15,7 +15,7 @@ pub enum FileType {
 #[frb(non_opaque)]
 #[derive(Debug, Clone)]
 pub struct ExtensionRule {
-    pub extension: String,
+    pub ext: String,
     pub file_type: FileType,
 }
 
@@ -81,9 +81,9 @@ pub struct FileInfo {
     #[frb(non_final)]
     pub temp_path: String,
     #[frb(non_final)]
-    pub extension: String,
+    pub ext: String,
     #[frb(non_final)]
-    pub new_extension: String,
+    pub new_ext: String,
     #[frb(non_final)]
     pub created: Option<i64>,
     #[frb(non_final)]
@@ -99,5 +99,5 @@ pub struct FileInfo {
     #[frb(non_final)]
     pub group: String,
     #[frb(non_final)]
-    pub check: bool,
+    pub checked: bool,
 }

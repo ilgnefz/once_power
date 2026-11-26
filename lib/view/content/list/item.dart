@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/app.dart';
-import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/provider/value.dart';
+import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/widget/base/advance_text/advance_text.dart';
 import 'package:once_power/widget/base/checkbox.dart';
 import 'package:once_power/widget/base/icon.dart';
@@ -68,11 +68,11 @@ class ContentListItem extends ConsumerWidget {
             width: AppNumber.topIconWidth,
             padding: .symmetric(horizontal: AppNumber.spaceSmall),
             child: AdvanceText(
-              file.newExtension,
+              file.newExt,
               style: TextStyle(
                 fontSize: 13,
                 height: 1,
-                color: color(theme, file.extension == file.newExtension),
+                color: color(theme, file.ext == file.newExt),
               ),
               maxLines: 2,
               textAlign: .center,

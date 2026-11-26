@@ -43,20 +43,20 @@ class AudioMetaInfo {
 }
 
 class ExtensionRule {
-  final String extension_;
+  final String ext;
   final FileType fileType;
 
-  const ExtensionRule({required this.extension_, required this.fileType});
+  const ExtensionRule({required this.ext, required this.fileType});
 
   @override
-  int get hashCode => extension_.hashCode ^ fileType.hashCode;
+  int get hashCode => ext.hashCode ^ fileType.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ExtensionRule &&
           runtimeType == other.runtimeType &&
-          extension_ == other.extension_ &&
+          ext == other.ext &&
           fileType == other.fileType;
 }
 
@@ -67,8 +67,8 @@ class FileInfo {
   String folder;
   String path;
   String tempPath;
-  String extension_;
-  String newExtension;
+  String ext;
+  String newExt;
   PlatformInt64? created;
   PlatformInt64? modified;
   PlatformInt64? accessed;
@@ -77,7 +77,7 @@ class FileInfo {
   VisualInfo? visual;
   final MetaInfo? meta;
   String group;
-  bool check;
+  bool checked;
 
   FileInfo({
     required this.id,
@@ -86,8 +86,8 @@ class FileInfo {
     required this.folder,
     required this.path,
     required this.tempPath,
-    required this.extension_,
-    required this.newExtension,
+    required this.ext,
+    required this.newExt,
     this.created,
     this.modified,
     this.accessed,
@@ -96,7 +96,7 @@ class FileInfo {
     this.visual,
     this.meta,
     required this.group,
-    required this.check,
+    required this.checked,
   });
 
   @override
@@ -107,8 +107,8 @@ class FileInfo {
       folder.hashCode ^
       path.hashCode ^
       tempPath.hashCode ^
-      extension_.hashCode ^
-      newExtension.hashCode ^
+      ext.hashCode ^
+      newExt.hashCode ^
       created.hashCode ^
       modified.hashCode ^
       accessed.hashCode ^
@@ -117,7 +117,7 @@ class FileInfo {
       visual.hashCode ^
       meta.hashCode ^
       group.hashCode ^
-      check.hashCode;
+      checked.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -130,8 +130,8 @@ class FileInfo {
           folder == other.folder &&
           path == other.path &&
           tempPath == other.tempPath &&
-          extension_ == other.extension_ &&
-          newExtension == other.newExtension &&
+          ext == other.ext &&
+          newExt == other.newExt &&
           created == other.created &&
           modified == other.modified &&
           accessed == other.accessed &&
@@ -140,7 +140,7 @@ class FileInfo {
           visual == other.visual &&
           meta == other.meta &&
           group == other.group &&
-          check == other.check;
+          checked == other.checked;
 }
 
 enum FileType { image, video, audio, document, archive, folder, other }

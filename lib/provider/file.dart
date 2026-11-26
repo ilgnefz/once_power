@@ -1,5 +1,5 @@
 import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
-import 'package:once_power/model/file.dart';
+import 'package:once_power/src/rust/api/model.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'file.g.dart';

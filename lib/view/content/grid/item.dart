@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
-import 'package:once_power/model/file.dart';
+import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/grid/image.dart';
 import 'package:once_power/widget/base/text.dart';
 
@@ -48,9 +48,9 @@ class ContentGridItem extends ConsumerWidget {
                     ),
                   ),
                   TextSpan(
-                    text: '.${file.newExtension}',
+                    text: '.${file.newExt}',
                     style: textStyle.copyWith(
-                      color: file.extension == file.newExtension
+                      color: file.ext == file.newExt
                           ? Colors.grey
                           : theme.colorScheme.primary,
                     ),

@@ -1,8 +1,8 @@
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:once_power/model/file.dart';
 import 'package:once_power/service/context_menu.dart';
+import 'package:once_power/src/rust/api/model.dart';
 
 void showRightContextMenu(
   BuildContext context,

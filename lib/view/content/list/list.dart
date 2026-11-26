@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/context_menu.dart';
-import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/controller.dart';
 import 'package:once_power/provider/file.dart';
+import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/widget/content/selected.dart';
 
 import 'item.dart';

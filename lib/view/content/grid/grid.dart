@@ -4,9 +4,9 @@ import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/context_menu.dart';
 import 'package:once_power/core/dialog.dart';
-import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/controller.dart';
 import 'package:once_power/provider/file.dart';
+import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/widget/content/selected.dart';
 
 import 'item.dart';
@@ -23,7 +23,7 @@ const Set<String> _imageExtensions = <String>{
 };
 
 bool _isImage(FileInfo file) =>
-    _imageExtensions.contains(file.newExtension.toLowerCase());
+    _imageExtensions.contains(file.newExt.toLowerCase());
 
 class ContentGridView extends ConsumerWidget {
   const ContentGridView({super.key});

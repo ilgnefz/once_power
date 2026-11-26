@@ -838,7 +838,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     if (arr.length != 2)
       throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
     return ExtensionRule(
-      extension_: dco_decode_String(arr[0]),
+      ext: dco_decode_String(arr[0]),
       fileType: dco_decode_file_type(arr[1]),
     );
   }
@@ -862,8 +862,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       folder: dco_decode_String(arr[3]),
       path: dco_decode_String(arr[4]),
       tempPath: dco_decode_String(arr[5]),
-      extension_: dco_decode_String(arr[6]),
-      newExtension: dco_decode_String(arr[7]),
+      ext: dco_decode_String(arr[6]),
+      newExt: dco_decode_String(arr[7]),
       created: dco_decode_opt_box_autoadd_i_64(arr[8]),
       modified: dco_decode_opt_box_autoadd_i_64(arr[9]),
       accessed: dco_decode_opt_box_autoadd_i_64(arr[10]),
@@ -872,7 +872,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       visual: dco_decode_opt_box_autoadd_visual_info(arr[13]),
       meta: dco_decode_opt_box_autoadd_meta_info(arr[14]),
       group: dco_decode_String(arr[15]),
-      check: dco_decode_bool(arr[16]),
+      checked: dco_decode_bool(arr[16]),
     );
   }
 
@@ -1159,9 +1159,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   ExtensionRule sse_decode_extension_rule(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_extension_ = sse_decode_String(deserializer);
+    var var_ext = sse_decode_String(deserializer);
     var var_fileType = sse_decode_file_type(deserializer);
-    return ExtensionRule(extension_: var_extension_, fileType: var_fileType);
+    return ExtensionRule(ext: var_ext, fileType: var_fileType);
   }
 
   @protected
@@ -1179,8 +1179,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_folder = sse_decode_String(deserializer);
     var var_path = sse_decode_String(deserializer);
     var var_tempPath = sse_decode_String(deserializer);
-    var var_extension_ = sse_decode_String(deserializer);
-    var var_newExtension = sse_decode_String(deserializer);
+    var var_ext = sse_decode_String(deserializer);
+    var var_newExt = sse_decode_String(deserializer);
     var var_created = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_modified = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_accessed = sse_decode_opt_box_autoadd_i_64(deserializer);
@@ -1189,7 +1189,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_visual = sse_decode_opt_box_autoadd_visual_info(deserializer);
     var var_meta = sse_decode_opt_box_autoadd_meta_info(deserializer);
     var var_group = sse_decode_String(deserializer);
-    var var_check = sse_decode_bool(deserializer);
+    var var_checked = sse_decode_bool(deserializer);
     return FileInfo(
       id: var_id,
       name: var_name,
@@ -1197,8 +1197,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       folder: var_folder,
       path: var_path,
       tempPath: var_tempPath,
-      extension_: var_extension_,
-      newExtension: var_newExtension,
+      ext: var_ext,
+      newExt: var_newExt,
       created: var_created,
       modified: var_modified,
       accessed: var_accessed,
@@ -1207,7 +1207,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       visual: var_visual,
       meta: var_meta,
       group: var_group,
-      check: var_check,
+      checked: var_checked,
     );
   }
 
@@ -1556,7 +1556,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   void sse_encode_extension_rule(ExtensionRule self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_String(self.extension_, serializer);
+    sse_encode_String(self.ext, serializer);
     sse_encode_file_type(self.fileType, serializer);
   }
 
@@ -1575,8 +1575,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.folder, serializer);
     sse_encode_String(self.path, serializer);
     sse_encode_String(self.tempPath, serializer);
-    sse_encode_String(self.extension_, serializer);
-    sse_encode_String(self.newExtension, serializer);
+    sse_encode_String(self.ext, serializer);
+    sse_encode_String(self.newExt, serializer);
     sse_encode_opt_box_autoadd_i_64(self.created, serializer);
     sse_encode_opt_box_autoadd_i_64(self.modified, serializer);
     sse_encode_opt_box_autoadd_i_64(self.accessed, serializer);
@@ -1585,7 +1585,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_visual_info(self.visual, serializer);
     sse_encode_opt_box_autoadd_meta_info(self.meta, serializer);
     sse_encode_String(self.group, serializer);
-    sse_encode_bool(self.check, serializer);
+    sse_encode_bool(self.checked, serializer);
   }
 
   @protected

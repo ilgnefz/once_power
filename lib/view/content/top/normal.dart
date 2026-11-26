@@ -4,10 +4,10 @@ import 'package:flutter_split_pane/flutter_split_pane.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
-import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/provider/value.dart';
+import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/top/sort.dart';
 import 'package:once_power/widget/base/text.dart';
 

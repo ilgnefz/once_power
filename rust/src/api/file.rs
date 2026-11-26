@@ -120,8 +120,8 @@ fn process_one(raw: &str, rules: &HashMap<String, FileType>) -> FileInfo {
         id: Uuid::new_v4().to_string(),
         name,
         new_name,
-        extension,
-        new_extension,
+        ext: extension,
+        new_ext: new_extension,
         folder,
         path: raw.to_string(),
         temp_path: String::new(),
@@ -133,7 +133,7 @@ fn process_one(raw: &str, rules: &HashMap<String, FileType>) -> FileInfo {
         visual,
         meta,
         group: String::new(),
-        check: true,
+        checked: true,
     }
 }
 
@@ -155,7 +155,7 @@ pub fn get_file_info(
 ) -> anyhow::Result<()> {
     let cancel = cancel_flag();
     cancel.store(false, Ordering::Relaxed);
-    let rules: HashMap<String, FileType> = rules.into_iter().map(|r| (r.extension, r.file_type)).collect();
+    let rules: HashMap<String, FileType> = rules.into_iter().map(|r| (r.ext, r.file_type)).collect();
     let chunk = (chunk_size as usize).clamp(1, 4096);
 
     for group in paths.chunks(chunk) {
