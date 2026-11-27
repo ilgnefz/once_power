@@ -4,6 +4,7 @@ import 'package:once_power/constant/number.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/grid/image.dart';
 import 'package:once_power/widget/base/text.dart';
+import 'package:once_power/widget/content/tooltip_item.dart';
 
 class ContentGridItem extends ConsumerWidget {
   const ContentGridItem({super.key, required this.file});
@@ -14,59 +15,62 @@ class ContentGridItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ThemeData theme = Theme.of(context);
     TextStyle textStyle = theme.textTheme.labelLarge!.copyWith(fontSize: 13);
-    return Hero(
-      tag: file.id,
-      createRectTween: (Rect? begin, Rect? end) =>
-          RectTween(begin: begin, end: end),
-      child: Column(
-        mainAxisSize: .max,
-        children: [
-          Expanded(
-            child: Center(
-              child: Builder(
-                builder: (BuildContext context) {
-                  return ImageView(file);
-                },
+    return TooltipItem(
+      file: file,
+      child: Hero(
+        tag: file.id,
+        createRectTween: (Rect? begin, Rect? end) =>
+            RectTween(begin: begin, end: end),
+        child: Column(
+          mainAxisSize: .max,
+          children: [
+            Expanded(
+              child: Center(
+                child: Builder(
+                  builder: (BuildContext context) {
+                    return ImageView(file);
+                  },
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(
-              left: AppNumber.spaceSmall,
-              right: AppNumber.spaceSmall,
-              bottom: AppNumber.spaceSmall,
-            ),
-            child: EasyAdvanceRichText(
-              TextSpan(
-                children: <InlineSpan>[
-                  TextSpan(
-                    text: file.newName,
-                    style: textStyle.copyWith(
-                      color: file.name == file.newName
-                          ? Colors.grey
-                          : theme.colorScheme.primary,
+            Padding(
+              padding: EdgeInsets.only(
+                left: AppNumber.spaceSmall,
+                right: AppNumber.spaceSmall,
+                bottom: AppNumber.spaceSmall,
+              ),
+              child: EasyAdvanceRichText(
+                TextSpan(
+                  children: <InlineSpan>[
+                    TextSpan(
+                      text: file.newName,
+                      style: textStyle.copyWith(
+                        color: file.name == file.newName
+                            ? Colors.grey
+                            : theme.colorScheme.primary,
+                      ),
                     ),
-                  ),
-                  TextSpan(
-                    text: '.${file.newExt}',
-                    style: textStyle.copyWith(
-                      color: file.ext == file.newExt
-                          ? Colors.grey
-                          : theme.colorScheme.primary,
+                    TextSpan(
+                      text: '.${file.newExt}',
+                      style: textStyle.copyWith(
+                        color: file.ext == file.newExt
+                            ? Colors.grey
+                            : theme.colorScheme.primary,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              maxLines: 2,
-              textAlign: .center,
-              style: textStyle.copyWith(
-                color: file.name == file.newName
-                    ? Colors.grey
-                    : theme.colorScheme.primary,
+                  ],
+                ),
+                maxLines: 2,
+                textAlign: .center,
+                style: textStyle.copyWith(
+                  color: file.name == file.newName
+                      ? Colors.grey
+                      : theme.colorScheme.primary,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

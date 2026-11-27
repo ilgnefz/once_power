@@ -11,6 +11,7 @@ import 'package:once_power/widget/base/advance_text/advance_text.dart';
 import 'package:once_power/widget/base/checkbox.dart';
 import 'package:once_power/widget/base/icon.dart';
 import 'package:once_power/widget/base/text.dart';
+import 'package:once_power/widget/content/tooltip_item.dart';
 
 class ContentListItem extends ConsumerWidget {
   const ContentListItem({super.key, required this.file});
@@ -43,46 +44,49 @@ class ContentListItem extends ConsumerWidget {
       (originalLabel, newLabel) = (newLabel, originalLabel);
     }
 
-    return SizedBox(
-      width: double.infinity,
-      height: AppNumber.topHeight,
-      child: Row(
-        mainAxisSize: .max,
-        children: [
-          EasyCheckbox(
-            checked: file.checked,
-            onChanged: (value) => ref
-                .read(fileListProvider.notifier)
-                .updateChecked(file.id, value!),
-          ),
-          Expanded(flex: flexValues.$1, child: originalLabel),
-          SizedBox(width: AppNumber.spaceMedium),
-          Expanded(
-            flex: flexValues.$2,
-            child: Padding(
-              padding: .only(right: AppNumber.spaceMedium),
-              child: newLabel,
+    return TooltipItem(
+      file: file,
+      child: SizedBox(
+        width: double.infinity,
+        height: AppNumber.topHeight,
+        child: Row(
+          mainAxisSize: .max,
+          children: [
+            EasyCheckbox(
+              checked: file.checked,
+              onChanged: (value) => ref
+                  .read(fileListProvider.notifier)
+                  .updateChecked(file.id, value!),
             ),
-          ),
-          Container(
-            width: AppNumber.topIconWidth,
-            padding: .symmetric(horizontal: AppNumber.spaceSmall),
-            child: AdvanceText(
-              file.newExt,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1,
-                color: color(theme, file.ext == file.newExt),
+            Expanded(flex: flexValues.$1, child: originalLabel),
+            SizedBox(width: AppNumber.spaceMedium),
+            Expanded(
+              flex: flexValues.$2,
+              child: Padding(
+                padding: .only(right: AppNumber.spaceMedium),
+                child: newLabel,
               ),
-              maxLines: 2,
-              textAlign: .center,
             ),
-          ),
-          ClickIcon(
-            onPressed: () => ref.read(fileListProvider.notifier).remove(file),
-            icon: Icons.delete_outline_rounded,
-          ),
-        ],
+            Container(
+              width: AppNumber.topIconWidth,
+              padding: .symmetric(horizontal: AppNumber.spaceSmall),
+              child: AdvanceText(
+                file.newExt,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1,
+                  color: color(theme, file.ext == file.newExt),
+                ),
+                maxLines: 2,
+                textAlign: .center,
+              ),
+            ),
+            ClickIcon(
+              onPressed: () => ref.read(fileListProvider.notifier).remove(file),
+              icon: Icons.delete_outline_rounded,
+            ),
+          ],
+        ),
       ),
     );
   }

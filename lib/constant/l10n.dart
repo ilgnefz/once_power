@@ -184,6 +184,9 @@ class AppL10n {
   static const String files = 'content.files';
   static const String name = 'content.name';
   static const String folder = 'content.folder';
+  static const String resolution = 'content.resolution';
+  static const String fileSize = 'content.size';
+  static const String contentGroup = 'content.group';
   static const String empty1 = 'content.empty1';
   static const String empty2 = 'content.empty2';
   static const String loading = 'content.loading';
