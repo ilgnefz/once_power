@@ -60,6 +60,35 @@ class FileList extends _$FileList {
     if (e.checked != check) e.checked = check;
     return e;
   }).toList();
+
+  void updateName(String id, String name) => state = state.map((e) {
+    if (e.id == id) e.newName = name;
+    return e;
+  }).toList();
+
+  /// 整批写回重命名结果：一次遍历、一次状态写入。
+  ///
+  /// 逐条调 [updateName] / [updateExt] 是 O(n²) —— 每次都要复制整表并通知
+  /// 一次监听者；几万个文件时这里是唯一的耗时点。
+  /// [names] / [exts] 都以 id 为键，没有的就保持原值。
+  void updateRenamed({Map<String, String>? names, Map<String, String>? exts}) {
+    final bool noNames = names == null || names.isEmpty;
+    final bool noExts = exts == null || exts.isEmpty;
+    if (noNames && noExts) return;
+    final List<FileInfo> next = List<FileInfo>.of(state);
+    for (final FileInfo e in next) {
+      final String? name = names?[e.id];
+      if (name != null) e.newName = name;
+      final String? ext = exts?[e.id];
+      if (ext != null) e.newExt = ext;
+    }
+    state = next;
+  }
+
+  void updateExt(String id, String ext) => state = state.map((e) {
+    if (e.id == id) e.newExt = ext;
+    return e;
+  }).toList();
 }
 
 @riverpod

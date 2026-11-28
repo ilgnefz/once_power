@@ -1,0 +1,103 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:once_power/enmu/app.dart';
+import 'package:once_power/enmu/date.dart';
+import 'package:once_power/enmu/match.dart';
+import 'package:once_power/provider/input.dart';
+import 'package:once_power/provider/switch.dart';
+import 'package:once_power/provider/toggle.dart';
+import 'package:once_power/provider/value.dart';
+
+import 'normal.dart';
+
+/// 重算新名称。扫描结束、参数变化、切换功能页之后都要跑一次。
+void updateName(WidgetRef ref) =>
+    updateNameBy(ProviderScope.containerOf(ref.context, listen: false));
+
+/// 用 [ProviderContainer] 而不是 [WidgetRef]：防抖定时器里原 widget 可能
+/// 已经销毁，容器还活着。
+void updateNameBy(ProviderContainer container) {
+  switch (container.read(currentModeProvider)) {
+    case FunctionMode.replace || FunctionMode.keep:
+      normalUpdateBy(container);
+    case FunctionMode.advanced || FunctionMode.organize:
+      // TODO: 高级 / 整理模式的重命名还没接上。
+      break;
+  }
+}
+
+Timer? _debounce;
+
+/// 面板参数变化后调用：100ms 内合并多次输入，避免每敲一个键就把整张表
+/// 重算一遍（几万个文件时这个开销很明显）。
+void requestUpdateName(WidgetRef ref) {
+  final ProviderContainer container = ProviderScope.containerOf(
+    ref.context,
+    listen: false,
+  );
+  _debounce?.cancel();
+  _debounce = Timer(
+    const Duration(milliseconds: 100),
+    () => updateNameBy(container),
+  );
+}
+
+/// 会影响重命名结果的全部参数。
+///
+/// 旧版是在每个输入框 / 开关的回调里各自 `Debounce.run(() => 重算)`，
+/// 漏掉一个控件（比如只加了日期开关忘了日期位数）结果就不会刷新。
+/// 这里把参数汇总成一个值，UI 只 listen 一次，谁变了都能重算。
+typedef RenameParams = ({
+  FunctionMode mode,
+  String match,
+  String modify,
+  bool isLength,
+  bool ignoreCase,
+  Set<ReplaceType> replaceTypes,
+  Set<KeepType> keepTypes,
+  bool dateRename,
+  int dateDigits,
+  DateType dateType,
+  bool groupByType,
+  bool groupByExtension,
+  bool extensionRename,
+  String extension,
+  String prefix,
+  int prefixDigits,
+  int prefixStart,
+  bool swapPrefix,
+  String suffix,
+  int suffixDigits,
+  int suffixStart,
+  bool swapSuffix,
+});
+
+final Provider<RenameParams> renameParamsProvider = Provider<RenameParams>((
+  Ref ref,
+) {
+  return (
+    mode: ref.watch(currentModeProvider),
+    match: ref.watch(matchProvider),
+    modify: ref.watch(modifyProvider),
+    isLength: ref.watch(isInputLengthProvider),
+    ignoreCase: ref.watch(isIgnoreCaseProvider),
+    replaceTypes: ref.watch(selectedReplaceTypeProvider),
+    keepTypes: ref.watch(selectedKeepTypeProvider),
+    dateRename: ref.watch(isDateRenameProvider),
+    dateDigits: ref.watch(dateDigitsProvider),
+    dateType: ref.watch(currentDateProvider),
+    groupByType: ref.watch(isCaseTypeProvider),
+    groupByExtension: ref.watch(isCaseExtensionProvider),
+    extensionRename: ref.watch(isModifyExtensionProvider),
+    extension: ref.watch(extensionProvider),
+    prefix: ref.watch(prefixProvider),
+    prefixDigits: ref.watch(prefixDigitsProvider),
+    prefixStart: ref.watch(prefixStartProvider),
+    swapPrefix: ref.watch(isSwapPrefixProvider),
+    suffix: ref.watch(suffixProvider),
+    suffixDigits: ref.watch(suffixDigitsProvider),
+    suffixStart: ref.watch(suffixStartProvider),
+    swapSuffix: ref.watch(isSwapSuffixProvider),
+  );
+});

@@ -1,6 +1,7 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/core/update/update.dart';
 import 'package:once_power/core/upload.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/scan.dart';
@@ -27,24 +28,39 @@ class ContentView extends StatelessWidget {
           // （内层手势先赢，这里不会再触发）。
           child: Consumer(
             builder: (BuildContext context, WidgetRef ref, Widget? child) {
+              // 扫描结束（跑完 / 取消 / 出错）后再统一算一遍新名称：
+              // 扫描期间 fileList 是分批追加的，边扫边算等于算 n 遍。
+              // 放在视图层是因为重命名要读匹配、修改框和当前模式这些 UI 状态。
+              // 必须直接写在 Consumer 的 build 里，套一层 Builder 会失去
+              // “正在 build” 的上下文，ref.listen 会断言失败。
+              ref.listen<bool>(
+                scanProvider.select((ScanState s) => s.running),
+                (bool? previous, bool running) {
+                  if (previous == true && !running) updateName(ref);
+                },
+              );
+              // 只关心「有没有在扫」，否则 100ms 一次的计时刷新
+              // 会把整个内容区跟着重建。
+              final bool scanning = ref.watch(
+                scanProvider.select((ScanState s) => s.running),
+              );
+              final List<FileInfo> files = ref.watch(fileListProvider);
+              final bool isGrid = ref.watch(isViewModeProvider);
+
+              late final Widget body;
+              if (scanning) {
+                body = const LoadingView();
+              } else if (files.isEmpty) {
+                body = EmptyView();
+              } else if (isGrid) {
+                body = ContentGridView();
+              } else {
+                body = ContentListView();
+              }
+
               return DropTarget(
-                child: Builder(
-                  builder: (BuildContext context) {
-                    // 只关心「有没有在扫」，否则 100ms 一次的计时刷新
-                    // 会把整个内容区跟着重建。
-                    final bool scanning = ref.watch(
-                      scanProvider.select((ScanState s) => s.running),
-                    );
-                    if (scanning) return const LoadingView();
-                    List<FileInfo> files = ref.watch(fileListProvider);
-                    if (files.isEmpty) return EmptyView();
-                    if (ref.watch(isViewModeProvider)) {
-                      return ContentGridView();
-                    }
-                    return ContentListView();
-                  },
-                ),
                 onDrop: (DropDetails details) => dropFiles(details, ref),
+                child: body,
               );
             },
           ),
