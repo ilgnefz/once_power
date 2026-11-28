@@ -14,6 +14,7 @@ class ReplaceInputGroup extends StatelessWidget {
   const ReplaceInputGroup({
     super.key,
     required this.selected,
+    required this.format,
     required this.match,
     required this.onMatchChanged,
     required this.regex,
@@ -35,6 +36,9 @@ class ReplaceInputGroup extends StatelessWidget {
   });
 
   final bool selected;
+
+  /// 格式化模式：两个输入框问的是「名称长度」和「补全内容」，提示语要换。
+  final bool format;
   final String match;
   final void Function(String) onMatchChanged;
   final bool regex;
@@ -69,7 +73,9 @@ class ReplaceInputGroup extends StatelessWidget {
             checked: regex,
             onIconPressed: onRegexPressed,
             child: EasyInput(
-              hintText: context.tr(AppL10n.match),
+              hintText: context.tr(
+                format ? AppL10n.formatLengthHint : AppL10n.match,
+              ),
               value: match,
               onChanged: onMatchChanged,
             ),
@@ -81,7 +87,9 @@ class ReplaceInputGroup extends StatelessWidget {
             checked: extension,
             onIconPressed: onExtensionPressed,
             child: EasyInput(
-              hintText: context.tr(AppL10n.modify),
+              hintText: context.tr(
+                format ? AppL10n.formatFillHint : AppL10n.modify,
+              ),
               value: modify,
               onChanged: onModifyChanged,
             ),

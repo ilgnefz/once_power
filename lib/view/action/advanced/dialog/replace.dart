@@ -16,7 +16,10 @@ import 'replace_swap.dart';
 import 'replace_input.dart';
 
 class ReplaceDialog extends ConsumerStatefulWidget {
-  const ReplaceDialog({super.key});
+  const ReplaceDialog({super.key, this.menu});
+
+  /// 编辑已有菜单时传入，弹窗预填它的内容。
+  final AdvanceMenuReplace? menu;
 
   @override
   ConsumerState<ReplaceDialog> createState() => _ReplaceDialogState();
@@ -33,9 +36,39 @@ class _ReplaceDialogState extends ConsumerState<ReplaceDialog> {
   FillPosition fillPosition = .front;
   ConvertType convertType = .uppercase;
   SwapType swapType = .reverse;
+  bool checked = true;
 
   /// 上一次「确认」写进列表的菜单 id，用来把重复确认变成「改这一条」。
   String? menuId;
+
+  @override
+  void initState() {
+    super.initState();
+    final AdvanceMenuReplace? menu = widget.menu;
+    if (menu == null) return;
+    menuId = menu.id;
+    checked = menu.checked;
+    group = menu.group;
+    mode = menu.mode;
+    match = menu.matchText;
+    modify = menu.modifyText;
+    regex = menu.useRegex;
+    extension = menu.matchExtension;
+    start = menu.start;
+    digit = menu.length;
+    content = menu.match.content;
+    number = menu.match.contentIndex;
+    position = menu.match.position;
+    font = menu.match.frontIndex;
+    behind = menu.match.behindIndex;
+    fillPosition = menu.fillPosition;
+    convertType = menu.convertType;
+    swapType = menu.swap.type;
+    swapIndex = menu.swap.index;
+    swapSeparator = menu.swap.separator;
+    swapAll = menu.swap.all;
+    word = menu.wordSpacing;
+  }
 
   void _complete({required bool exit}) {
     menuId = completeAdvanceMenu(
@@ -43,7 +76,7 @@ class _ReplaceDialogState extends ConsumerState<ReplaceDialog> {
       previous: menuId,
       build: (String id) => AdvanceMenuReplace(
         id: id,
-        checked: true,
+        checked: checked,
         group: group,
         mode: mode,
         // 固定两项：`[匹配, 修改]`。
@@ -98,6 +131,7 @@ class _ReplaceDialogState extends ConsumerState<ReplaceDialog> {
           const SizedBox(height: AppNumber.spaceMedium),
           ReplaceInputGroup(
             selected: mode.isEnter,
+            format: mode.isFormat,
             match: match,
             onMatchChanged: (value) {
               match = value;

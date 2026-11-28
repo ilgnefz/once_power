@@ -128,7 +128,31 @@
         "swapAll": "所有",
         "swapAllTip": "选中前，第2个\"_\"：A_B_C → A_C_B\n选中后，第2个\"_\"：A_B_C → C_A_B",
         "wordHint": "请输入单词间插入的内容",
-        "wordTip": "大写字母开头识别为一个单词"
+        "wordTip": "大写字母开头识别为一个单词",
+        "formatLengthHint": "请输入名称长度",
+        "formatFillHint": "请输入补全内容"
+      },
+      "directive": {
+        "number": "第 <b>{index}</b> 个",
+        "last": "最后 1 个",
+        "all": "全部",
+        "before": "前 <b>{count}</b> 位",
+        "after": "后 <b>{count}</b> 位",
+        "from": "从 <b>{start}</b> 开始 <b>{count}</b> 位",
+        "sequence": "从 <b>{start}</b> 开始的 <b>{count}</b> 位序列",
+        "with": "为 \"<b>{value}</b>\"",
+        "allExtension": "全部扩展",
+        "typeExtension": "<b>{type}</b> 扩展",
+        "inputExtension": "扩展 <b>{value}</b>",
+        "toFront": "到前面第 <b>{index}</b> 个",
+        "toBehind": "到后面第 <b>{index}</b> 个",
+        "toEnd": "到扩展末尾",
+        "interval": "每间隔 <b>{index}</b> 个",
+        "format": "名称长 <b>{length}</b> 用 \"<b>{fill}</b>\" <b>{position}</b>",
+        "convert": "名称为 <b>{type}</b>",
+        "reverse": "反转名称",
+        "swap": "第 <b>{index}</b> 个 \"<b>{separator}</b>\" 前后位置",
+        "separator": "用 \"<b>{value}</b>\" 分隔单词"
       },
       "common": {
         "all": "全部",
@@ -143,6 +167,7 @@
         "self": "自身",
         "front": "前",
         "behind": "后",
+        "delimiter": "、",
         "apply": "应用组",
         "ok": "确认",
         "okExist": "确认并关闭"

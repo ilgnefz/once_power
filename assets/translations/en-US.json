@@ -128,7 +128,31 @@
         "swapAll": "All",
         "swapAllTip": "Selected before, the second \"_\"：A_B_C → A_C_B\nSelected after, the second \"_\"：A_B_C → C_A_B",
         "wordHint": "Enter content to insert between words",
-        "wordTip": "Separate words starting with capital letters"
+        "wordTip": "Separate words starting with capital letters",
+        "formatLengthHint": "Enter name length",
+        "formatFillHint": "Enter padding content"
+      },
+      "directive": {
+        "number": "No.<b>{index}</b>",
+        "last": "the last one",
+        "all": "all",
+        "before": "<b>{count}</b> chars before",
+        "after": "<b>{count}</b> chars after",
+        "from": "from <b>{start}</b>, <b>{count}</b> chars",
+        "sequence": "a <b>{count}</b>-digit sequence from <b>{start}</b>",
+        "with": "with \"<b>{value}</b>\"",
+        "allExtension": "all extensions",
+        "typeExtension": "<b>{type}</b> extension",
+        "inputExtension": "the <b>{value}</b> extension",
+        "toFront": "to position <b>{index}</b> from the front",
+        "toBehind": "to position <b>{index}</b> from the back",
+        "toEnd": "to the end of the extension",
+        "interval": "every <b>{index}</b> chars",
+        "format": "name length <b>{length}</b>, <b>{position}</b> with \"<b>{fill}</b>\"",
+        "convert": "name to <b>{type}</b>",
+        "reverse": "reverse the name",
+        "swap": "around the <b>{index}</b> \"<b>{separator}</b>\"",
+        "separator": "separate words with \"<b>{value}</b>\""
       },
       "common": {
         "all": "All",
@@ -143,6 +167,7 @@
         "self": "Self",
         "front": "Front",
         "behind": "Behind",
+        "delimiter": ", ",
         "apply": "Apply group",
         "ok": "OK",
         "okExist": "Ok and exist"

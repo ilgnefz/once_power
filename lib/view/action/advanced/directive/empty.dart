@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/widget/base/text.dart';
 
+/// 还没有任何菜单时的提示。
 class DirectiveEmpty extends StatelessWidget {
   const DirectiveEmpty({super.key});
 
@@ -11,7 +12,8 @@ class DirectiveEmpty extends StatelessWidget {
     return Center(
       child: BaseText(
         context.tr(AppL10n.presetEmpty),
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(height: 1.5),
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(height: 1.5, color: Colors.grey),
         maxLines: null,
         textAlign: .center,
       ),

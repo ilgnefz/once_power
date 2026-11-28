@@ -19,7 +19,10 @@ import 'complete.dart';
 import 'frame.dart';
 
 class AddDialog extends ConsumerStatefulWidget {
-  const AddDialog({super.key});
+  const AddDialog({super.key, this.menu});
+
+  /// 编辑已有菜单时传入，弹窗预填它的内容。
+  final AdvanceMenuAdd? menu;
 
   @override
   ConsumerState<AddDialog> createState() => _AddDialogState();
@@ -41,9 +44,41 @@ class _AddDialogState extends ConsumerState<AddDialog> {
   int randomLength = 1;
   MetaDataType metaData = .title;
   AddPosition position = .behind;
+  bool checked = true;
 
   /// 上一次「确认」写进列表的菜单 id，用来把重复确认变成「改这一条」。
   String? menuId;
+
+  @override
+  void initState() {
+    super.initState();
+    final AdvanceMenuAdd? menu = widget.menu;
+    if (menu == null) return;
+    menuId = menu.id;
+    checked = menu.checked;
+    group = menu.group;
+    mode = menu.mode;
+    enter = menu.value;
+    date = menu.date.type;
+    dateStyle = menu.date.dateStyle;
+    weekdayStyle = menu.date.weekdayStyle;
+    timeStyle = menu.date.timeStyle;
+    dateSeparate = menu.date.dateSeparate;
+    custom = menu.date.separate;
+    metaData = menu.meta.type;
+    prefix = menu.meta.prefix;
+    suffix = menu.meta.suffix;
+    digit = menu.index.width;
+    start = menu.index.start;
+    step = menu.index.step;
+    rule = menu.index.rule;
+    dateType = menu.index.dateType;
+    randomLength = menu.randomLength;
+    // 复制一份：弹窗里的增删不该改到列表里那条菜单的列表上。
+    randoms = List<String>.of(menu.randomValue);
+    position = menu.position;
+    positionIndex = menu.positionIndex;
+  }
 
   void _complete({required bool exit}) {
     menuId = completeAdvanceMenu(
@@ -51,7 +86,7 @@ class _AddDialogState extends ConsumerState<AddDialog> {
       previous: menuId,
       build: (String id) => AdvanceMenuAdd(
         id: id,
-        checked: true,
+        checked: checked,
         group: group,
         mode: mode,
         value: enter,

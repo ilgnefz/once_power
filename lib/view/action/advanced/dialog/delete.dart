@@ -15,7 +15,10 @@ import 'frame.dart';
 import 'match_part.dart';
 
 class DeleteDialog extends ConsumerStatefulWidget {
-  const DeleteDialog({super.key});
+  const DeleteDialog({super.key, this.menu});
+
+  /// 编辑已有菜单时传入，弹窗预填它的内容。
+  final AdvanceMenuDelete? menu;
 
   @override
   ConsumerState<DeleteDialog> createState() => _DeleteDialogState();
@@ -33,9 +36,34 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog>
   List<DeleteType> deleteTypes = [];
   DeleteExtensionType extensionType = .all;
   FileType fileType = .image;
+  bool checked = true;
 
   /// 上一次「确认」写进列表的菜单 id，用来把重复确认变成「改这一条」。
   String? menuId;
+
+  @override
+  void initState() {
+    super.initState();
+    final AdvanceMenuDelete? menu = widget.menu;
+    if (menu == null) return;
+    menuId = menu.id;
+    checked = menu.checked;
+    group = menu.group;
+    mode = menu.mode;
+    match = menu.value;
+    regex = menu.useRegex;
+    start = menu.start;
+    digit = menu.length;
+    content = menu.match.content;
+    number = menu.match.contentIndex;
+    position = menu.match.position;
+    font = menu.match.frontIndex;
+    behind = menu.match.behindIndex;
+    deleteTypes = menu.deleteTypes.toList();
+    extensionType = menu.extensionType;
+    fileType = menu.fileType;
+    extension = menu.extension;
+  }
 
   void _complete({required bool exit}) {
     menuId = completeAdvanceMenu(
@@ -43,7 +71,7 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog>
       previous: menuId,
       build: (String id) => AdvanceMenuDelete(
         id: id,
-        checked: true,
+        checked: checked,
         group: group,
         mode: mode,
         value: match,

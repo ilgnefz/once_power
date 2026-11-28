@@ -130,6 +130,34 @@ class AppL10n {
   static const String replaceSwapAllTip = 'action.advance.replace.swapAllTip';
   static const String replaceWordHint = 'action.advance.replace.wordHint';
   static const String replaceWordTip = 'action.advance.replace.wordTip';
+  static const String formatLengthHint =
+      'action.advance.replace.formatLengthHint';
+  static const String formatFillHint = 'action.advance.replace.formatFillHint';
+  /* ---------- Action Advance Directive ---------- */
+  // 菜单条目的一句话描述。`<b>…</b>` 里的片段用主题色，见 DirectiveSentence。
+  static const String directiveNumber = 'action.advance.directive.number';
+  static const String directiveLast = 'action.advance.directive.last';
+  static const String directiveAll = 'action.advance.directive.all';
+  static const String directiveBefore = 'action.advance.directive.before';
+  static const String directiveAfter = 'action.advance.directive.after';
+  static const String directiveFrom = 'action.advance.directive.from';
+  static const String directiveSequence = 'action.advance.directive.sequence';
+  static const String directiveWith = 'action.advance.directive.with';
+  static const String directiveAllExtension =
+      'action.advance.directive.allExtension';
+  static const String directiveTypeExtension =
+      'action.advance.directive.typeExtension';
+  static const String directiveInputExtension =
+      'action.advance.directive.inputExtension';
+  static const String directiveToFront = 'action.advance.directive.toFront';
+  static const String directiveToBehind = 'action.advance.directive.toBehind';
+  static const String directiveToEnd = 'action.advance.directive.toEnd';
+  static const String directiveInterval = 'action.advance.directive.interval';
+  static const String directiveFormat = 'action.advance.directive.format';
+  static const String directiveConvert = 'action.advance.directive.convert';
+  static const String directiveReverse = 'action.advance.directive.reverse';
+  static const String directiveSwap = 'action.advance.directive.swap';
+  static const String directiveSeparator = 'action.advance.directive.separator';
   /* ---------- Action Advance Common---------- */
   static const String all = 'action.advance.common.all';
   static const String advanceEnter = 'action.advance.common.enter';
@@ -143,6 +171,7 @@ class AppL10n {
   static const String advanceSelf = 'action.advance.common.self';
   static const String advanceFront = 'action.advance.common.front';
   static const String advanceBehind = 'action.advance.common.behind';
+  static const String advanceDelimiter = 'action.advance.common.delimiter';
   static const String applyGroup = 'action.advance.common.apply';
   static const String ok = 'action.advance.common.ok';
   static const String okExist = 'action.advance.common.okExist';
