@@ -96,6 +96,12 @@ class AdvancePresetList extends _$AdvancePresetList {
       if (p.id != id) p,
   ]);
 
+  /// 改名走 id 而不是名字：`add` 是按名字覆盖的，拿它改名会在列表里多出一条。
+  void rename(String id, String name) => _save(<AdvancePreset>[
+    for (final AdvancePreset p in state)
+      if (p.id == id) p.copyWith(name: name) else p,
+  ]);
+
   void save(List<AdvancePreset> presets) => _save(presets);
 
   void _save(List<AdvancePreset> presets) {
@@ -109,6 +115,24 @@ class AdvancePresetList extends _$AdvancePresetList {
       ),
     );
   }
+}
+
+/// 当前菜单来自哪个预设；空字符串表示「已经不是原样的某一套了」。
+///
+/// 只影响标题显示，但也要存：菜单列表本身是存下来的，重启后不存名字的话，
+/// 面板还是那几条指令、标题却变回光秃秃的条数，用户就不知道这是哪一套。
+@Riverpod(keepAlive: true)
+class CurrentPresetName extends _$CurrentPresetName {
+  @override
+  String build() => StorageService.getString(AppKeys.presetName) ?? '';
+
+  void update(String value) {
+    if (state == value) return;
+    state = value;
+    unawaited(StorageService.setString(AppKeys.presetName, value));
+  }
+
+  void clear() => update('');
 }
 
 List<AdvanceMenuModel> _readMenus(String key) {

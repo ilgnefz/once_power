@@ -62,7 +62,7 @@ final class AdvanceMenuListProvider
   }
 }
 
-String _$advanceMenuListHash() => r'43f2b3567be25b2a78e326a35a0673c6eb65e22f';
+String _$advanceMenuListHash() => r'1a5cf2adcdc4b64ebf92c16069056f48a84299c0';
 
 /// 当前的高级菜单（按执行顺序），和用户保存的预设。
 ///
@@ -123,7 +123,7 @@ final class AdvancePresetListProvider
   }
 }
 
-String _$advancePresetListHash() => r'a4d20476d5826bb521a106a8112c092398bb807e';
+String _$advancePresetListHash() => r'5955da0f72bf26fd40510ef4fa48084873a91b24';
 
 abstract class _$AdvancePresetList extends $Notifier<List<AdvancePreset>> {
   List<AdvancePreset> build();
@@ -136,6 +136,76 @@ abstract class _$AdvancePresetList extends $Notifier<List<AdvancePreset>> {
             as $ClassProviderElement<
               AnyNotifier<List<AdvancePreset>, List<AdvancePreset>>,
               List<AdvancePreset>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// 当前菜单来自哪个预设；空字符串表示「已经不是原样的某一套了」。
+///
+/// 只影响标题显示，但也要存：菜单列表本身是存下来的，重启后不存名字的话，
+/// 面板还是那几条指令、标题却变回光秃秃的条数，用户就不知道这是哪一套。
+
+@ProviderFor(CurrentPresetName)
+final currentPresetNameProvider = CurrentPresetNameProvider._();
+
+/// 当前菜单来自哪个预设；空字符串表示「已经不是原样的某一套了」。
+///
+/// 只影响标题显示，但也要存：菜单列表本身是存下来的，重启后不存名字的话，
+/// 面板还是那几条指令、标题却变回光秃秃的条数，用户就不知道这是哪一套。
+final class CurrentPresetNameProvider
+    extends $NotifierProvider<CurrentPresetName, String> {
+  /// 当前菜单来自哪个预设；空字符串表示「已经不是原样的某一套了」。
+  ///
+  /// 只影响标题显示，但也要存：菜单列表本身是存下来的，重启后不存名字的话，
+  /// 面板还是那几条指令、标题却变回光秃秃的条数，用户就不知道这是哪一套。
+  CurrentPresetNameProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'currentPresetNameProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$currentPresetNameHash();
+
+  @$internal
+  @override
+  CurrentPresetName create() => CurrentPresetName();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$currentPresetNameHash() => r'7d2358313479c4f661a7913dc832aa06a8e65237';
+
+/// 当前菜单来自哪个预设；空字符串表示「已经不是原样的某一套了」。
+///
+/// 只影响标题显示，但也要存：菜单列表本身是存下来的，重启后不存名字的话，
+/// 面板还是那几条指令、标题却变回光秃秃的条数，用户就不知道这是哪一套。
+
+abstract class _$CurrentPresetName extends $Notifier<String> {
+  String build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<String, String>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String, String>,
+              String,
               Object?,
               Object?
             >;

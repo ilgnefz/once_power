@@ -1,18 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:once_power/core/id.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/provider/advance.dart';
-
-int _serial = 0;
-
-/// 菜单 id：时间戳打底，再拼一个进程内自增。
-///
-/// id 是菜单的唯一键（更新、删除、序号分组都按它找），只靠时间的话连点两次
-/// 「确认」可能落在同一微秒，两条规则会互相覆盖。
-String advanceMenuId() {
-  _serial++;
-  return '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}'
-      '${_serial.toRadixString(36)}';
-}
 
 /// 三个弹窗「确认」按钮共用的一段：把填好的内容写进菜单列表。
 ///
@@ -31,7 +20,7 @@ String completeAdvanceMenu(
   required AdvanceMenuModel Function(String id) build,
 }) {
   final bool exists = previous != null;
-  final String id = previous ?? advanceMenuId();
+  final String id = previous ?? generateId();
   final AdvanceMenuModel menu = build(id);
   final AdvanceMenuList menus = ref.read(advanceMenuListProvider.notifier);
   if (exists) {
@@ -39,5 +28,7 @@ String completeAdvanceMenu(
   } else {
     menus.add(menu);
   }
+  // 改过菜单就和原来那套预设不一样了，标题里的预设名不能再留着。
+  ref.read(currentPresetNameProvider.notifier).clear();
   return id;
 }

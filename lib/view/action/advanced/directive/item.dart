@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/dialog.dart';
+import 'package:once_power/core/id.dart';
 import 'package:once_power/enmu/advance.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/provider/advance.dart';
-import 'package:once_power/view/action/advanced/dialog/complete.dart';
 import 'package:once_power/widget/action/dynamic_button.dart';
 import 'package:once_power/widget/base/text.dart';
 
@@ -54,14 +54,21 @@ class _DirectiveItemState extends ConsumerState<DirectiveItem> {
               icon: menu.checked
                   ? Icons.visibility_outlined
                   : Icons.visibility_off_outlined,
-              onPressed: () => menus.toggle(menu.id),
+              onPressed: () {
+                menus.toggle(menu.id);
+                // 少跑一条规则结果就变了，不再等于原来那套预设。
+                _clearPreset();
+              },
             ),
             const SizedBox(width: AppNumber.spaceSmall),
             DynamicButton(
               isHover: isHover,
               icon: Icons.copy_all_rounded,
               // 复制出一条新菜单（追加到末尾），再自己拖到想要的位置。
-              onPressed: () => menus.add(menu.copyWith(id: advanceMenuId())),
+              onPressed: () {
+                menus.add(menu.copyWith(id: generateId()));
+                _clearPreset();
+              },
             ),
             const SizedBox(width: AppNumber.spaceSmall),
             DynamicButton(
@@ -73,13 +80,19 @@ class _DirectiveItemState extends ConsumerState<DirectiveItem> {
             DynamicButton(
               isHover: isHover,
               icon: Icons.close_rounded,
-              onPressed: () => menus.remove(menu.id),
+              onPressed: () {
+                menus.remove(menu.id);
+                _clearPreset();
+              },
             ),
           ],
         ),
       ),
     );
   }
+
+  /// 增删条目后就跑不回原来那套预设了，标题里的名字跟着撤掉。
+  void _clearPreset() => ref.read(currentPresetNameProvider.notifier).clear();
 
   /// sealed 模型直接按类型分发，不用再 `as` 强转。
   Widget _description(AdvanceMenuModel menu) => switch (menu) {

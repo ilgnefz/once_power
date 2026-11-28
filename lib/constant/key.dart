@@ -58,6 +58,7 @@ class AppKeys {
   static const String organizeDateType = 'organizeDateType';
   static const String organizeDateSeparate = 'organizeDateSeparate';
   static const String position = 'position';
+  static const String presetName = 'presetName';
   static const String prefix = 'prefix';
   static const String prefixDigits = 'prefixDigits';
   static const String prefixStart = 'prefixStart';

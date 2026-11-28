@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/model/actions.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/view/action/advanced/dialog/dialog.dart';
+import 'package:once_power/view/action/advanced/preset/add.dart';
+import 'package:once_power/view/action/advanced/preset/export.dart';
+import 'package:once_power/view/action/advanced/preset/import.dart';
 import 'package:once_power/view/action/organize/group_dialog.dart';
 import 'package:once_power/view/action/organize/type_dialog.dart';
 import 'package:once_power/view/content/grid/preview/preview.dart';
@@ -23,6 +26,28 @@ void showAdvanceEditView(BuildContext context, AdvanceMenuModel menu) {
       AdvanceMenuAdd() => PresetAction.add,
       AdvanceMenuReplace() => PresetAction.replace,
     }, menu: menu),
+  );
+}
+
+/// 保存当前指令为预设；传 [preset] 则是重命名它。
+void showPresetSaveView(BuildContext context, [AdvancePreset? preset]) {
+  showDialog(
+    context: context,
+    builder: (BuildContext _) => SavePresetView(preset: preset),
+  );
+}
+
+void showPresetImportView(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (BuildContext _) => const PresetImportView(),
+  );
+}
+
+void showPresetExportView(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (BuildContext _) => const PresetExportView(),
   );
 }
 

@@ -33,6 +33,8 @@ class DirectiveView extends ConsumerWidget {
         final List<AdvanceMenuModel> next = List<AdvanceMenuModel>.of(list);
         next.insert(newIndex, next.removeAt(oldIndex));
         ref.read(advanceMenuListProvider.notifier).setList(next);
+        // 顺序就是执行顺序，换了顺序结果就变了，不再等于原来那套预设。
+        ref.read(currentPresetNameProvider.notifier).clear();
       },
       itemBuilder: (BuildContext context, int index) {
         final AdvanceMenuModel menu = list[index];

@@ -46,6 +46,15 @@ class const EasyDialog({
   final EdgeInsets? padding,
   required final void Function() onSave,
   final void Function()? onCancel,
+
+  /// 右下角主按钮的文字，默认「保存」。导入 / 复制这类对话框换成自己的动词。
+  final String? saveLabel,
+
+  /// 点主按钮后是否自动关闭。
+  ///
+  /// 需要校验（名字为空、文本解析失败）的对话框传 `false`，自己在成功时
+  /// `Navigator.pop`：不然校验没过也会被关掉，用户填的内容就没了。
+  final bool autoPop = true,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -78,9 +87,9 @@ class const EasyDialog({
                   TextButton(
                     onPressed: () {
                       onSave();
-                      Navigator.of(context).pop();
+                      if (autoPop) Navigator.of(context).pop();
                     },
-                    child: Text(context.tr(AppL10n.dialogSave)),
+                    child: Text(saveLabel ?? context.tr(AppL10n.dialogSave)),
                   ),
                 ],
               ),

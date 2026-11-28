@@ -18,7 +18,9 @@ void baseNotification(NotificationType type, String title, String message) {
             crossAxisAlignment: .start,
             children: [
               BaseText(title, color: type.color),
-              BaseText(message, maxLines: null, fontSize: 13),
+              // 只有标题的通知很常见（错误提示的正文就是标题），别留一行空白。
+              if (message.isNotEmpty)
+                BaseText(message, maxLines: null, fontSize: 13),
             ],
           ),
         ),
