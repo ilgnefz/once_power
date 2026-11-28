@@ -3,7 +3,7 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use filetime_creation::{FileTime, set_file_ctime};
+use filetime_creation::{set_file_ctime, FileTime};
 use trash;
 use zhconv::zhconv;
 
