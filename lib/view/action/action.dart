@@ -10,43 +10,85 @@ import 'advanced/advanced.dart';
 import 'normal/normal.dart';
 import 'organize/organize.dart';
 
-class ActionView extends ConsumerWidget {
+class ActionView extends ConsumerStatefulWidget {
   const ActionView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ActionView> createState() => _ActionViewState();
+}
+
+class _ActionViewState extends ConsumerState<ActionView>
+    with SingleTickerProviderStateMixin {
+  /// 页签必须和 [currentModeProvider] 共用一个来源。
+  ///
+  /// 之前是 `DefaultTabController` 默认从第 0 页开始：重启后 provider 从存储
+  /// 恢复成「保留」，而面板显示的是「替换」，于是填的是替换的参数、算出来的
+  /// 却是保留的结果（反之亦然）。初始页也要取 provider 的当前值。
+  late final TabController _tab = TabController(
+    length: FunctionMode.values.length,
+    vsync: this,
+    initialIndex: ref.read(currentModeProvider).index,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _tab.addListener(_syncMode);
+  }
+
+  @override
+  void dispose() {
+    _tab
+      ..removeListener(_syncMode)
+      ..dispose();
+    super.dispose();
+  }
+
+  /// 点页签、拖动 TabBarView、键盘切换都会走到这里，统一写回 provider。
+  void _syncMode() {
+    final FunctionMode mode = FunctionMode.values[_tab.index];
+    if (ref.read(currentModeProvider) != mode) {
+      ref.read(currentModeProvider.notifier).update(mode);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // 面板上任何影响重命名的参数变了就重算一次（内部有 100ms 防抖）。
     // 各个控件只管改自己的状态，不用再各自记得调一次重算 —— 旧版正是
     // 在每个回调里手写 Debounce，漏一个控件结果就刷不出来。
     ref.listen(renameParamsProvider, (_, _) => requestUpdateName(ref));
+    // 模式被别处改掉（快捷键、恢复上次选择）时，页签跟着走，别让两边再分叉。
+    ref.listen(currentModeProvider, (_, FunctionMode mode) {
+      if (_tab.index != mode.index) _tab.animateTo(mode.index);
+    });
     Localizations.localeOf(context);
     return SizedBox(
       width: AppNumber.actionWidth,
-      child: DefaultTabController(
-        length: FunctionMode.values.length,
-        child: Column(
-          children: [
-            SizedBox(
-              height: AppNumber.topHeight,
-              child: EasyTabBar(
-                labels: FunctionMode.values.map((e) => e.label).toList(),
-                onTap: (index) => ref
-                    .read(currentModeProvider.notifier)
-                    .update(FunctionMode.values[index]),
-              ),
+      child: Column(
+        children: [
+          SizedBox(
+            height: AppNumber.topHeight,
+            child: EasyTabBar(
+              controller: _tab,
+              labels: FunctionMode.values.map((e) => e.label).toList(),
+              onTap: (index) => ref
+                  .read(currentModeProvider.notifier)
+                  .update(FunctionMode.values[index]),
             ),
-            Expanded(
-              child: TabBarView(
-                children: const [
-                  ActionNormal(true),
-                  ActionNormal(false),
-                  AdvancedView(),
-                  OrganizeView(),
-                ],
-              ),
+          ),
+          Expanded(
+            child: TabBarView(
+              controller: _tab,
+              children: const [
+                ActionNormal(true),
+                ActionNormal(false),
+                AdvancedView(),
+                OrganizeView(),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

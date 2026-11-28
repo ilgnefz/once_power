@@ -11,6 +11,10 @@ class const EasyTabBar({
   super.key,
   required final List<String> labels,
   required final void Function(int) onTap,
+
+  /// 不传就沿用外层 `DefaultTabController`；传了则完全交给调用方控制，
+  /// 这样页签选中项才能和「真正在用的模式」保持同一个来源。
+  final TabController? controller,
 }) extends StatefulWidget {
   @override
   State<EasyTabBar> createState() => _EasyTabBarState();
@@ -48,6 +52,7 @@ class _EasyTabBarState extends State<EasyTabBar> {
     return ValueListenableBuilder<int>(
       valueListenable: _hovered,
       builder: (BuildContext context, int hovered, Widget? child) => TabBar(
+        controller: widget.controller,
         onHover: _onHover,
         onTap: widget.onTap,
         tabs: [

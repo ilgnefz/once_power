@@ -115,12 +115,20 @@ class Scan extends _$Scan {
   }
 
   /// 取消按钮：Rust 看到标志就停发，本地立即断开，已收到的条目保留。
-  Future<void> stop() async {
+  ///
+  /// [discard] 为 true 时连缓冲里还没刷进列表的条目一起丢掉 ——
+  /// 清空列表 / 重新拖入前用它，避免上一批的残留混进新列表。
+  Future<void> stop({bool discard = false}) async {
     rust.cancelScan();
     await _sub?.cancel();
     _sub = null;
     _flush?.cancel();
-    _emit();
+    _flush = null;
+    if (discard) {
+      _buffer.clear();
+    } else {
+      _emit();
+    }
     _finish();
   }
 

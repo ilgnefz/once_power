@@ -4,6 +4,7 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/provider/file.dart';
+import 'package:once_power/provider/scan.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/service/storage.dart';
 
@@ -12,9 +13,14 @@ import 'file.dart';
 // class _DropValue(final String name, final String? path);
 class _Condition(final bool addSubfolder, final bool addSelf);
 
-void clearList(WidgetRef ref) {
-  bool isAppend = ref.read(isAppendProvider);
+Future<void> clearList(WidgetRef ref) async {
+  final bool isAppend = ref.read(isAppendProvider);
+  // 先清空再停：`stop()` 收尾时会触发一次重算，列表已空就直接返回，
+  // 不会为马上要被丢掉的文件白算一遍名字。
   if (!isAppend) ref.read(fileListProvider.notifier).clear();
+  // 上一次扫描可能还在跑：它会把旧批次继续追加进来，而且 `Scan.start`
+  // 看到 running 为 true 会直接忽略这次新拖入的路径。
+  await ref.read(scanProvider.notifier).stop(discard: !isAppend);
 }
 
 void pickerFiles(WidgetRef ref) {}
@@ -24,7 +30,7 @@ void pickerFolders(WidgetRef ref) {}
 Future<void> dropFiles(DropDetails details, WidgetRef ref) async {
   List<DropItem> items = details.items;
   if (items.isEmpty) return;
-  clearList(ref);
+  await clearList(ref);
   bool isAddFolder = ref.read(isAddFolderProvider);
   bool isAddSubfolder = ref.read(isAddSubfolderProvider);
   bool isAddSelf = StorageService.getBoolDefault(AppKeys.addSelf);
