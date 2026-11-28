@@ -1,27 +1,31 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/advance.dart';
 import 'package:once_power/enmu/delete.dart';
 import 'package:once_power/enmu/file.dart';
+import 'package:once_power/model/advance.dart';
 import 'package:once_power/widget/action/mode_switch.dart';
 
-import 'frame.dart';
+import 'complete.dart';
 import 'delete_extension.dart';
 import 'delete_input.dart';
 import 'delete_type.dart';
+import 'frame.dart';
 import 'match_part.dart';
 
-class DeleteDialog extends StatefulWidget {
+class DeleteDialog extends ConsumerStatefulWidget {
   const DeleteDialog({super.key});
 
   @override
-  State<DeleteDialog> createState() => _DeleteDialogState();
+  ConsumerState<DeleteDialog> createState() => _DeleteDialogState();
 }
 
-class _DeleteDialogState extends State<DeleteDialog>
+class _DeleteDialogState extends ConsumerState<DeleteDialog>
     with AutomaticKeepAliveClientMixin {
-  String match = '', extension = '', group = 'all';
-  bool regex = false, deleteExtension = false;
+  String match = '', extension = '';
+  String group = advanceAllGroup;
+  bool regex = false;
   DeleteMode mode = .enter;
   MatchContent content = .number;
   MatchPosition position = .self;
@@ -30,14 +34,46 @@ class _DeleteDialogState extends State<DeleteDialog>
   DeleteExtensionType extensionType = .all;
   FileType fileType = .image;
 
+  /// 上一次「确认」写进列表的菜单 id，用来把重复确认变成「改这一条」。
+  String? menuId;
+
+  void _complete({required bool exit}) {
+    menuId = completeAdvanceMenu(
+      ref,
+      previous: menuId,
+      build: (String id) => AdvanceMenuDelete(
+        id: id,
+        checked: true,
+        group: group,
+        mode: mode,
+        value: match,
+        useRegex: regex,
+        start: start,
+        length: digit,
+        match: AdvanceMatch(
+          content: content,
+          contentIndex: number,
+          position: position,
+          frontIndex: font,
+          behindIndex: behind,
+        ),
+        deleteTypes: Set<DeleteType>.of(deleteTypes),
+        extensionType: extensionType,
+        fileType: fileType,
+        extension: extension,
+      ),
+    );
+    if (exit) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     Localizations.localeOf(context);
     return AdvanceDialogFrame(
       group: group,
-      onComplete: () {},
-      onCompleteExit: () => Navigator.of(context).pop(),
+      onComplete: () => _complete(exit: false),
+      onCompleteExit: () => _complete(exit: true),
       onGroupChange: (value) => setState(() => group = value),
       child: Column(
         children: [

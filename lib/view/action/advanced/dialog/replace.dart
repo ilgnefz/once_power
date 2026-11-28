@@ -1,9 +1,12 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/advance.dart';
 import 'package:once_power/enmu/replace.dart';
+import 'package:once_power/model/advance.dart';
 import 'package:once_power/widget/action/mode_switch.dart';
 
+import 'complete.dart';
 import 'frame.dart';
 import 'match_part.dart';
 import 'replace_convert.dart';
@@ -12,15 +15,16 @@ import 'replace_inserter.dart';
 import 'replace_swap.dart';
 import 'replace_input.dart';
 
-class ReplaceDialog extends StatefulWidget {
+class ReplaceDialog extends ConsumerStatefulWidget {
   const ReplaceDialog({super.key});
 
   @override
-  State<ReplaceDialog> createState() => _ReplaceDialogState();
+  ConsumerState<ReplaceDialog> createState() => _ReplaceDialogState();
 }
 
-class _ReplaceDialogState extends State<ReplaceDialog> {
-  String match = '', modify = '', swapSeparator = '', word = '', group = 'all';
+class _ReplaceDialogState extends ConsumerState<ReplaceDialog> {
+  String match = '', modify = '', swapSeparator = '', word = '';
+  String group = advanceAllGroup;
   int number = 1, font = 1, behind = 1, start = 1, digit = 1, swapIndex = 1;
   bool regex = false, extension = false, swapAll = false;
   ReplaceMode mode = .enter;
@@ -30,14 +34,53 @@ class _ReplaceDialogState extends State<ReplaceDialog> {
   ConvertType convertType = .uppercase;
   SwapType swapType = .reverse;
 
+  /// 上一次「确认」写进列表的菜单 id，用来把重复确认变成「改这一条」。
+  String? menuId;
+
+  void _complete({required bool exit}) {
+    menuId = completeAdvanceMenu(
+      ref,
+      previous: menuId,
+      build: (String id) => AdvanceMenuReplace(
+        id: id,
+        checked: true,
+        group: group,
+        mode: mode,
+        // 固定两项：`[匹配, 修改]`。
+        value: <String>[match, modify],
+        useRegex: regex,
+        matchExtension: extension,
+        start: start,
+        length: digit,
+        match: AdvanceMatch(
+          content: content,
+          contentIndex: number,
+          position: position,
+          frontIndex: font,
+          behindIndex: behind,
+        ),
+        fillPosition: fillPosition,
+        convertType: convertType,
+        swap: AdvanceSwap(
+          type: swapType,
+          index: swapIndex,
+          separator: swapSeparator,
+          all: swapAll,
+        ),
+        wordSpacing: word,
+      ),
+    );
+    if (exit) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     return AdvanceDialogFrame(
       footerSpacing: AppNumber.space,
       group: group,
-      onComplete: () {},
-      onCompleteExit: () => Navigator.of(context).pop(),
+      onComplete: () => _complete(exit: false),
+      onCompleteExit: () => _complete(exit: true),
       onGroupChange: (value) => setState(() => group = value),
       child: Column(
         children: [

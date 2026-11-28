@@ -1,9 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/add.dart';
 import 'package:once_power/enmu/date.dart';
+import 'package:once_power/model/advance.dart';
 import 'package:once_power/view/action/advanced/dialog/add_date.dart';
 import 'package:once_power/view/action/advanced/dialog/add_index.dart';
 import 'package:once_power/view/action/advanced/dialog/add_meta.dart';
@@ -13,17 +15,19 @@ import 'package:once_power/widget/action/dialog_item.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/action/mode_switch.dart';
 
+import 'complete.dart';
 import 'frame.dart';
 
-class AddDialog extends StatefulWidget {
+class AddDialog extends ConsumerStatefulWidget {
   const AddDialog({super.key});
 
   @override
-  State<AddDialog> createState() => _AddDialogState();
+  ConsumerState<AddDialog> createState() => _AddDialogState();
 }
 
-class _AddDialogState extends State<AddDialog> {
-  String enter = '', custom = '', prefix = '', suffix = '', group = 'all';
+class _AddDialogState extends ConsumerState<AddDialog> {
+  String enter = '', custom = '', prefix = '', suffix = '';
+  String group = advanceAllGroup;
   AddMode mode = .enter;
   int digit = 1, start = 1, step = 1, positionIndex = 1;
   DateType date = .created;
@@ -34,8 +38,47 @@ class _AddDialogState extends State<AddDialog> {
   IndexRule rule = .none;
   DateType dateType = .created;
   List<String> randoms = [];
+  int randomLength = 1;
   MetaDataType metaData = .title;
   AddPosition position = .behind;
+
+  /// 上一次「确认」写进列表的菜单 id，用来把重复确认变成「改这一条」。
+  String? menuId;
+
+  void _complete({required bool exit}) {
+    menuId = completeAdvanceMenu(
+      ref,
+      previous: menuId,
+      build: (String id) => AdvanceMenuAdd(
+        id: id,
+        checked: true,
+        group: group,
+        mode: mode,
+        value: enter,
+        date: AdvanceDate(
+          type: date,
+          dateStyle: dateStyle,
+          weekdayStyle: weekdayStyle,
+          timeStyle: timeStyle,
+          dateSeparate: dateSeparate,
+          separate: custom,
+        ),
+        meta: AdvanceMetaData(type: metaData, prefix: prefix, suffix: suffix),
+        index: AdvanceIndex(
+          width: digit,
+          start: start,
+          step: step,
+          rule: rule,
+          dateType: dateType,
+        ),
+        randomLength: randomLength,
+        randomValue: randoms,
+        position: position,
+        positionIndex: positionIndex,
+      ),
+    );
+    if (exit) Navigator.of(context).pop();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,8 +86,8 @@ class _AddDialogState extends State<AddDialog> {
     return AdvanceDialogFrame(
       footerSpacing: AppNumber.spaceMedium,
       group: group,
-      onComplete: () {},
-      onCompleteExit: () => Navigator.of(context).pop(),
+      onComplete: () => _complete(exit: false),
+      onCompleteExit: () => _complete(exit: true),
       onGroupChange: (value) => setState(() => group = value),
       child: Column(
         children: [
@@ -156,6 +199,11 @@ class _AddDialogState extends State<AddDialog> {
           const SizedBox(height: AppNumber.spaceMedium),
           AddRandomGroup(
             selected: mode.isRandom,
+            length: randomLength,
+            onLengthChanged: (value) => setState(() {
+              randomLength = value;
+              mode = .random;
+            }),
             randoms: randoms,
             onRandomChanged: (value) => setState(() {
               randoms = value;
