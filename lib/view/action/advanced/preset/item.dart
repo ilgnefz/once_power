@@ -1,14 +1,14 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/widget/action/dynamic_button.dart';
 import 'package:once_power/widget/base/icon.dart';
 import 'package:once_power/widget/base/text.dart';
 
-/// 预设列表的一行：`1. 名称` + 悬停才出现的操作按钮。
+/// 预设列表的一行：`1. 名称` + 操作按钮。
 ///
-/// 三个按钮都只在悬停时出现：预设名本身很短，常驻三个图标会把名字挤没，
-/// 也容易误点删除。
+/// 改名、追加只在悬停时出现（名字本来就短，常驻会把它挤没）；删除常驻 ——
+/// 删预设是常用操作，藏起来每次都要先悬停找位置。三个图标都能自解释，不挂
+/// 悬停提示，只在名字被截断时用气泡显示全名。
 class PresetItem extends StatefulWidget {
   const PresetItem({
     super.key,
@@ -52,49 +52,33 @@ class _PresetItemState extends State<PresetItem> {
             ),
             child: Row(
               children: [
-                OneLineText(widget.label, fontSize: 12),
-                if (hover) ...[
-                  _ItemButton(
-                    tip: context.tr(AppL10n.presetRename),
-                    icon: Icons.drive_file_rename_outline_rounded,
-                    onPressed: widget.onRename,
-                  ),
-                  _ItemButton(
-                    tip: context.tr(AppL10n.presetAppend),
-                    icon: Icons.playlist_add_rounded,
-                    onPressed: widget.onAppend,
-                  ),
-                  _ItemButton(
-                    tip: context.tr(AppL10n.presetDelete),
-                    icon: Icons.close_rounded,
-                    onPressed: widget.onRemove,
-                  ),
-                ],
+                Expanded(child: OverflowText(widget.label, fontSize: 12)),
+                DynamicButton(
+                  isHover: hover,
+                  icon: Icons.drive_file_rename_outline_rounded,
+                  size: 18,
+                  iconSize: 13,
+                  onPressed: widget.onRename,
+                ),
+                DynamicButton(
+                  isHover: hover,
+                  icon: Icons.playlist_add_rounded,
+                  size: 18,
+                  iconSize: 13,
+                  onPressed: widget.onAppend,
+                ),
+                ClickIcon(
+                  icon: Icons.close_rounded,
+                  size: 18,
+                  iconSize: 13,
+                  color: Colors.grey,
+                  onPressed: widget.onRemove,
+                ),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ItemButton extends StatelessWidget {
-  const _ItemButton({this.tip, required this.icon, required this.onPressed});
-
-  final String? tip;
-  final IconData icon;
-  final void Function() onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClickIcon(
-      tip: tip,
-      icon: icon,
-      size: 18,
-      iconSize: 13,
-      color: Colors.grey,
-      onPressed: onPressed,
     );
   }
 }

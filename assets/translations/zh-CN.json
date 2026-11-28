@@ -199,8 +199,6 @@
       "presetSelectNone": "还没有勾选预设",
       "presetApplied": "已套用预设「{name}」",
       "presetAppended": "已追加 {count} 条指令",
-      "presetAppend": "追加到当前指令",
-      "presetDelete": "删除预设",
       "presetErrorNot": "不是 OncePower 预设：缺少 ONCEPOWER-PRESET 标识",
       "presetErrorVersion": "预设格式版本 {version} 暂不支持，请升级软件",
       "presetErrorBroken": "预设内容不完整或已被修改，请重新复制",

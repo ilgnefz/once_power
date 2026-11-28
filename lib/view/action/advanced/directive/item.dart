@@ -7,6 +7,7 @@ import 'package:once_power/enmu/advance.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/provider/advance.dart';
 import 'package:once_power/widget/action/dynamic_button.dart';
+import 'package:once_power/widget/base/icon.dart';
 import 'package:once_power/widget/base/text.dart';
 
 import 'add.dart';
@@ -77,9 +78,12 @@ class _DirectiveItemState extends ConsumerState<DirectiveItem> {
               onPressed: () => showAdvanceEditView(context, menu),
             ),
             const SizedBox(width: AppNumber.spaceSmall),
-            DynamicButton(
-              isHover: isHover,
+            // 删除常驻：这是最常用的操作，不该先悬停才找得到。
+            ClickIcon(
               icon: Icons.close_rounded,
+              size: 20,
+              iconSize: 16,
+              color: Colors.grey,
               onPressed: () {
                 menus.remove(menu.id);
                 _clearPreset();

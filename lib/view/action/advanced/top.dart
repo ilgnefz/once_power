@@ -26,10 +26,13 @@ class AdvancedTop extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          OneLineText(
-            preset.isEmpty ? title : '$title - $preset',
-            fontSize: 13,
-            color: Colors.grey,
+          // 名字太长被截断时，悬停能看全。
+          Expanded(
+            child: OverflowText(
+              preset.isEmpty ? title : '$title - $preset',
+              fontSize: 13,
+              color: Colors.grey,
+            ),
           ),
           if (count > 0 || preset.isNotEmpty)
             ClickIcon(

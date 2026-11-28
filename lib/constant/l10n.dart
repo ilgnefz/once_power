@@ -67,8 +67,6 @@ class AppL10n {
   static const String presetSelectNone = 'action.advance.presetSelectNone';
   static const String presetApplied = 'action.advance.presetApplied';
   static const String presetAppended = 'action.advance.presetAppended';
-  static const String presetAppend = 'action.advance.presetAppend';
-  static const String presetDelete = 'action.advance.presetDelete';
   static const String presetErrorNot = 'action.advance.presetErrorNot';
   static const String presetErrorVersion = 'action.advance.presetErrorVersion';
   static const String presetErrorBroken = 'action.advance.presetErrorBroken';

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/provider/toggle.dart';
 
 import 'advance_text/advance_text.dart';
+import 'tooltip.dart';
 
 class const BaseText(
   final String data, {
@@ -50,6 +51,38 @@ class const OneLineText(
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
+    );
+  }
+}
+
+/// 单行文本，只有被截断时才在悬停时显示完整内容。
+///
+/// 短文本也弹出气泡只是干扰，所以先用 TextPainter 量一遍：放得下就只是
+/// 普通文本。测量用的 style 必须和 [BaseText] 实际渲染的一致，否则「刚好
+/// 差一个字」的名字会判断反。
+class const OverflowText(
+  final String data, {
+  super.key,
+  final double? fontSize,
+  final Color? color,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle? style = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(fontSize: fontSize, color: color);
+    final Widget text = BaseText(data, fontSize: fontSize, color: color);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final TextPainter painter = TextPainter(
+          text: TextSpan(text: data, style: style),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: constraints.maxWidth);
+        return painter.didExceedMaxLines
+            ? EasyTooltip(tip: data, child: text)
+            : text;
+      },
     );
   }
 }
