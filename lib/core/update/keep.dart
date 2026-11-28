@@ -5,6 +5,9 @@ import 'package:once_power/model/rename.dart';
 ///
 /// 纯函数：状态、区间、预编译的正则都由 `normal.dart` 传进来，
 /// 这样这一层不依赖 riverpod，也能直接单测。
+///
+/// 返回空串是合法结果：保留模式的语义就是「只留下指定的内容」，
+/// 什么都没指定（匹配框为空）时自然什么都不留。执行重命名时再跳过空名即可。
 String keepName(
   String name,
   NormalInfo info,
@@ -16,16 +19,20 @@ String keepName(
   if (info.isLength) return name.substring(start, end);
   if (strip != null) return name.replaceAll(strip, '');
   if (info.modify.isNotEmpty) return info.modify;
-  if (matcher == null) return name;
+  // 匹配框为空 = 没有要保留的内容。`normal.dart` 在 match 为空时不会编译
+  // matcher（`RegExp('')` 会在每个字符之间都命中），所以这里两种判断等价，
+  // 用 info.match 写更直观。
+  if (info.match.isEmpty) return '';
   return matchedText(name, matcher);
 }
 
 /// 把命中的文本按出现顺序拼起来。
 ///
-/// [matcher] 为 null 表示匹配框是空的，直接返回原名：`RegExp('')` 会在每个
-/// 位置都命中，拼出来是空串，旧版 `getMatchedStrings` 就踩过这个坑。
+/// [matcher] 为 null 表示匹配框是空的：没有任何要保留的内容，返回空串。
+/// （旧版用 `RegExp('')` 拼，每两个字符之间都命中一次，结果同样是空，
+/// 但那是「空正则恰好匹配所有位置」的副作用，这里直接写清楚。）
 String matchedText(String text, RegExp? matcher) {
-  if (matcher == null) return text;
+  if (matcher == null) return '';
   final StringBuffer buffer = StringBuffer();
   for (final RegExpMatch match in matcher.allMatches(text)) {
     buffer.write(match[0]);

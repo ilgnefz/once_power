@@ -114,10 +114,12 @@ void normalUpdateBy(ProviderContainer container) {
       fallback: serial,
     );
 
-    String name = sanitizeName(prefix.at(index) + base + suffix.at(index));
-    // 名字被算空（匹配为空、保留类型全删掉…）重命名会直接失败，
-    // 退回原名总比生成一个空文件名好。
-    if (name.isEmpty) name = file.name;
+    // 空名是合法结果（保留模式没填匹配、替换把内容全删掉…），
+    // 这里不做兜底：列表照实显示空名，执行重命名时再跳过这类文件。
+    // TODO: 接上重命名执行后，跳过 newName 为空且后缀也没变的文件。
+    final String name = sanitizeName(
+      prefix.at(index) + base + suffix.at(index),
+    );
 
     names[file.id] = name;
     exts[file.id] = extRename ? newExt : file.ext;
