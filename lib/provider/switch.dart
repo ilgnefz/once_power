@@ -64,6 +64,21 @@ class CurrentSort extends _$CurrentSort {
   }
 }
 
+/// 名称排序时把英文/西文名放在前面、汉字和假名放到后面一组。
+///
+/// 默认开启：系统文件管理器都是这个顺序，而 ICU 的 `zh` 规则把汉字整个提到
+/// 拉丁之前（`苹果` 排在 `apple` 前），不分组的话英文名永远沉底。
+@riverpod
+class LatinFirst extends _$LatinFirst {
+  @override
+  bool build() => StorageService.getBool(AppKeys.latinFirst) ?? true;
+
+  void toggle() {
+    state = !state;
+    unawaited(StorageService.setBool(AppKeys.latinFirst, state));
+  }
+}
+
 /* ---------- Setting ---------- */
 @riverpod
 class CurrentTheme extends _$CurrentTheme {

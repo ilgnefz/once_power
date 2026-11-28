@@ -276,6 +276,7 @@ class AppL10n {
   static const String cancelRename = 'setting.rule.cancelRename';
   static const String autoRename = 'setting.rule.autoRename';
   static const String renameFormat = 'setting.rule.autoRenameFormat';
+  static const String latinFirst = 'setting.rule.latinFirst';
 
   /* ---------- Setting General ---------- */
   static const String general = 'setting.general.label';

@@ -287,7 +287,8 @@
       "ellipsis": "Ellipsis in the middle",
       "cancelRename": "Cancel rename on empty",
       "autoRename": "Auto rename on duplicate",
-      "autoRenameFormat": "Auto rename format"
+      "autoRenameFormat": "Auto rename format",
+      "latinFirst": "Latin names first"
     },
     "general": {
       "label": "General",

@@ -217,6 +217,75 @@ abstract class _$CurrentSort extends $Notifier<SortType> {
   }
 }
 
+/// 名称排序时把英文/西文名放在前面、汉字和假名放到后面一组。
+///
+/// 默认开启：系统文件管理器都是这个顺序，而 ICU 的 `zh` 规则把汉字整个提到
+/// 拉丁之前（`苹果` 排在 `apple` 前），不分组的话英文名永远沉底。
+
+@ProviderFor(LatinFirst)
+final latinFirstProvider = LatinFirstProvider._();
+
+/// 名称排序时把英文/西文名放在前面、汉字和假名放到后面一组。
+///
+/// 默认开启：系统文件管理器都是这个顺序，而 ICU 的 `zh` 规则把汉字整个提到
+/// 拉丁之前（`苹果` 排在 `apple` 前），不分组的话英文名永远沉底。
+final class LatinFirstProvider extends $NotifierProvider<LatinFirst, bool> {
+  /// 名称排序时把英文/西文名放在前面、汉字和假名放到后面一组。
+  ///
+  /// 默认开启：系统文件管理器都是这个顺序，而 ICU 的 `zh` 规则把汉字整个提到
+  /// 拉丁之前（`苹果` 排在 `apple` 前），不分组的话英文名永远沉底。
+  LatinFirstProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'latinFirstProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$latinFirstHash();
+
+  @$internal
+  @override
+  LatinFirst create() => LatinFirst();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$latinFirstHash() => r'2ae7c8fc46ef2945ebbaa180906071027a29b5f0';
+
+/// 名称排序时把英文/西文名放在前面、汉字和假名放到后面一组。
+///
+/// 默认开启：系统文件管理器都是这个顺序，而 ICU 的 `zh` 规则把汉字整个提到
+/// 拉丁之前（`苹果` 排在 `apple` 前），不分组的话英文名永远沉底。
+
+abstract class _$LatinFirst extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(CurrentTheme)
 final currentThemeProvider = CurrentThemeProvider._();
 

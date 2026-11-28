@@ -41,7 +41,7 @@ final class FileListProvider
   }
 }
 
-String _$fileListHash() => r'52bfc7ee5adcca668bcdf6758f939b96d7cb00e7';
+String _$fileListHash() => r'b2eb11c6213d90c0bf19de32c0033b83861aa26b';
 
 abstract class _$FileList extends $Notifier<List<FileInfo>> {
   List<FileInfo> build();
@@ -61,12 +61,38 @@ abstract class _$FileList extends $Notifier<List<FileInfo>> {
   }
 }
 
+/// 列表的展示顺序：用户添加的顺序（默认）或按某个字段排。
+///
+/// 只有默认顺序直接返回原列表，其余都在副本上排序 —— 列表里的 [FileInfo]
+/// 是共享对象，原地 `sort` 会改掉 provider 的状态。
+///
+/// 所有比较都带「名称 → 路径」兜底：`List.sort` 不保证稳定，键相同的文件每次
+/// 重算顺序都可能变，而顺序又决定分类序号，看起来就是序号乱跳。
+/// 路径唯一，所以兜底之后结果完全确定。
+
 @ProviderFor(sortList)
 final sortListProvider = SortListProvider._();
+
+/// 列表的展示顺序：用户添加的顺序（默认）或按某个字段排。
+///
+/// 只有默认顺序直接返回原列表，其余都在副本上排序 —— 列表里的 [FileInfo]
+/// 是共享对象，原地 `sort` 会改掉 provider 的状态。
+///
+/// 所有比较都带「名称 → 路径」兜底：`List.sort` 不保证稳定，键相同的文件每次
+/// 重算顺序都可能变，而顺序又决定分类序号，看起来就是序号乱跳。
+/// 路径唯一，所以兜底之后结果完全确定。
 
 final class SortListProvider
     extends $FunctionalProvider<List<FileInfo>, List<FileInfo>, List<FileInfo>>
     with $Provider<List<FileInfo>> {
+  /// 列表的展示顺序：用户添加的顺序（默认）或按某个字段排。
+  ///
+  /// 只有默认顺序直接返回原列表，其余都在副本上排序 —— 列表里的 [FileInfo]
+  /// 是共享对象，原地 `sort` 会改掉 provider 的状态。
+  ///
+  /// 所有比较都带「名称 → 路径」兜底：`List.sort` 不保证稳定，键相同的文件每次
+  /// 重算顺序都可能变，而顺序又决定分类序号，看起来就是序号乱跳。
+  /// 路径唯一，所以兜底之后结果完全确定。
   SortListProvider._()
     : super(
         from: null,
@@ -100,7 +126,7 @@ final class SortListProvider
   }
 }
 
-String _$sortListHash() => r'9d554534898fa5d17b971b1896a1ba93debfc130';
+String _$sortListHash() => r'14120ab8ec1874662318fbe95e6bc2fb0391db48';
 
 @ProviderFor(PreviewFile)
 final previewFileProvider = PreviewFileProvider._();

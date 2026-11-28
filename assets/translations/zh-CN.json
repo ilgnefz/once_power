@@ -287,7 +287,8 @@
       "ellipsis": "在文本中间省略",
       "cancelRename": "名称为空不重命名",
       "autoRename": "同名时自动重命名",
-      "autoRenameFormat": "自动重命名序列格式"
+      "autoRenameFormat": "自动重命名序列格式",
+      "latinFirst": "英文名排在最前"
     },
     "general": {
       "label": "常规",

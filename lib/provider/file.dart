@@ -1,8 +1,15 @@
+import 'dart:typed_data';
+
 import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
+import 'package:once_power/core/collate.dart';
 import 'package:once_power/enmu/sort.dart';
 import 'package:once_power/src/rust/api/model.dart';
+// `select` 是 riverpod 的扩展，riverpod_annotation 不导出它。
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'scan.dart';
 import 'switch.dart';
 
 part 'file.g.dart';
@@ -107,6 +114,9 @@ List<FileInfo> sortList(Ref ref) {
   final List<FileInfo> files = ref.watch(fileListProvider);
   final SortType type = ref.watch(currentSortProvider);
   if (type == SortType.defaultSort || files.length < 2) return files;
+  // 扫描期间列表每 16ms 追加一批，这时候重排等于把整张表排上千遍。
+  // 界面上这时显示的是进度页，也用不到顺序，扫完 running 变 false 再排一次。
+  if (ref.watch(scanProvider.select((ScanState s) => s.running))) return files;
 
   final List<FileInfo> sorted = List<FileInfo>.of(files);
   switch (type) {
@@ -114,8 +124,30 @@ List<FileInfo> sortList(Ref ref) {
       return files;
     case SortType.nameAscending:
     case SortType.nameDescending:
-      // TODO: 名称排序还没接（旧版是中文按拼音、数字按自然序），先保持原顺序。
-      return files;
+      // 排序键由 Rust 侧按 CLDR 规则生成：中文拼音、数字按数值。
+      final List<Uint8List> keys = collationKeys(<String>[
+        for (final FileInfo file in files) file.name,
+      ]);
+      // 「英文名在前」= 先比脚本分组，再比排序键。分组预计算成 int 列表，
+      // 否则比较器每次调用都要跑一遍正则（n log n 次）。
+      final bool latinFirst = ref.watch(latinFirstProvider);
+      final List<int> buckets = latinFirst
+          ? <int>[for (final FileInfo file in files) scriptBucket(file.name)]
+          : const <int>[];
+      final bool ascending = type == SortType.nameAscending;
+      final List<int> order = List<int>.generate(files.length, (int i) => i);
+      order.sort((int a, int b) {
+        final int result = _compare(
+          files[a],
+          files[b],
+          latinFirst && buckets[a] != buckets[b]
+              ? buckets[a] - buckets[b]
+              : compareCollationKeys(keys[a], keys[b]),
+        );
+        // 降序是整体倒序（分组也跟着反），和系统文件管理器一致。
+        return ascending ? result : -result;
+      });
+      return <FileInfo>[for (final int i in order) files[i]];
     case SortType.dateAscending:
       sorted.sort(
         (FileInfo a, FileInfo b) =>

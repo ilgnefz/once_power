@@ -53,6 +53,7 @@ typedef RenameParams = ({
   FunctionMode mode,
   // 排序决定分类序号的先后，所以它也算「影响结果的参数」。
   SortType sort,
+  bool latinFirst,
   String match,
   String modify,
   bool isLength,
@@ -82,6 +83,7 @@ final Provider<RenameParams> renameParamsProvider = Provider<RenameParams>((
   return (
     mode: ref.watch(currentModeProvider),
     sort: ref.watch(currentSortProvider),
+    latinFirst: ref.watch(latinFirstProvider),
     match: ref.watch(matchProvider),
     modify: ref.watch(modifyProvider),
     isLength: ref.watch(isInputLengthProvider),

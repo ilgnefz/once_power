@@ -37,6 +37,7 @@ class AppKeys {
   static const String isSwapPrefix = 'isSwapPrefix';
   static const String isSwapSuffix = 'isSwapSuffix';
   static const String language = 'language';
+  static const String latinFirst = 'latinFirst';
   static const String length = 'length';
   static const String lightBackgroundColor = 'lightBackgroundColor';
   static const String lightColor = 'lightColor';

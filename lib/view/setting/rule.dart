@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/widget/action/input.dart';
@@ -86,6 +87,11 @@ class _RuleViewState extends ConsumerState<RuleView> {
           AppL10n.ellipsis,
           ref.watch(isEllipsisMiddleProvider),
           () => ref.read(isEllipsisMiddleProvider.notifier).toggle(),
+        ),
+        _providerToggle(
+          AppL10n.latinFirst,
+          ref.watch(latinFirstProvider),
+          () => ref.read(latinFirstProvider.notifier).toggle(),
         ),
         _storageToggle(AppKeys.cancelRename, AppL10n.cancelRename),
         _storageToggle(AppKeys.autoRename, AppL10n.autoRename),
