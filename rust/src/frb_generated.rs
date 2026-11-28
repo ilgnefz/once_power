@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.14.0-beta.2";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -953250328;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -7072334;
 
 // Section: executor
 
@@ -105,6 +105,36 @@ fn wire__crate__api__file__cancel_scan_impl(
                 let output_ok = Ok::<_, ()>({
                     crate::api::file::cancel_scan();
                 })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__collate__collation_keys_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "collation_keys",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_names = <Vec<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::collate::collation_keys(api_names))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -918,6 +948,18 @@ impl SseDecode for Vec<crate::api::model::ExtensionRule> {
     }
 }
 
+impl SseDecode for Vec<Vec<u8>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<Vec<u8>>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1136,23 +1178,23 @@ fn pde_ffi_dispatcher_primary_impl(
         1 => {
             wire__crate__api__model__audio_meta_info_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        3 => wire__crate__api__simple__delete_all_to_trash_impl(port, ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__simple__delete_to_trash_impl(port, ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__file__get_file_info_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
-        8 => {
+        4 => wire__crate__api__simple__delete_all_to_trash_impl(port, ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__simple__delete_to_trash_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__file__get_file_info_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
+        9 => {
             wire__crate__api__model__photo_meta_info_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        9 => wire__crate__api__av__read_audio_meta_impl(port, ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__image__read_photo_meta_impl(port, ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__av__read_video_meta_impl(port, ptr, rust_vec_len, data_len),
-        17 => {
+        10 => wire__crate__api__av__read_audio_meta_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__image__read_photo_meta_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__av__read_video_meta_impl(port, ptr, rust_vec_len, data_len),
+        18 => {
             wire__crate__api__model__video_meta_info_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        18 => wire__crate__api__model__visual_info_default_impl(port, ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__log__write_error_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__log__write_info_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__log__write_warning_impl(port, ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__model__visual_info_default_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__log__write_error_impl(port, ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__log__write_info_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__log__write_warning_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1166,12 +1208,13 @@ fn pde_ffi_dispatcher_sync_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         2 => wire__crate__api__file__cancel_scan_impl(ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__simple__set_atime_impl(ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__simple__set_ctime_impl(ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__simple__set_mtime_impl(ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__simple__simplified_to_traditional_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__simple__traditional_to_simplified_impl(ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__collate__collation_keys_impl(ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__simple__set_atime_impl(ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__simple__set_ctime_impl(ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__simple__set_mtime_impl(ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__simple__simplified_to_traditional_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__simple__traditional_to_simplified_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1502,6 +1545,16 @@ impl SseEncode for Vec<crate::api::model::ExtensionRule> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::model::ExtensionRule>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<Vec<u8>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <Vec<u8>>::sse_encode(item, serializer);
         }
     }
 }

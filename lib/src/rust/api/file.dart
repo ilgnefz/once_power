@@ -8,7 +8,7 @@ import 'model.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `calculate_dir_size`, `cancel_flag`, `get_timestamp`, `process_one`, `read_visual_meta`
+// These functions are ignored because they are not marked as `pub`: `calculate_dir_size`, `cancel_flag`, `get_timestamp`, `process_one`, `read_visual_meta`, `split_name_ext`
 
 /// 同步函数：只置一个原子标志。若将来上 Web 且 sync 受限，去掉 #[frb(sync)]
 /// Dart 侧改成 unawaited(cancelScan()) 即可
