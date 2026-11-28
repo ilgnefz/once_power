@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/core/notification.dart';
 import 'package:once_power/widget/base/button.dart';
 import 'package:once_power/widget/base/text.dart';
 
@@ -25,7 +26,7 @@ class PickerGroup extends StatelessWidget {
               backgroundColor: Theme.of(context).colorScheme.primary,
               enabledMouseCursor: SystemMouseCursors.click,
             ),
-            onPressed: () {},
+            onPressed: () => showNotification(),
             child: BaseText(
               context.tr(isOrganize ? AppL10n.applyOrganize : AppL10n.apply),
               color: Colors.white,

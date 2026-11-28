@@ -10,10 +10,10 @@ import 'package:once_power/view/bottom/top.dart';
 import 'package:once_power/view/bottom/view.dart';
 
 import 'date.dart';
+import 'notification.dart';
 import 'save.dart';
 import 'tv.dart';
 import 'undo.dart';
-import 'version.dart';
 
 class BottomView extends ConsumerWidget {
   const BottomView({super.key});
@@ -51,7 +51,7 @@ class BottomView extends ConsumerWidget {
           SizedBox(width: AppNumber.spaceSmall),
           ProgressButton(),
           SizedBox(width: AppNumber.spaceSmall),
-          VersionButton(),
+          NotificationButton(),
         ],
       ),
     );

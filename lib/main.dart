@@ -11,6 +11,7 @@ import 'config/app.dart';
 import 'config/theme/theme.dart';
 import 'model/appearance.dart';
 import 'provider/value.dart';
+import 'service/notification.dart';
 
 // // TODO: 使用系统字体
 // // TODO: 更改省略式中间还是末尾
@@ -31,6 +32,7 @@ import 'provider/value.dart';
 // // TODO: 滑动时bottom添加个快速到顶部的按钮
 // // TODO: 统计重命名文件个数和次数
 // // TODO: 让用户自己决定是否扫描lnk文件
+// // TODO: 底部top按钮不实时更新状态
 
 Future<void> main(List<String> args) async {
   await AppConfig.init(args);
@@ -75,6 +77,8 @@ class MyApp extends ConsumerWidget {
       ],
       supportedLocales: context.supportedLocales,
       locale: context.locale,
+      builder: (BuildContext context, Widget? child) =>
+          NotificationService(child: child ?? const SizedBox.shrink()),
       home: const HomeView(),
     );
   }
