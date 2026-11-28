@@ -4,9 +4,12 @@ import 'package:once_power/provider/scan.dart';
 import 'package:once_power/src/rust/api/file.dart' as rust;
 import 'package:once_power/src/rust/api/model.dart';
 
-/// 分批大小：批内并行解析、批间保序；128 是「少等待 + 不攒太多内存」的折中。
-/// 设成 1 就是严格逐条串行（调试时用）。
-const int scanChunkSize = 128;
+/// 分批大小：批内并行解析、批间保序。
+///
+/// Rust 侧是「整批 par_iter 跑完 → 才开始逐条 sink.add」，所以这个数字直接决定
+/// 进度条一次能跳多少：128 会看到「停一下 +128」，16 大约是十几地涨。
+/// 再小就没什么并行度了（设 1 是严格串行），调大只影响大目录的整体耗时。
+const int scanChunkSize = 16;
 
 /// 拖入 / 选择之后的统一入口：先滤掉 ini、lnk 这类不参与扫描的后缀，
 /// 再交给 [scanProvider] 起任务（UI 只看 provider 的状态）。
@@ -20,14 +23,20 @@ void getFileInfo(WidgetRef ref, List<String> paths, {int? added}) {
       .start(effective, added: added ?? effective.length);
 }
 
-/// 只取后缀并统一小写；点文件（`.gitignore`）和没有后缀的返回空串。
+/// 只取后缀并统一小写；没有后缀的返回空串。
+///
+/// 仅用于过滤黑名单，所以这里统一小写；Rust 侧 `FileInfo.ext` 保留原始大小写
+/// （`photo.JPG` → `JPG`），不用这个函数。
+///
+/// 点开头且只有一个点的文件（`.png`、`.gitignore`）按「无名称 + 后缀」处理，
+/// 口径与 Rust 侧 `split_name_ext` 一致，否则过滤黑名单会漏掉 `.lnk` 这种写法。
 ///
 /// 不能用 `path.extension`：它保留原大小写，而黑名单是小写的，
-/// `Setup.LNK` 会漏过去。Rust 侧的分类查表自己会 lowercase，这里只管过滤。
+/// `Setup.LNK` 会漏过去。
 String extOf(String path) {
   final String name = path.replaceAll(r'\', '/').split('/').last;
   final int dot = name.lastIndexOf('.');
-  if (dot <= 0 || dot == name.length - 1) return '';
+  if (dot < 0 || dot == name.length - 1) return '';
   return name.substring(dot + 1).toLowerCase();
 }
 

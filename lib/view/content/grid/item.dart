@@ -50,14 +50,15 @@ class ContentGridItem extends ConsumerWidget {
                             : theme.colorScheme.primary,
                       ),
                     ),
-                    TextSpan(
-                      text: '.${file.newExt}',
-                      style: textStyle.copyWith(
-                        color: file.ext == file.newExt
-                            ? Colors.grey
-                            : theme.colorScheme.primary,
+                    if (file.newExt.isNotEmpty)
+                      TextSpan(
+                        text: '.${file.newExt}',
+                        style: textStyle.copyWith(
+                          color: file.ext == file.newExt
+                              ? Colors.grey
+                              : theme.colorScheme.primary,
+                        ),
                       ),
-                    ),
                   ],
                 ),
                 maxLines: 2,
