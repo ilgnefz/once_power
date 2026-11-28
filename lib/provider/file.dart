@@ -1,6 +1,9 @@
 import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
+import 'package:once_power/enmu/sort.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import 'switch.dart';
 
 part 'file.g.dart';
 
@@ -91,13 +94,96 @@ class FileList extends _$FileList {
   }).toList();
 }
 
+/// 列表的展示顺序：用户添加的顺序（默认）或按某个字段排。
+///
+/// 只有默认顺序直接返回原列表，其余都在副本上排序 —— 列表里的 [FileInfo]
+/// 是共享对象，原地 `sort` 会改掉 provider 的状态。
+///
+/// 所有比较都带「名称 → 路径」兜底：`List.sort` 不保证稳定，键相同的文件每次
+/// 重算顺序都可能变，而顺序又决定分类序号，看起来就是序号乱跳。
+/// 路径唯一，所以兜底之后结果完全确定。
 @riverpod
 List<FileInfo> sortList(Ref ref) {
-  List<FileInfo> files = ref.watch(fileListProvider);
-  List<FileInfo> sortedFiles = files.toList();
+  final List<FileInfo> files = ref.watch(fileListProvider);
+  final SortType type = ref.watch(currentSortProvider);
+  if (type == SortType.defaultSort || files.length < 2) return files;
 
-  return sortedFiles;
+  final List<FileInfo> sorted = List<FileInfo>.of(files);
+  switch (type) {
+    case SortType.defaultSort:
+      return files;
+    case SortType.nameAscending:
+    case SortType.nameDescending:
+      // TODO: 名称排序还没接（旧版是中文按拼音、数字按自然序），先保持原顺序。
+      return files;
+    case SortType.dateAscending:
+      sorted.sort(
+        (FileInfo a, FileInfo b) =>
+            _compare(a, b, _timestamp(a).compareTo(_timestamp(b))),
+      );
+    case SortType.dateDescending:
+      sorted.sort(
+        (FileInfo a, FileInfo b) =>
+            -_compare(a, b, _timestamp(a).compareTo(_timestamp(b))),
+      );
+    case SortType.typeAscending:
+      sorted.sort(
+        (FileInfo a, FileInfo b) => _compare(a, b, a.ext.compareTo(b.ext)),
+      );
+    case SortType.typeDescending:
+      sorted.sort(
+        (FileInfo a, FileInfo b) => -_compare(a, b, a.ext.compareTo(b.ext)),
+      );
+    case SortType.checkAscending:
+      sorted.sort(
+        (FileInfo a, FileInfo b) =>
+            _compare(a, b, a.checked == b.checked ? 0 : (a.checked ? -1 : 1)),
+      );
+    case SortType.checkDescending:
+      sorted.sort(
+        (FileInfo a, FileInfo b) =>
+            -_compare(a, b, a.checked == b.checked ? 0 : (a.checked ? -1 : 1)),
+      );
+    case SortType.sizeAscending:
+      sorted.sort(
+        (FileInfo a, FileInfo b) => _compare(a, b, a.size.compareTo(b.size)),
+      );
+    case SortType.sizeDescending:
+      sorted.sort(
+        (FileInfo a, FileInfo b) => -_compare(a, b, a.size.compareTo(b.size)),
+      );
+    case SortType.groupAscending:
+      sorted.sort(
+        (FileInfo a, FileInfo b) => _compare(a, b, a.group.compareTo(b.group)),
+      );
+    case SortType.groupDescending:
+      sorted.sort(
+        (FileInfo a, FileInfo b) => -_compare(a, b, a.group.compareTo(b.group)),
+      );
+    case SortType.folderAscending:
+      sorted.sort(
+        (FileInfo a, FileInfo b) =>
+            _compare(a, b, a.folder.compareTo(b.folder)),
+      );
+    case SortType.folderDescending:
+      sorted.sort(
+        (FileInfo a, FileInfo b) =>
+            -_compare(a, b, a.folder.compareTo(b.folder)),
+      );
+  }
+  return sorted;
 }
+
+/// 主键相同时按名称、再按路径兜底。
+int _compare(FileInfo a, FileInfo b, int result) {
+  if (result != 0) return result;
+  final int byName = a.name.compareTo(b.name);
+  if (byName != 0) return byName;
+  return a.path.compareTo(b.path);
+}
+
+/// 创建时间（毫秒）。缺失的当作 0，排在最早。
+int _timestamp(FileInfo file) => file.created?.toInt() ?? 0;
 
 @riverpod
 class PreviewFile extends _$PreviewFile {

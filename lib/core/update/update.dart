@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/enmu/date.dart';
 import 'package:once_power/enmu/match.dart';
+import 'package:once_power/enmu/sort.dart';
 import 'package:once_power/provider/input.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
@@ -50,6 +51,8 @@ void requestUpdateName(WidgetRef ref) {
 /// 这里把参数汇总成一个值，UI 只 listen 一次，谁变了都能重算。
 typedef RenameParams = ({
   FunctionMode mode,
+  // 排序决定分类序号的先后，所以它也算「影响结果的参数」。
+  SortType sort,
   String match,
   String modify,
   bool isLength,
@@ -78,6 +81,7 @@ final Provider<RenameParams> renameParamsProvider = Provider<RenameParams>((
 ) {
   return (
     mode: ref.watch(currentModeProvider),
+    sort: ref.watch(currentSortProvider),
     match: ref.watch(matchProvider),
     modify: ref.watch(modifyProvider),
     isLength: ref.watch(isInputLengthProvider),
