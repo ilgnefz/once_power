@@ -1,6 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:once_power/constant/l10n.dart';
 
+/// 高级菜单的三类操作，菜单条目的顺序就是执行顺序。
+enum AdvanceType { delete, add, replace }
+
 enum MatchContent { number, last, all }
 
 extension MatchContentExtension on MatchContent {

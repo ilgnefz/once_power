@@ -2,6 +2,9 @@ class AppKeys {
   static const String addFolder = 'addFolder';
   static const String addSelf = 'addSelf';
   static const String addSubfolder = 'addSubfolder';
+  // 高级菜单与预设。不复用旧版的键：枚举项顺序改过，旧存档的 index 会错位。
+  static const String advanceMenus = 'advanceMenus';
+  static const String advancePresets = 'advancePresets';
   static const String append = 'append';
   static const String autoRename = 'autoRename';
   static const String autoRenameNum = 'autoRenameNum';
