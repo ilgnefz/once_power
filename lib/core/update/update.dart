@@ -5,11 +5,14 @@ import 'package:once_power/enmu/app.dart';
 import 'package:once_power/enmu/date.dart';
 import 'package:once_power/enmu/match.dart';
 import 'package:once_power/enmu/sort.dart';
+import 'package:once_power/model/advance.dart';
+import 'package:once_power/provider/advance.dart';
 import 'package:once_power/provider/input.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/provider/value.dart';
 
+import 'advance.dart';
 import 'normal.dart';
 
 /// 重算新名称。扫描结束、参数变化、切换功能页之后都要跑一次。
@@ -22,8 +25,10 @@ void updateNameBy(ProviderContainer container) {
   switch (container.read(currentModeProvider)) {
     case FunctionMode.replace || FunctionMode.keep:
       normalUpdateBy(container);
-    case FunctionMode.advanced || FunctionMode.organize:
-      // TODO: 高级 / 整理模式的重命名还没接上。
+    case FunctionMode.advanced:
+      advanceUpdateBy(container);
+    case FunctionMode.organize:
+      // TODO: 整理模式的重命名还没接上。
       break;
   }
 }
@@ -54,6 +59,8 @@ typedef RenameParams = ({
   // 排序决定分类序号的先后，所以它也算「影响结果的参数」。
   SortType sort,
   bool latinFirst,
+  // 高级菜单的内容（增删改哪几条、勾没勾）同样决定结果。
+  List<AdvanceMenuModel> advanceMenus,
   String match,
   String modify,
   bool isLength,
@@ -84,6 +91,7 @@ final Provider<RenameParams> renameParamsProvider = Provider<RenameParams>((
     mode: ref.watch(currentModeProvider),
     sort: ref.watch(currentSortProvider),
     latinFirst: ref.watch(latinFirstProvider),
+    advanceMenus: ref.watch(advanceMenuListProvider),
     match: ref.watch(matchProvider),
     modify: ref.watch(modifyProvider),
     isLength: ref.watch(isInputLengthProvider),
