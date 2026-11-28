@@ -140,6 +140,8 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog>
             number: number,
             onNumberChanged: (value) {
               number = value;
+              // 数字是「第 n 个」那一行的，改了值就等于选了那一项。
+              content = .number;
               mode = .enter;
               setState(() {});
             },
@@ -152,12 +154,14 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog>
             front: font,
             onFrontChanged: (value) {
               font = value;
+              position = .front;
               mode = .enter;
               setState(() {});
             },
             behind: behind,
             onBehindChanged: (value) {
               behind = value;
+              position = .behind;
               mode = .enter;
               setState(() {});
             },
@@ -206,12 +210,15 @@ class _DeleteDialogState extends ConsumerState<DeleteDialog>
             fileType: fileType,
             onFileTypeChanged: (value) {
               fileType = value;
+              // 下拉框挂在「按类型」那一行，换了类型就是选了那一项。
+              extensionType = .type;
               mode = .extension;
               setState(() {});
             },
             enter: extension,
             onEnterChanged: (value) {
               extension = value;
+              extensionType = .input;
               mode = .extension;
               setState(() {});
             },

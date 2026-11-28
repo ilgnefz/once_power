@@ -165,6 +165,8 @@ class _ReplaceDialogState extends ConsumerState<ReplaceDialog> {
             number: number,
             onNumberChanged: (value) {
               number = value;
+              // 数字是「第 n 个」那一行的，改了值就等于选了那一项。
+              content = .number;
               mode = .enter;
               setState(() {});
             },
@@ -177,12 +179,14 @@ class _ReplaceDialogState extends ConsumerState<ReplaceDialog> {
             front: font,
             onFrontChanged: (value) {
               font = value;
+              position = .front;
               mode = .enter;
               setState(() {});
             },
             behind: behind,
             onBehindChanged: (value) {
               behind = value;
+              position = .behind;
               mode = .enter;
               setState(() {});
             },
@@ -235,18 +239,22 @@ class _ReplaceDialogState extends ConsumerState<ReplaceDialog> {
             index: swapIndex,
             onIndexChanged: (value) {
               swapIndex = value;
+              // 序号、分隔符、全部都是「自定义」那一行的参数。
+              swapType = .custom;
               mode = .swap;
               setState(() {});
             },
             separator: swapSeparator,
             onSeparatorChanged: (value) {
               swapSeparator = value;
+              swapType = .custom;
               mode = .swap;
               setState(() {});
             },
             all: swapAll,
             onAllChanged: (value) {
               swapAll = value;
+              swapType = .custom;
               mode = .swap;
               setState(() {});
             },

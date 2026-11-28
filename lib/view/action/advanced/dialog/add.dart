@@ -209,6 +209,8 @@ class _AddDialogState extends ConsumerState<AddDialog> {
             dateType: dateType,
             onDateTypeChange: (value) => setState(() {
               dateType = value;
+              // 日期类型下拉挂在「日期」规则那一行，换了类型就是选了那条规则。
+              rule = .date;
               mode = .indexes;
             }),
           ),
