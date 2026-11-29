@@ -26,6 +26,8 @@ class AppKeys {
   static const String dateDigits = 'dateDigits';
   static const String dateMode = 'dateMode';
   static const String extension = 'extension';
+  // 用户用过的组名。右键菜单的「设置组」和编辑组弹窗都从它读。
+  static const String groupList = 'groupList';
   static const String ignoreCase = 'ignoreCase';
   static const String isCyclePrefix = 'isCyclePrefix';
   static const String isCycleSuffix = 'isCycleSuffix';

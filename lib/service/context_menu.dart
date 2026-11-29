@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/config/theme/theme.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/core/group.dart';
+import 'package:once_power/core/select.dart';
+import 'package:once_power/enmu/rule.dart';
 import 'package:once_power/provider/list.dart';
 import 'package:once_power/src/rust/api/model.dart';
 
@@ -26,13 +29,18 @@ class ContextMenuService {
 
   /// 行内菜单：标题写上右键的那个文件，动作只作用于它。
   static List<ContextMenuItem<String>> items(
+    BuildContext context,
     WidgetRef ref,
     FileInfo file,
-    Color primaryColor,
   ) {
+    final Color primaryColor = Theme.of(context).colorScheme.primary;
+    // 弱化色：组名里没被选中的那些用它，和当前组（主题色）拉开区别。
+    final Color mutedColor = Theme.of(context).colorScheme.onSurfaceVariant;
     // 暂存区是临时剪贴板：空着时给「暂存」，有东西时给「取出」。
     // 两者不会同时出现 —— 菜单上并排两个语义相反的入口，很容易点错。
     final bool hasStash = ref.read(stashListProvider).isNotEmpty;
+    final List<String> groups = loadGroups();
+    final List<String> selected = selectedFileIds(ref, file);
     return <ContextMenuItem<String>>[
       ContextMenuItem<String>.header(file.name),
       ContextMenuItem<String>('open', label: tr(AppL10n.menuLocal)),
@@ -69,6 +77,7 @@ class ContextMenuService {
         ),
       ContextMenuItem<String>.submenu(
         tr(AppL10n.menuGroup),
+        width: 120.0,
         children: <ContextMenuItem<String>>[
           ContextMenuItem<String>(
             'editGroup',
@@ -80,11 +89,23 @@ class ContextMenuService {
             label: tr(AppL10n.menuRuleGroup),
             color: primaryColor,
           ),
-          ContextMenuItem<String>(
-            'autoGroup',
-            label: tr(AppL10n.menuAutoGroup),
+          ContextMenuItem<String>.submenu(
+            tr(AppL10n.menuAutoGroup),
             color: primaryColor,
+            width: 96.0,
+            children: <ContextMenuItem<String>>[
+              for (final AutoGroupType type in AutoGroupType.values)
+                ContextMenuItem<String>(
+                  '$autoGroupPrefix${type.name}',
+                  label: type.label,
+                ),
+            ],
           ),
+          // 已有组直接列出来，展开后是「设到 / 退出这个组」和「删除这个组」。
+          // 当前的组用主题色、其余用弱化色 —— 组多了之后光看名字分不出哪个
+          // 是这条文件现在所在的组。
+          for (final String group in groups)
+            _groupItem(ref, group, selected, primaryColor, mutedColor),
         ],
       ),
       ContextMenuItem<String>.divider(),
@@ -140,5 +161,36 @@ class ContextMenuService {
         ],
       ),
     ];
+  }
+
+  /// 一个已有组：组名本身是二级菜单的父项，里面才是动作。
+  ///
+  /// 选中状态交给颜色表达，文案跟着「点下去会发生什么」变 —— 整批都在这个组
+  /// 里时写「取消此组」，否则写「设为此组」，和 [setFilesGroup] 的 toggle 一致。
+  static ContextMenuItem<String> _groupItem(
+    WidgetRef ref,
+    String group,
+    List<String> selected,
+    Color primaryColor,
+    Color mutedColor,
+  ) {
+    final bool current = allInGroup(ref, selected, group);
+    return ContextMenuItem<String>.submenu(
+      group,
+      width: 96.0,
+      color: current ? primaryColor : mutedColor,
+      children: <ContextMenuItem<String>>[
+        ContextMenuItem<String>(
+          '$groupMenuPrefix$group',
+          label: tr(current ? AppL10n.menuGroupUnset : AppL10n.menuGroupSet),
+        ),
+        ContextMenuItem<String>.divider(),
+        ContextMenuItem<String>(
+          '$groupDeletePrefix$group',
+          label: tr(AppL10n.menuGroupDelete),
+          danger: true,
+        ),
+      ],
+    );
   }
 }

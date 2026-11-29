@@ -105,6 +105,37 @@ class FileList extends _$FileList {
     state = <FileInfo>[...state.take(at), ...files, ...state.skip(at)];
   }
 
+  /// 整批设组（空串 = 取消分组）。
+  ///
+  /// 与 [setChecked] 一样一次遍历、一次写入：给几千个文件逐个设组要是每条都
+  /// 通知一次，列表会卡住。
+  void setGroup(Iterable<String> ids, String group) {
+    final Set<String> targets = ids.toSet();
+    if (targets.isEmpty) return;
+    final List<FileInfo> next = List<FileInfo>.of(state);
+    bool changed = false;
+    for (final FileInfo file in next) {
+      if (!targets.contains(file.id) || file.group == group) continue;
+      file.group = group;
+      changed = true;
+    }
+    if (changed) state = next;
+  }
+
+  /// 按「id → 组名」整批设组：条件分组 / 自动分组都是先算好一张表再写一次。
+  void setGroups(Map<String, String> byId) {
+    if (byId.isEmpty) return;
+    final List<FileInfo> next = List<FileInfo>.of(state);
+    bool changed = false;
+    for (final FileInfo file in next) {
+      final String? group = byId[file.id];
+      if (group == null || file.group == group) continue;
+      file.group = group;
+      changed = true;
+    }
+    if (changed) state = next;
+  }
+
   void updateChecked(String id, bool value) => state = state.map((e) {
     if (e.id == id) e.checked = value;
     return e;

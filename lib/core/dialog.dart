@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/model/actions.dart';
 import 'package:once_power/model/advance.dart';
+import 'package:once_power/model/rule.dart';
+import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/action/advanced/dialog/dialog.dart';
 import 'package:once_power/view/action/advanced/preset/add.dart';
 import 'package:once_power/view/action/advanced/preset/export.dart';
@@ -8,6 +10,9 @@ import 'package:once_power/view/action/advanced/preset/import.dart';
 import 'package:once_power/view/action/organize/group_dialog.dart';
 import 'package:once_power/view/action/organize/type_dialog.dart';
 import 'package:once_power/view/content/grid/preview/preview.dart';
+import 'package:once_power/view/content/group/auto.dart';
+import 'package:once_power/view/content/group/edit.dart';
+import 'package:once_power/view/content/group/rule.dart';
 import 'package:once_power/view/setting/setting.dart';
 
 void showAdvanceView(BuildContext context, PresetAction action) {
@@ -64,6 +69,29 @@ void showOrganizeTypeView(BuildContext context) {
     builder: (BuildContext _) => OrganizeTypeDialog(),
   );
 }
+
+/// 编辑组：给 [ids] 这批条目选 / 新建一个组。
+void showGroupEditView(BuildContext context, List<String> ids) {
+  showDialog(
+    context: context,
+    builder: (BuildContext _) => EditGroupDialog(ids: ids),
+  );
+}
+
+/// 条件分组：按字段条件给已勾选的文件设组。
+void showRuleGroupView(BuildContext context, FileInfo file) {
+  showDialog(
+    context: context,
+    builder: (BuildContext _) => RuleGroupDialog(file: file),
+  );
+}
+
+/// 自动分组（按日期）：弹窗把选项带回来，调用方再动手分组。
+Future<DateGroupInfo?> showAutoGroupView(BuildContext context) =>
+    showDialog<DateGroupInfo>(
+      context: context,
+      builder: (BuildContext _) => const AutoGroupDialog(),
+    );
 
 void showPreviewView(BuildContext context, int index) {
   // showDialog(

@@ -296,6 +296,9 @@ class AppL10n {
   static const String menuRuleGroup = 'content.menu.ruleGroup';
   static const String menuRule = 'content.menu.rule';
   static const String menuEdit = 'content.menu.edit';
+  static const String menuGroupSet = 'content.menu.groupSet';
+  static const String menuGroupUnset = 'content.menu.groupUnset';
+  static const String menuGroupDelete = 'content.menu.groupDelete';
   static const String menuAutoDateTitle = 'content.menu.autoDate.title';
   static const String menuAutoDateYear = 'content.menu.autoDate.year';
   static const String menuAutoDateMonth = 'content.menu.autoDate.month';
@@ -384,4 +387,27 @@ class AppL10n {
   /* ---------- Setting Dialog ---------- */
   static const String dialogOpenError = 'dialog.openError';
   static const String dialogFileNotExist = 'dialog.fileNotExist';
+  static const String groupEdit = 'dialog.group';
+  static const String groupHint = 'dialog.groupHint';
+  static const String groupEmpty = 'dialog.groupEmpty';
+  static const String groupReserved = 'dialog.groupReserved';
+
+  /* ---------- Rule / Auto Group ---------- */
+  static const String ruleName = 'enum.rule.name';
+  static const String ruleNewName = 'enum.rule.newName';
+  static const String ruleFolder = 'enum.rule.folder';
+  static const String ruleExtension = 'enum.rule.ext';
+  static const String ruleContain = 'enum.rule.contain';
+  static const String ruleNotContain = 'enum.rule.notContains';
+  static const String ruleEqual = 'enum.rule.equal';
+  static const String ruleNotEqual = 'enum.rule.notEqual';
+  static const String ruleBefore = 'enum.rule.before';
+  static const String ruleAfter = 'enum.rule.after';
+  static const String ruleBeforeOrEqual = 'enum.rule.beforeOrEqual';
+  static const String ruleAfterOrEqual = 'enum.rule.afterOrEqual';
+  static const String ruleValue = 'enum.rule.value';
+  static const String autoFolder = 'enum.auto.folder';
+  static const String autoExtension = 'enum.auto.extension';
+  static const String autoType = 'enum.auto.type';
+  static const String autoDate = 'enum.auto.date';
 }

@@ -300,6 +300,9 @@
       "ruleGroup": "条件分组",
       "rule": "添加条件",
       "edit": "编辑组",
+      "groupSet": "设为此组",
+      "groupUnset": "取消此组",
+      "groupDelete": "删除组",
       "autoDate": {
         "title": "日期分组",
         "year": "年份",
@@ -392,6 +395,33 @@
   },
   "dialog": {
     "openError": "打开失败",
-    "fileNotExist": "文件路径不存在"
+    "fileNotExist": "文件路径不存在",
+    "group": "编辑组",
+    "groupHint": "请输入组名",
+    "groupEmpty": "组名不能为空",
+    "groupReserved": "「全部」是保留组名"
+  },
+  "enum": {
+    "rule": {
+      "name": "文件名",
+      "newName": "新文件名",
+      "folder": "文件夹",
+      "ext": "扩展名",
+      "contain": "包含",
+      "notContains": "不包含",
+      "equal": "等于",
+      "notEqual": "不等于",
+      "before": "早于",
+      "after": "晚于",
+      "beforeOrEqual": "早于等于",
+      "afterOrEqual": "晚于等于",
+      "value": "输入值"
+    },
+    "auto": {
+      "folder": "文件夹",
+      "extension": "扩展名",
+      "type": "类型",
+      "date": "日期"
+    }
   }
 }

@@ -300,6 +300,9 @@
       "ruleGroup": "Rule Group",
       "rule": "Add Rule",
       "edit": "Edit Group",
+      "groupSet": "Set as group",
+      "groupUnset": "Clear group",
+      "groupDelete": "Delete group",
       "autoDate": {
         "title": "Date grouping",
         "year": "Year",
@@ -392,6 +395,33 @@
   },
   "dialog": {
     "openError": "Open Error",
-    "fileNotExist": "File path not exist"
+    "fileNotExist": "File path not exist",
+    "group": "Edit Group",
+    "groupHint": "Enter group name",
+    "groupEmpty": "Group name cannot be empty",
+    "groupReserved": "\"All\" is a reserved group name"
+  },
+  "enum": {
+    "rule": {
+      "name": "Filename",
+      "newName": "New name",
+      "folder": "Folder",
+      "ext": "Extension",
+      "contain": "Contains",
+      "notContains": "Not contains",
+      "equal": "Equal",
+      "notEqual": "Not equal",
+      "before": "Before",
+      "after": "After",
+      "beforeOrEqual": "On or before",
+      "afterOrEqual": "On or after",
+      "value": "Input value"
+    },
+    "auto": {
+      "folder": "Folder",
+      "extension": "Extension",
+      "type": "Type",
+      "date": "Date"
+    }
   }
 }

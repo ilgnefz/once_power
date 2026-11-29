@@ -47,6 +47,15 @@ class const EasyDialog({
   required final void Function() onSave,
   final void Function()? onCancel,
 
+  /// 内容更宽的弹窗（一排下拉 + 输入框的规则行）自己指定宽度。
+  final double? width,
+
+  /// 左下角的附加按钮，和右下的「取消 / 保存」同一行。
+  ///
+  /// 放「添加条件」这类和保存并列、但含义不是确认的动作用 —— 塞在内容末尾
+  /// 会被长列表顶下去，滚到底才能点。
+  final Widget? extraButton,
+
   /// 右下角主按钮的文字，默认「保存」。导入 / 复制这类对话框换成自己的动词。
   final String? saveLabel,
 
@@ -59,6 +68,7 @@ class const EasyDialog({
   @override
   Widget build(BuildContext context) {
     return BaseDialog(
+      width: width ?? AppNumber.dialog,
       child: Padding(
         padding: const .symmetric(vertical: AppNumber.padding),
         child: Column(
@@ -69,14 +79,20 @@ class const EasyDialog({
               child: BaseText(title, fontSize: 16),
             ),
             const SizedBox(height: AppNumber.spaceMedium),
-            padding == null ? child : Padding(padding: padding!, child: child),
+            // Flexible：内容比窗口高时收缩，里面套的 SingleChildScrollView
+            // 才滚得起来；直接放的话长列表会把弹窗顶出屏幕。
+            Flexible(
+              child: padding == null
+                  ? child
+                  : Padding(padding: padding!, child: child),
+            ),
             const SizedBox(height: AppNumber.space),
             Padding(
               padding: const .symmetric(horizontal: AppNumber.padding),
-              child: OverflowBar(
-                alignment: .end,
-                spacing: AppNumber.spaceSmall,
+              child: Row(
                 children: [
+                  ?extraButton,
+                  const Spacer(),
                   TextButton(
                     onPressed: () {
                       onCancel?.call();
@@ -84,6 +100,7 @@ class const EasyDialog({
                     },
                     child: Text(context.tr(AppL10n.dialogCancel)),
                   ),
+                  const SizedBox(width: AppNumber.spaceSmall),
                   TextButton(
                     onPressed: () {
                       onSave();
