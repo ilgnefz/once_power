@@ -59,6 +59,11 @@ class AppKeys {
   static const String organizeDate = 'organizeDate';
   static const String organizeDateType = 'organizeDateType';
   static const String organizeDateSeparate = 'organizeDateSeparate';
+  // 整理用的三个目标：普通模式的目标文件夹、组名 → 文件夹、文件类型 → 文件夹。
+  // 后两个存成 JSON 映射（见 StorageService.getStringMap）。
+  static const String targetFolder = 'targetFolder';
+  static const String groupFolder = 'groupFolder';
+  static const String typeFolder = 'typeFolder';
   static const String position = 'position';
   static const String presetName = 'presetName';
   static const String prefix = 'prefix';

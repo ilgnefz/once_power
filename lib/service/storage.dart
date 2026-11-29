@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class StorageService {
@@ -62,4 +64,29 @@ class StorageService {
     }
     return result.isEmpty ? (fallback ?? <T>{}) : result;
   }
+
+  /* ------------------------------ 映射 ------------------------------ */
+
+  /// 读取「名字 → 文件夹」这类映射（组名 → 文件夹、文件类型 → 文件夹）。
+  ///
+  /// SharedPreferences 没有 map 类型，旧版靠插件自带的 getStringMap；这里统一
+  /// 编码成一个 JSON 对象存字符串。存档坏了就当空表：整理时少一个组文件夹，
+  /// 比整个功能崩掉好。
+  static Map<String, String> getStringMap(String key) {
+    final String? raw = _prefs.getString(key);
+    if (raw == null || raw.isEmpty) return <String, String>{};
+    try {
+      final Object? value = jsonDecode(raw);
+      if (value is! Map) return <String, String>{};
+      return <String, String>{
+        for (final MapEntry<Object?, Object?> entry in value.entries)
+          '${entry.key}': entry.value is String ? entry.value! as String : '',
+      };
+    } catch (_) {
+      return <String, String>{};
+    }
+  }
+
+  static Future<bool> setStringMap(String key, Map<String, String> value) =>
+      setString(key, jsonEncode(value));
 }

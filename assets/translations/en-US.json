@@ -223,7 +223,8 @@
       "m": "M",
       "deleteChecked": "Checked",
       "deleteEmpty": "Empty folder",
-      "apply": "Apply"
+      "apply": "Apply",
+      "noGroup": "No groups yet - set one from the right-click menu"
     },
     "digit": "digits",
     "start": "start",
@@ -447,6 +448,25 @@
     "readSuccessNum": "Loaded {count} files",
     "readCancelled": "Reading cancelled",
     "readError": "Failed to load files",
-    "renameBusy": "Wait for the files to finish loading"
+    "renameBusy": "Wait for the files to finish loading",
+    "organizing": "Organizing",
+    "organizeProgress": "{count} / {total} moved",
+    "organizeSuccess": "Files organized",
+    "organizeSuccessNum": "Moved {count} files",
+    "organizeError": "Organize failed",
+    "organizeErrorNum": "{count} of {total} files could not be moved",
+    "organizeNothing": "Nothing to organize",
+    "organizeTargetEmpty": "Target folder is empty",
+    "organizeGroupEmpty": "No group folders yet - set them under Group folders",
+    "organizeTypeEmpty": "No type folders yet - set them under Type folders",
+    "moveFailed": "Move failed: {err}",
+    "createFolderFailed": "Could not create folder: {err}",
+    "deleteSuccess": "Deleted",
+    "deleteSelectedNum": "Moved {count} files to the trash",
+    "deleteEmptyNum": "Deleted {count} empty folders",
+    "deleteError": "Delete failed",
+    "deleteNothing": "No empty folders to delete",
+    "deleteNothingChecked": "Nothing selected",
+    "organizeBusy": "Wait for the files to finish loading"
   }
 }

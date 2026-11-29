@@ -247,12 +247,12 @@ String _boundary(String value, CompareOperator operator) {
   return '$value-${startOfYear ? '01-01' : '12-31'}';
 }
 
-/// UI 的分类枚举和 Rust 侧不是同一个类型（`doc` / `document`），只能按名字翻译。
+/// UI 的分类枚举和 Rust 侧是两套类型，变体名一一对应，按名字翻译。
 String typeName(FileType type) => switch (type) {
   FileType.image => ui.FileType.image.label,
   FileType.video => ui.FileType.video.label,
   FileType.audio => ui.FileType.audio.label,
-  FileType.document => ui.FileType.doc.label,
+  FileType.document => ui.FileType.document.label,
   FileType.archive => ui.FileType.archive.label,
   FileType.folder => ui.FileType.folder.label,
   FileType.other => ui.FileType.other.label,

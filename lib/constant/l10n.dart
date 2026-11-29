@@ -211,6 +211,7 @@ class AppL10n {
   static const String target = 'action.organize.target';
   static const String byGroup = 'action.organize.group';
   static const String groupFolder = 'action.organize.groupFolder';
+  static const String noGroup = 'action.organize.noGroup';
   static const String byType = 'action.organize.type';
   static const String typeFolder = 'action.organize.typeFolder';
   static const String byDate = 'action.organize.date';
@@ -435,4 +436,23 @@ class AppL10n {
   static const String notifyReadCancelled = 'notify.readCancelled';
   static const String notifyReadError = 'notify.readError';
   static const String notifyRenameBusy = 'notify.renameBusy';
+  static const String notifyOrganizing = 'notify.organizing';
+  static const String notifyOrganizeProgress = 'notify.organizeProgress';
+  static const String notifyOrganizeSuccess = 'notify.organizeSuccess';
+  static const String notifyOrganizeSuccessNum = 'notify.organizeSuccessNum';
+  static const String notifyOrganizeError = 'notify.organizeError';
+  static const String notifyOrganizeErrorNum = 'notify.organizeErrorNum';
+  static const String notifyOrganizeNothing = 'notify.organizeNothing';
+  static const String notifyOrganizeTargetEmpty = 'notify.organizeTargetEmpty';
+  static const String notifyOrganizeGroupEmpty = 'notify.organizeGroupEmpty';
+  static const String notifyOrganizeTypeEmpty = 'notify.organizeTypeEmpty';
+  static const String notifyOrganizeBusy = 'notify.organizeBusy';
+  static const String notifyMoveFailed = 'notify.moveFailed';
+  static const String notifyCreateFolderFailed = 'notify.createFolderFailed';
+  static const String notifyDeleteSuccess = 'notify.deleteSuccess';
+  static const String notifyDeleteSelectedNum = 'notify.deleteSelectedNum';
+  static const String notifyDeleteEmptyNum = 'notify.deleteEmptyNum';
+  static const String notifyDeleteError = 'notify.deleteError';
+  static const String notifyDeleteNothing = 'notify.deleteNothing';
+  static const String notifyDeleteNothingChecked = 'notify.deleteNothingChecked';
 }

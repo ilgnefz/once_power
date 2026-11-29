@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/constant/key.dart';
+import 'package:once_power/core/folder_picker.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/scan.dart';
 import 'package:once_power/provider/toggle.dart';
@@ -31,7 +32,22 @@ Future<void> clearList(WidgetRef ref) async {
 
 void pickerFiles(WidgetRef ref) {}
 
-void pickerFolders(WidgetRef ref) {}
+/// 「选择文件夹」按钮：选一个目录，按当前的「添加文件夹 / 含子文件夹 / 包含自身」
+/// 设置把它（或它下面的条目）加进来。
+///
+/// 和拖入走同一条路：先按追加开关决定清不清列表，再交给扫描。
+Future<void> pickerFolders(WidgetRef ref) async {
+  final String? folder = await pickFolder();
+  if (folder == null || folder.isEmpty) return;
+  await clearList(ref);
+  final bool addFolder = ref.read(isAddFolderProvider);
+  final bool addSubfolder = ref.read(isAddSubfolderProvider);
+  final bool addSelf = StorageService.getBoolDefault(AppKeys.addSelf);
+  final List<String> paths = addFolder
+      ? await _handleFolder(folder, _Condition(addSubfolder, addSelf))
+      : await _getChildren(folder, false);
+  getFileInfo(ref, paths, added: 1);
+}
 
 Future<void> dropFiles(DropDetails details, WidgetRef ref) async {
   List<DropItem> items = details.items;

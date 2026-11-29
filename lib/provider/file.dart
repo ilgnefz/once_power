@@ -9,6 +9,7 @@ import 'package:once_power/src/rust/api/model.dart';
 // `select` 是 riverpod 的扩展，riverpod_annotation 不导出它。
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect;
+import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'scan.dart';
@@ -231,6 +232,25 @@ class FileList extends _$FileList {
       file.ext = result.ext;
       file.path = result.path;
       file.tempPath = '';
+    }
+    state = next;
+  }
+
+  /// 整理（移动）成功后回写：路径、所在文件夹、原名。
+  ///
+  /// 复用 [RenamedFile]：搬进目标文件夹时目标可能已经有个同名文件，会加上
+  /// 序号，名字也就跟着变了。[folder] 必须一起写 —— 列表的「文件夹」列和
+  /// 右键菜单的「同路径」都读它，只改 path 的话那一列会停在旧值。
+  void applyMoved(Map<String, RenamedFile> byId) {
+    if (byId.isEmpty) return;
+    final List<FileInfo> next = List<FileInfo>.of(state);
+    for (final FileInfo file in next) {
+      final RenamedFile? result = byId[file.id];
+      if (result == null) continue;
+      file.name = result.name;
+      file.ext = result.ext;
+      file.path = result.path;
+      file.folder = p.dirname(result.path);
     }
     state = next;
   }

@@ -31,12 +31,25 @@ class _DateGroupState extends State<DateGroup> {
   @override
   void initState() {
     super.initState();
-    dateType = _dateTypes[StorageService.getInt(AppKeys.organizeDateType) ?? 0];
-    organizeDate =
-        OrganizeDate.values[StorageService.getInt(AppKeys.organizeDate) ?? 0];
-    organizeDateSeparate = OrganizeDateSeparate
-        .values[StorageService.getInt(AppKeys.organizeDateSeparate) ?? 0];
+    // 存档里的 index 可能是旧版本写的（枚举顺序变过），越界就落回第一项，
+    // 不然一进页面就 RangeError。
+    dateType = _pickDate(
+      _dateTypes,
+      StorageService.getInt(AppKeys.organizeDateType),
+    );
+    organizeDate = _pickDate(
+      OrganizeDate.values,
+      StorageService.getInt(AppKeys.organizeDate),
+    );
+    organizeDateSeparate = _pickDate(
+      OrganizeDateSeparate.values,
+      StorageService.getInt(AppKeys.organizeDateSeparate),
+    );
   }
+
+  /// 读存档里的枚举下标；越界 / 没存过都给第一项。
+  static T _pickDate<T>(List<T> values, int? index) =>
+      values[index != null && index >= 0 && index < values.length ? index : 0];
 
   @override
   Widget build(BuildContext context) {

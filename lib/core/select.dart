@@ -33,6 +33,19 @@ void checkFiles(WidgetRef ref, List<String> ids, bool value) {
   requestUpdateName(ref);
 }
 
+/// 同 [removeFiles]，但直接收容器而不是 [WidgetRef]。
+///
+/// 删除文件是「先把文件丢进回收站、成功了再从列表拿掉」：await 回来时用户
+/// 可能已经切走、页面销毁了，这时 `WidgetRef` 会抛「used after dispose」，
+/// 而容器还活着。删除只在整理页有，整理模式不做名字重算，所以这里不调
+/// [requestUpdateName]。
+void removeFilesBy(ProviderContainer container, List<String> ids) {
+  if (ids.isEmpty) return;
+  container.read(fileListProvider.notifier).removeIds(ids);
+  container.read(selectionControllerProvider).clear();
+  container.read(originPathsProvider.notifier).removeAll(ids);
+}
+
 /// 把整批选中项从列表移除，并清空选中。
 ///
 /// 清空不是顺手做的事：被删掉的 id 留在 controller 里不会自己消失，之后的

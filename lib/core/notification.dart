@@ -211,6 +211,94 @@ void finishScanNotification(
   );
 }
 
+/* ------------------------------ 整理文件 ------------------------------ */
+
+/// 整理也固定一个 id：连点两下「应用整理」时，卡片是就地改写。
+const String _organizeId = 'organize';
+
+/// 开始整理。
+///
+/// 和读取一样没有中间页 —— 列表一直摆在那里，进度只能在卡片上看。整理不能
+/// 中途取消（一个文件已经搬走了，停在一半更糟），所以这里不带 action。
+NotificationHandle showOrganizeNotification({required int total}) =>
+    NotificationCenter.custom(
+      _content(
+        NotificationType.info,
+        tr(AppL10n.notifyOrganizing),
+        tr(
+          AppL10n.notifyOrganizeProgress,
+          namedArgs: <String, String>{'count': '0', 'total': '$total'},
+        ),
+        loading: true,
+      ),
+      id: _organizeId,
+      duration: Duration.zero,
+    );
+
+void updateOrganizeProgress(
+  NotificationHandle handle, {
+  required int done,
+  required int total,
+}) {
+  handle.update(
+    content: _content(
+      NotificationType.info,
+      tr(AppL10n.notifyOrganizing),
+      tr(
+        AppL10n.notifyOrganizeProgress,
+        namedArgs: <String, String>{'count': '$done', 'total': '$total'},
+      ),
+      loading: true,
+    ),
+  );
+}
+
+void finishOrganizeNotification(
+  NotificationHandle handle, {
+  required int total,
+  required int moved,
+  required List<RenameFailure> failures,
+}) {
+  if (failures.isEmpty) {
+    updateNotification(
+      handle,
+      NotificationType.success,
+      tr(AppL10n.notifyOrganizeSuccess),
+      tr(
+        AppL10n.notifyOrganizeSuccessNum,
+        namedArgs: <String, String>{'count': '$moved'},
+      ),
+    );
+    return;
+  }
+  final RenameFailure first = failures.first;
+  updateNotification(
+    handle,
+    NotificationType.error,
+    tr(AppL10n.notifyOrganizeError),
+    '${tr(AppL10n.notifyOrganizeErrorNum, namedArgs: <String, String>{'total': '$total', 'count': '${failures.length}'})}\n${first.original}: ${first.message}',
+  );
+}
+
+/// 配置不全（目标文件夹 / 组文件夹 / 类型文件夹为空）时的一条错误。
+void showOrganizeConfigNotification(String message) {
+  showErrorNotification(tr(AppL10n.notifyOrganizeError), message);
+}
+
+void showOrganizeNothingNotification() {
+  showInfoNotification(tr(AppL10n.notifyOrganizeNothing), '');
+}
+
+/* ------------------------------ 删除 ------------------------------ */
+
+void showDeleteNotification(String message) {
+  showSuccessNotification(tr(AppL10n.notifyDeleteSuccess), message);
+}
+
+void showDeleteErrorNotification(String message) {
+  showErrorNotification(tr(AppL10n.notifyDeleteError), message);
+}
+
 /* ------------------------------ 重命名 ------------------------------ */
 
 /// 重命名通知固定用这个 id：连点两下 / 上一批还没收尾时不会叠出两张卡片。

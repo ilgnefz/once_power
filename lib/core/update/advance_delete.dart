@@ -45,10 +45,9 @@ String _deleteExtension(AdvanceMenuDelete menu, FileInfo file, String ext) {
   }
 }
 
-/// UI 的分类枚举和 Rust 侧不是同一个类型，取值也有一个对不上（`doc` / `document`），
-/// 只能按名字翻译。
+/// UI 的分类枚举和 Rust 侧是两套类型，变体名一一对应，按名字翻译。
 bool _sameType(ui.FileType target, FileType actual) => switch (target) {
-  ui.FileType.doc => actual == FileType.document,
+  ui.FileType.document => actual == FileType.document,
   ui.FileType.image => actual == FileType.image,
   ui.FileType.video => actual == FileType.video,
   ui.FileType.audio => actual == FileType.audio,

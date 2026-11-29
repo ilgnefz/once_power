@@ -223,7 +223,8 @@
       "m": "月",
       "deleteChecked": "勾选项",
       "deleteEmpty": "空文件夹",
-      "apply": "应用整理"
+      "apply": "应用整理",
+      "noGroup": "还没有组，先在文件上右键设组"
     },
     "digit": "位",
     "start": "开始",
@@ -447,6 +448,25 @@
     "readSuccessNum": "已读取 {count} 个文件",
     "readCancelled": "已取消读取",
     "readError": "读取失败",
-    "renameBusy": "请等读取完成后再重命名"
+    "renameBusy": "请等读取完成后再重命名",
+    "organizing": "正在整理",
+    "organizeProgress": "已移动 {count} / {total}",
+    "organizeSuccess": "整理完成",
+    "organizeSuccessNum": "已移动 {count} 个文件",
+    "organizeError": "整理失败",
+    "organizeErrorNum": "选中 {total} 个中 {count} 个移动失败",
+    "organizeNothing": "没有需要整理的文件",
+    "organizeTargetEmpty": "目标文件夹为空",
+    "organizeGroupEmpty": "组文件夹为空，请先在「组文件夹」里填好路径",
+    "organizeTypeEmpty": "类型文件夹为空，请先在「类型文件夹」里填好路径",
+    "moveFailed": "移动失败：{err}",
+    "createFolderFailed": "文件夹创建失败：{err}",
+    "deleteSuccess": "删除完成",
+    "deleteSelectedNum": "已把 {count} 个文件移到回收站",
+    "deleteEmptyNum": "已删除 {count} 个空文件夹",
+    "deleteError": "删除失败",
+    "deleteNothing": "没有可删除的空文件夹",
+    "deleteNothingChecked": "没有勾选文件",
+    "organizeBusy": "请等读取完成后再整理"
   }
 }

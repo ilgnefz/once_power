@@ -41,7 +41,7 @@ final class FileListProvider
   }
 }
 
-String _$fileListHash() => r'cdfadeccb1e9b5ee4516d963bd003038af4f05ec';
+String _$fileListHash() => r'fc75c8507c12588205df21258c898a4a27f9356b';
 
 abstract class _$FileList extends $Notifier<List<FileInfo>> {
   List<FileInfo> build();

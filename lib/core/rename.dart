@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_notification/flutter_notification.dart'
@@ -53,7 +52,7 @@ Future<void> rename(WidgetRef ref, {bool isUndo = false}) async {
 
   final bool cancelEmpty = StorageService.getBoolDefault(AppKeys.cancelRename);
   final bool autoRename = StorageService.getBoolDefault(AppKeys.autoRename);
-  final _AutoFormat format = _AutoFormat.load();
+  final AutoFormat format = AutoFormat.load();
 
   final Map<String, String> recorded = ref.read(originPathsProvider);
   // 要动的那批：id → 目标路径，以及 id → 此刻的路径（撤销记录要用，
@@ -136,7 +135,7 @@ Future<void> rename(WidgetRef ref, {bool isUndo = false}) async {
         await _move(file, temp, file.path);
         continue;
       }
-      done[file.id] = _resultOf(path);
+      done[file.id] = splitPath(path);
       updateRenameProgress(handle, isUndo: isUndo, done: ++count, total: total);
     }
   } finally {
@@ -204,7 +203,7 @@ String _tempPath(FileInfo file) {
 Future<String> _autoPath(
   FileInfo file,
   String target,
-  _AutoFormat format,
+  AutoFormat format,
   Map<String, int> counters,
 ) async {
   int serial = counters[target] ?? 1;
@@ -243,30 +242,6 @@ Future<Object?> _move(FileInfo file, String from, String to) async {
 Future<bool> _exists(String path) async =>
     await FileSystemEntity.type(path) != FileSystemEntityType.notFound;
 
-/// 路径 → 「名字 + 后缀」，口径和 Rust 侧 `split_name_ext` 完全一致。
-///
-/// 不能用 `path.basenameWithoutExtension`：它把 `.gitignore` 当成「名字
-/// .gitignore、没有后缀」，而扫描时 Rust 给的是「空名字 + 后缀 gitignore」。
-/// 两边不一致的话，同一个文件改名前后的名字会莫名其妙地多出 / 少掉一个点。
-RenamedFile _resultOf(String path) {
-  final String base = p.basename(path);
-  final int dot = base.lastIndexOf('.');
-  if (dot < 0) return RenamedFile(name: base, ext: '', path: path);
-  // 以点结尾（`readme.`）：整段都是名字。
-  if (dot + 1 == base.length) {
-    return RenamedFile(name: base.substring(0, dot), ext: '', path: path);
-  }
-  // 点在最前：`.gitignore` → 空名字 + 后缀 gitignore。
-  if (dot == 0) {
-    return RenamedFile(name: '', ext: base.substring(1), path: path);
-  }
-  return RenamedFile(
-    name: base.substring(0, dot),
-    ext: base.substring(dot + 1),
-    path: path,
-  );
-}
-
 /// 一次改名失败。[path] 是动手前的路径（提示里要指明是哪一条），[target]
 /// 是想去的位置（判断「目录还在不在」要用它）。
 RenameFailure _failure(String path, String target, Object error) {
@@ -293,27 +268,3 @@ RenameFailure _existsFailure(String path, String target) => RenameFailure(
   original: p.basename(path),
   message: tr(AppL10n.notifyExists, namedArgs: {'name': p.basename(target)}),
 );
-
-/// 「同名时自动重命名」的序列格式：前缀 + 序号 + 后缀。
-class _AutoFormat {
-  const _AutoFormat({
-    required this.prefix,
-    required this.digits,
-    required this.suffix,
-  });
-
-  factory _AutoFormat.load() => _AutoFormat(
-    prefix: StorageService.getString(AppKeys.autoRenamePrefix) ?? '_',
-    // 位数存成 0 的话序号整段消失，重名时会一直算出同一个名字（死循环），
-    // 兜底成至少 1 位。
-    digits: math.max(1, StorageService.getInt(AppKeys.autoRenameNum) ?? 2),
-    suffix: StorageService.getString(AppKeys.autoRenameSuffix) ?? '',
-  );
-
-  final String prefix;
-  final int digits;
-  final String suffix;
-
-  String at(int serial) =>
-      '$prefix${serial.toString().padLeft(digits, '0')}$suffix';
-}
