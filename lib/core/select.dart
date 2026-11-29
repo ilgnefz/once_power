@@ -3,6 +3,7 @@ import 'package:once_power/core/update/update.dart';
 import 'package:once_power/enmu/same.dart';
 import 'package:once_power/provider/controller.dart';
 import 'package:once_power/provider/file.dart';
+import 'package:once_power/provider/undo.dart';
 import 'package:once_power/src/rust/api/model.dart';
 
 /// 右键菜单里批量动作要作用的那批 id。
@@ -40,6 +41,9 @@ void removeFiles(WidgetRef ref, List<String> ids) {
   if (ids.isEmpty) return;
   ref.read(fileListProvider.notifier).removeIds(ids);
   ref.read(selectionControllerProvider).clear();
+  // 这些文件已经不在列表里了，撤销记录跟着作废 —— 否则底部撤销按钮会
+  // 一直亮着，点下去却只提示「没有可撤销的重命名」。
+  ref.read(originPathsProvider.notifier).removeAll(ids);
   requestUpdateName(ref);
 }
 

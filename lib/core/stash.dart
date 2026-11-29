@@ -1,6 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/core/notification.dart';
 import 'package:once_power/core/sort.dart';
 import 'package:once_power/core/update/update.dart';
@@ -25,7 +23,7 @@ void stashFiles(WidgetRef ref, List<String> ids) {
   ];
   if (stashed.isEmpty) return;
   if (stashed.length == all.length) {
-    showErrorNotification(tr(AppL10n.stashError), tr(AppL10n.stashErrorInfo));
+    showStashErrorNotification();
     return;
   }
   ref.read(fileListProvider.notifier).removeIds(targets);

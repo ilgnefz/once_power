@@ -1,6 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter_notification/flutter_notification.dart'
+    show NotificationHandle;
 import 'package:once_power/core/file.dart';
+import 'package:once_power/core/notification.dart';
+import 'package:once_power/provider/elapsed.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/src/rust/api/file.dart' as rust;
 import 'package:once_power/src/rust/api/model.dart';
@@ -15,7 +19,6 @@ class ScanState {
     this.added = 0,
     this.total = 0,
     this.done = 0,
-    this.elapsed = Duration.zero,
     this.running = false,
     this.error,
   });
@@ -26,36 +29,26 @@ class ScanState {
   final int added;
   final int total;
   final int done;
-
-  /// 从 [Scan.start] 起算的用时；任务结束后停在最终值，不清零。
-  final Duration elapsed;
   final bool running;
   final String? error;
-
-  /// 进度由「已收条数 / 本次传入条数」算出，Rust 不用额外发进度事件。
-  /// total 为 0 时返回 null，交给进度条走 indeterminate。
-  double? get progress => total == 0 ? null : done / total;
-
-  /// 秒，两位小数，给底部「用时」用。
-  String get elapsedText =>
-      '${(elapsed.inMilliseconds / 1000).toStringAsFixed(2)}s';
 
   ScanState copyWith({
     int? added,
     int? total,
     int? done,
-    Duration? elapsed,
     bool? running,
     String? error,
   }) => ScanState(
     added: added ?? this.added,
     total: total ?? this.total,
     done: done ?? this.done,
-    elapsed: elapsed ?? this.elapsed,
     running: running ?? this.running,
     error: error ?? this.error,
   );
 }
+
+/// 一次 Rust 调用：这一批路径 + 这一批的批大小。
+class _Phase(final List<String> paths, final int chunk);
 
 /// keepAlive：扫描是全局单任务，`ref.read` 创建的实例若被回收，
 /// 正在跑的订阅会一起断掉。任务本身也由 Rust 侧的取消标志控制，不需要跟着页面销毁。
@@ -64,14 +57,21 @@ class Scan extends _$Scan {
   StreamSubscription<FileInfo>? _sub;
   final List<FileInfo> _buffer = <FileInfo>[];
   Timer? _flush;
-  Timer? _ticker;
-  DateTime? _startedAt;
+  ElapsedToken? _timer;
+
+  /// 进行中那张卡片；读取是边读边追加的（列表里没有别的进度可看），
+  /// 进度和取消都挂在它身上。
+  NotificationHandle? _notice;
+  DateTime _noticeAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// 还没跑的批次。拆成「前几条一批一个 + 剩下的大批」两段。
+  final List<_Phase> _phases = <_Phase>[];
+  bool _cancelled = false;
 
   @override
   ScanState build() {
     ref.onDispose(() {
       _flush?.cancel();
-      _ticker?.cancel();
       rust.cancelScan();
       unawaited(_sub?.cancel());
     });
@@ -86,14 +86,37 @@ class Scan extends _$Scan {
     _buffer.clear();
     _flush?.cancel();
     _flush = null;
-    _startedAt = DateTime.now();
+    _cancelled = false;
     state = ScanState(running: true, added: added, total: paths.length);
+    // 用时交给 elapsedProvider：重命名也用同一个表，底部只有一个「用时」。
+    // 凭据留给 _finish —— 边扫描边改名时，这里不能把重命名的表停掉。
+    _timer = ref.read(elapsedProvider.notifier).start();
+    _notice = showScanNotification(total: paths.length, onCancel: stop);
+    _noticeAt = DateTime.fromMillisecondsSinceEpoch(0);
+    _phases
+      ..clear()
+      ..addAll(_split(paths));
+    _pump();
+  }
 
-    // 每 100ms 刷一次用时：单个大文件解析期间没有新条目，光靠 _emit 计时会停住。
-    _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(milliseconds: 100), _tick);
+  /// 前 [scanFineCount] 条一批一个：列表里能一条一条冒出来，拖进来立刻看到
+  /// 东西。第 50 条之后早滚出可视区了，再细也没人看，按 [scanChunkSize] 换吞吐。
+  ///
+  /// 拆成两次 Rust 调用而不是改 Rust 侧的分批逻辑：那边一次调用只认一个批大小，
+  /// 而 `paths.chunks()` 是顺序跑的，两段在时间上也是顺序的，结果顺序不变。
+  List<_Phase> _split(List<String> paths) {
+    if (paths.length <= scanFineCount) return <_Phase>[_Phase(paths, 1)];
+    return <_Phase>[
+      _Phase(paths.sublist(0, scanFineCount), 1),
+      _Phase(paths.sublist(scanFineCount), scanChunkSize),
+    ];
+  }
 
-    _sub = scanFiles(paths).listen(
+  /// 起下一批。第一批走完（或中间某批出错 / 取消）就不再往下走。
+  void _pump() {
+    if (_cancelled || _phases.isEmpty) return;
+    final _Phase phase = _phases.removeAt(0);
+    _sub = scanFiles(phase.paths, chunkSize: phase.chunk).listen(
       (FileInfo info) {
         // 顺序由 Rust 保证（批内 collect 保序 + 单线程逐条 add），这里只 append。
         _buffer.add(info);
@@ -102,14 +125,22 @@ class Scan extends _$Scan {
       },
       onError: (Object error) {
         _flush?.cancel();
+        _flush = null;
         _emit();
-        _finish();
-        state = state.copyWith(error: error.toString());
+        _finish(error: error.toString());
       },
       onDone: () {
         _flush?.cancel();
+        _flush = null;
         _emit();
-        _finish();
+        if (_cancelled) {
+          _finish(cancelled: true);
+        } else if (_phases.isEmpty) {
+          _finish();
+        } else {
+          // 前 50 条收完，接着跑剩下那一大批。
+          _pump();
+        }
       },
     );
   }
@@ -118,7 +149,11 @@ class Scan extends _$Scan {
   ///
   /// [discard] 为 true 时连缓冲里还没刷进列表的条目一起丢掉 ——
   /// 清空列表 / 重新拖入前用它，避免上一批的残留混进新列表。
-  Future<void> stop({bool discard = false}) async {
+  /// [quiet] 为 true 时不弹「已取消读取」：这次停下是被新一批顶掉的，
+  /// 用户没打算取消，紧接着还会有新的进度卡。
+  Future<void> stop({bool discard = false, bool quiet = false}) async {
+    _cancelled = true;
+    _phases.clear();
     rust.cancelScan();
     await _sub?.cancel();
     _sub = null;
@@ -129,26 +164,30 @@ class Scan extends _$Scan {
     } else {
       _emit();
     }
-    _finish();
-  }
-
-  void _tick(Timer _) {
-    final DateTime? started = _startedAt;
-    if (started == null) return;
-    state = state.copyWith(elapsed: DateTime.now().difference(started));
+    _finish(cancelled: true, quiet: quiet);
   }
 
   /// 收尾：停表并定格用时，之后不再变。
-  void _finish() {
-    _ticker?.cancel();
-    _ticker = null;
-    final DateTime? started = _startedAt;
-    _startedAt = null;
-    state = state.copyWith(
-      running: false,
-      elapsed: started == null
-          ? state.elapsed
-          : DateTime.now().difference(started),
+  void _finish({String? error, bool cancelled = false, bool quiet = false}) {
+    final ElapsedToken? token = _timer;
+    _timer = null;
+    if (token != null) ref.read(elapsedProvider.notifier).stop(token);
+    state = state.copyWith(running: false, error: error);
+    _phases.clear();
+
+    final NotificationHandle? notice = _notice;
+    _notice = null;
+    if (notice == null) return;
+    if (quiet) {
+      // 新一批马上要顶上来，这张卡连「已取消」都不用留。
+      notice.close();
+      return;
+    }
+    finishScanNotification(
+      notice,
+      done: state.done,
+      error: error,
+      cancelled: cancelled,
     );
   }
 
@@ -160,5 +199,17 @@ class Scan extends _$Scan {
     ref.read(fileListProvider.notifier).addAll(List<FileInfo>.of(_buffer));
     state = state.copyWith(done: state.done + _buffer.length);
     _buffer.clear();
+    _syncNotice();
+  }
+
+  /// 卡片跟着列表涨，但不必 60fps：100ms 一次就够看出它在动，
+  /// 每次 update 都会让卡片重新测量布局。
+  void _syncNotice() {
+    final NotificationHandle? notice = _notice;
+    if (notice == null) return;
+    final DateTime now = DateTime.now();
+    if (now.difference(_noticeAt) < const Duration(milliseconds: 100)) return;
+    _noticeAt = now;
+    updateScanProgress(notice, done: state.done, total: state.total);
   }
 }

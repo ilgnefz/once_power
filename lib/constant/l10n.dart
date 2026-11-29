@@ -410,4 +410,29 @@ class AppL10n {
   static const String autoExtension = 'enum.auto.extension';
   static const String autoType = 'enum.auto.type';
   static const String autoDate = 'enum.auto.date';
+
+  /* ---------- Notify ---------- */
+  static const String notifyRenaming = 'notify.renaming';
+  static const String notifyUndoing = 'notify.undoing';
+  static const String notifyRenameProgress = 'notify.renameProgress';
+  static const String notifyRenameSuccess = 'notify.renameSuccess';
+  static const String notifyRenameSuccessNum = 'notify.renameSuccessNum';
+  static const String notifyRenameError = 'notify.renameError';
+  static const String notifyRenameErrorNum = 'notify.renameErrorNum';
+  static const String notifyRenameErrorInfo = 'notify.renameErrorInfo';
+  static const String notifyExists = 'notify.exists';
+  static const String notifyNotExists = 'notify.notExists';
+  static const String notifyRenameNothing = 'notify.renameNothing';
+  static const String notifyUndoSuccess = 'notify.undoSuccess';
+  static const String notifyUndoSuccessNum = 'notify.undoSuccessNum';
+  static const String notifyUndoError = 'notify.undoError';
+  static const String notifyUndoErrorNum = 'notify.undoErrorNum';
+  static const String notifyUndoNothing = 'notify.undoNothing';
+  static const String notifyReading = 'notify.reading';
+  static const String notifyReadProgress = 'notify.readProgress';
+  static const String notifyReadSuccess = 'notify.readSuccess';
+  static const String notifyReadSuccessNum = 'notify.readSuccessNum';
+  static const String notifyReadCancelled = 'notify.readCancelled';
+  static const String notifyReadError = 'notify.readError';
+  static const String notifyRenameBusy = 'notify.renameBusy';
 }

@@ -4,6 +4,7 @@ import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
 import 'package:once_power/core/collate.dart';
 import 'package:once_power/enmu/move.dart';
 import 'package:once_power/enmu/sort.dart';
+import 'package:once_power/model/rename.dart';
 import 'package:once_power/src/rust/api/model.dart';
 // `select` 是 riverpod 的扩展，riverpod_annotation 不导出它。
 import 'package:flutter_riverpod/flutter_riverpod.dart'
@@ -202,6 +203,51 @@ class FileList extends _$FileList {
     if (e.id == id) e.newExt = ext;
     return e;
   }).toList();
+
+  /// 两步重命名的第一步之后：记下临时路径。
+  ///
+  /// 记进状态是为了「第二步出意外」时还知道文件此刻叫什么；正常收尾时
+  /// [applyRenamed] 会一起清掉。
+  void setTempPaths(Map<String, String> byId) {
+    if (byId.isEmpty) return;
+    final List<FileInfo> next = List<FileInfo>.of(state);
+    for (final FileInfo file in next) {
+      final String? path = byId[file.id];
+      if (path != null) file.tempPath = path;
+    }
+    state = next;
+  }
+
+  /// 重命名成功后回写：原名 / 后缀 / 完整路径，顺便清掉临时路径。
+  ///
+  /// 一次遍历、一次通知 —— 几千个文件逐条写是 O(n²)，每次都要复制整表。
+  void applyRenamed(Map<String, RenamedFile> byId) {
+    if (byId.isEmpty) return;
+    final List<FileInfo> next = List<FileInfo>.of(state);
+    for (final FileInfo file in next) {
+      final RenamedFile? result = byId[file.id];
+      if (result == null) continue;
+      file.name = result.name;
+      file.ext = result.ext;
+      file.path = result.path;
+      file.tempPath = '';
+    }
+    state = next;
+  }
+
+  /// 只清临时路径：第二步失败、文件已经搬回原位的那些。
+  void clearTempPaths(Iterable<String> ids) {
+    final Set<String> targets = ids.toSet();
+    if (targets.isEmpty) return;
+    final List<FileInfo> next = List<FileInfo>.of(state);
+    bool changed = false;
+    for (final FileInfo file in next) {
+      if (!targets.contains(file.id) || file.tempPath.isEmpty) continue;
+      file.tempPath = '';
+      changed = true;
+    }
+    if (changed) state = next;
+  }
 }
 
 /// 列表的展示顺序：用户添加的顺序（默认）或按某个字段排。
@@ -218,7 +264,8 @@ List<FileInfo> sortList(Ref ref) {
   final SortType type = ref.watch(currentSortProvider);
   if (type == SortType.defaultSort || files.length < 2) return files;
   // 扫描期间列表每 16ms 追加一批，这时候重排等于把整张表排上千遍。
-  // 界面上这时显示的是进度页，也用不到顺序，扫完 running 变 false 再排一次。
+  // 界面上这时按加入顺序往下滚，扫完 running 变 false 再排一次（会跳一下，
+  // 但比每帧排一遍整张表便宜得多）。
   if (ref.watch(scanProvider.select((ScanState s) => s.running))) return files;
 
   final List<FileInfo> sorted = List<FileInfo>.of(files);

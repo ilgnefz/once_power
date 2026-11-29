@@ -423,5 +423,30 @@
       "type": "类型",
       "date": "日期"
     }
+  },
+  "notify": {
+    "renaming": "正在重命名",
+    "undoing": "正在撤销",
+    "renameProgress": "已处理 {count} / {total}",
+    "renameSuccess": "重命名成功",
+    "renameSuccessNum": "选中的 {count} 个已全部重命名成功",
+    "renameError": "重命名失败",
+    "renameErrorNum": "选中 {total} 个中 {count} 个重命名失败",
+    "renameErrorInfo": "重命名失败：{err}",
+    "exists": "目标名称已存在：{name}",
+    "notExists": "在 {folder} 中已不存在",
+    "renameNothing": "没有需要重命名的文件",
+    "undoSuccess": "已成功撤销",
+    "undoSuccessNum": "选中的 {count} 个已全部撤销",
+    "undoError": "撤销重命名失败",
+    "undoErrorNum": "选中 {total} 个中 {count} 个撤销失败",
+    "undoNothing": "没有可撤销的重命名",
+    "reading": "正在读取文件",
+    "readProgress": "已读取 {count} / {total}",
+    "readSuccess": "读取完成",
+    "readSuccessNum": "已读取 {count} 个文件",
+    "readCancelled": "已取消读取",
+    "readError": "读取失败",
+    "renameBusy": "请等读取完成后再重命名"
   }
 }

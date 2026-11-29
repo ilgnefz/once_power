@@ -115,8 +115,8 @@ void normalUpdateBy(ProviderContainer container) {
     );
 
     // 空名是合法结果（保留模式没填匹配、替换把内容全删掉…），
-    // 这里不做兜底：列表照实显示空名，执行重命名时再跳过这类文件。
-    // TODO: 接上重命名执行后，跳过 newName 为空且后缀也没变的文件。
+    // 这里不做兜底：列表照实显示空名，执行重命名时再跳过这类文件
+    // （见 core/rename.dart）。
     final String name = sanitizeName(
       prefix.at(index) + base + suffix.at(index),
     );

@@ -4,30 +4,56 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/notification.dart';
+import 'package:once_power/model/notification.dart';
 import 'package:once_power/widget/base/icon.dart';
 import 'package:once_power/widget/base/text.dart';
 
+/// 通知正文：图标 + 彩色标题 + 说明。
+///
+/// 三种语义（成功 / 失败 / 提示）以及「进行中」共用这一份版式，全应用的通知
+/// 都从这里出。用 `custom` 而不是通知库自带的 title / message：自带那套标题
+/// 是常规前景色，区分不出成功和失败。
+Widget _content(
+  NotificationType type,
+  String title,
+  String message, {
+  bool loading = false,
+}) {
+  return Row(
+    spacing: AppNumber.spaceSmall,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      // 图标位固定 20×20：换成转圈时文字不会左右跳一格。
+      if (loading)
+        Padding(
+          padding: const EdgeInsets.all(2),
+          child: SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(strokeWidth: 2, color: type.color),
+          ),
+        )
+      else
+        BaseIcon(svg: type.icon, color: type.color),
+      Expanded(
+        child: Column(
+          spacing: AppNumber.spaceSmall,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            BaseText(title, color: type.color),
+            // 只有标题的通知很常见（错误提示的正文就是标题），别留一行空白。
+            if (message.isNotEmpty)
+              BaseText(message, maxLines: null, fontSize: 13),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
 void baseNotification(NotificationType type, String title, String message) {
   NotificationCenter.custom(
-    Row(
-      spacing: AppNumber.spaceSmall,
-      crossAxisAlignment: .start,
-      children: [
-        BaseIcon(svg: type.icon, color: type.color),
-        Expanded(
-          child: Column(
-            spacing: AppNumber.spaceSmall,
-            crossAxisAlignment: .start,
-            children: [
-              BaseText(title, color: type.color),
-              // 只有标题的通知很常见（错误提示的正文就是标题），别留一行空白。
-              if (message.isNotEmpty)
-                BaseText(message, maxLines: null, fontSize: 13),
-            ],
-          ),
-        ),
-      ],
-    ),
+    _content(type, title, message),
     duration: type.duration,
   );
 }
@@ -41,16 +67,217 @@ void showErrorNotification(String title, String message) =>
 void showInfoNotification(String title, String message) =>
     baseNotification(NotificationType.info, title, message);
 
-void showNotification() {
-  NotificationCenter.success('已保存', message: '3 个文件已同步');
-  showSuccessNotification('已保存', '3 个文件已同步');
-  showErrorNotification('错误', '文件同步失败');
-  showInfoNotification('提示', '文件同步失败');
+/// 进行中：和三种提示同一套版式，左侧换成转圈，等 [updateNotification] /
+/// [updateLoadingNotification] 收尾。
+///
+/// 时长用 0：卡片把「0 或负」当作不自动关闭（不建倒计时，也不画进度条）。
+/// 通知库的 `kind: loading` 虽然也是永不关闭，但它会额外画一个自己的转圈
+/// 图标，和正文里的图标重复。
+NotificationHandle showLoadingNotification(
+  String title,
+  String message, {
+  Object? id,
+}) {
+  return NotificationCenter.custom(
+    _content(NotificationType.info, title, message, loading: true),
+    id: id,
+    duration: Duration.zero,
+  );
 }
 
-// void showProgressNotification(String title, String message) =>
-//     baseNotification(NotificationType.info, title, message);
+/// 只换进行中的文案，倒计时状态不变（还是「进行中」）。
+void updateLoadingNotification(
+  NotificationHandle handle,
+  String title,
+  String message,
+) {
+  handle.update(
+    content: _content(NotificationType.info, title, message, loading: true),
+  );
+}
+
+/// 把进行中的通知就地改成三种结果之一，并按类型重新开始倒计时。
+///
+/// [actions] 传空列表表示清掉进行中留下的按钮（比如「取消」）——不传则沿用
+/// 原来的按钮，成功卡片上还挂着「取消」就说不通了。
+void updateNotification(
+  NotificationHandle handle,
+  NotificationType type,
+  String title,
+  String message, {
+  List<NotificationAction>? actions,
+}) {
+  handle.update(
+    content: _content(type, title, message),
+    duration: type.duration,
+    actions: actions,
+  );
+}
 
 void showOpenErrorNotification(String message) {
   showErrorNotification(tr(AppL10n.dialogOpenError), message);
+}
+
+void showStashErrorNotification() {
+  showErrorNotification(tr(AppL10n.stashError), tr(AppL10n.stashErrorInfo));
+}
+
+/* ------------------------------ 读取文件 ------------------------------ */
+
+/// 读取也固定用一个 id：上一次还没走完就被新一批顶掉时，卡片是就地改写，
+/// 不会在屏幕上叠出两行进度。
+const String _scanId = 'scan';
+
+String _readCount(int count) => tr(
+  AppL10n.notifyReadSuccessNum,
+  namedArgs: <String, String>{'count': '$count'},
+);
+
+/// 开始读取：一张「进行中」卡片，带「取消」。
+///
+/// 读取不像重命名那样有中间页 —— 文件是边读边往列表里追加的，进度和取消
+/// 都只能挂在卡片上。取消按钮 `closeOnTap: false`：点完卡片要留着，
+/// 由收尾把它改成「已取消读取」。
+NotificationHandle showScanNotification({
+  required int total,
+  VoidCallback? onCancel,
+}) => NotificationCenter.custom(
+  _content(
+    NotificationType.info,
+    tr(AppL10n.notifyReading),
+    tr(
+      AppL10n.notifyReadProgress,
+      namedArgs: <String, String>{'count': '0', 'total': '$total'},
+    ),
+    loading: true,
+  ),
+  id: _scanId,
+  duration: Duration.zero,
+  actions: onCancel == null
+      ? null
+      : <NotificationAction>[
+          NotificationAction(
+            label: tr(AppL10n.dialogCancel),
+            onPressed: onCancel,
+            closeOnTap: false,
+          ),
+        ],
+);
+
+/// 把已经收进列表的条数写进卡片。调用方自己节流：列表是 16ms 一刷，
+/// 卡片跟着 60fps 改文案既没必要，也会让测量布局白跑。
+void updateScanProgress(
+  NotificationHandle handle, {
+  required int done,
+  required int total,
+}) {
+  handle.update(
+    content: _content(
+      NotificationType.info,
+      tr(AppL10n.notifyReading),
+      tr(
+        AppL10n.notifyReadProgress,
+        namedArgs: <String, String>{'count': '$done', 'total': '$total'},
+      ),
+      loading: true,
+    ),
+  );
+}
+
+/// 收尾：读完给成功、取消给提示、出错给原因。
+void finishScanNotification(
+  NotificationHandle handle, {
+  required int done,
+  String? error,
+  bool cancelled = false,
+}) {
+  if (error != null) {
+    updateNotification(
+      handle,
+      NotificationType.error,
+      tr(AppL10n.notifyReadError),
+      error,
+      actions: const <NotificationAction>[],
+    );
+    return;
+  }
+  updateNotification(
+    handle,
+    cancelled ? NotificationType.info : NotificationType.success,
+    tr(cancelled ? AppL10n.notifyReadCancelled : AppL10n.notifyReadSuccess),
+    _readCount(done),
+    // 读完了「取消」就没意义了，必须显式清掉：不传会沿用进行中那张的按钮。
+    actions: const <NotificationAction>[],
+  );
+}
+
+/* ------------------------------ 重命名 ------------------------------ */
+
+/// 重命名通知固定用这个 id：连点两下 / 上一批还没收尾时不会叠出两张卡片。
+const String _renameId = 'rename';
+
+String _renameProgress(int done, int total) => tr(
+  AppL10n.notifyRenameProgress,
+  namedArgs: <String, String>{'count': '$done', 'total': '$total'},
+);
+
+/// 开始重命名（[isUndo] 为 true 时是撤销）：一张「进行中」卡片。
+NotificationHandle showRenameNotification({
+  required bool isUndo,
+  required int total,
+}) => showLoadingNotification(
+  tr(isUndo ? AppL10n.notifyUndoing : AppL10n.notifyRenaming),
+  _renameProgress(0, total),
+  id: _renameId,
+);
+
+/// 推进度：`已处理 M / 总数`。
+void updateRenameProgress(
+  NotificationHandle handle, {
+  required bool isUndo,
+  required int done,
+  required int total,
+}) {
+  updateLoadingNotification(
+    handle,
+    tr(isUndo ? AppL10n.notifyUndoing : AppL10n.notifyRenaming),
+    _renameProgress(done, total),
+  );
+}
+
+/// 收尾：全成功给成功提示，有失败给失败提示并带上第一条原因。
+void finishRenameNotification(
+  NotificationHandle handle, {
+  required bool isUndo,
+  required int total,
+  required List<RenameFailure> failures,
+}) {
+  if (failures.isEmpty) {
+    updateNotification(
+      handle,
+      NotificationType.success,
+      tr(isUndo ? AppL10n.notifyUndoSuccess : AppL10n.notifyRenameSuccess),
+      tr(
+        isUndo ? AppL10n.notifyUndoSuccessNum : AppL10n.notifyRenameSuccessNum,
+        namedArgs: <String, String>{'count': '$total'},
+      ),
+    );
+    return;
+  }
+  final RenameFailure first = failures.first;
+  updateNotification(
+    handle,
+    NotificationType.error,
+    tr(isUndo ? AppL10n.notifyUndoError : AppL10n.notifyRenameError),
+    // 具体原因只带第一条：通知是一张卡片，多几条就没地方看了。
+    '${tr(isUndo ? AppL10n.notifyUndoErrorNum : AppL10n.notifyRenameErrorNum, namedArgs: <String, String>{'total': '$total', 'count': '${failures.length}'})}\n${first.original}: ${first.message}',
+  );
+}
+
+/// 没得改 / 没得撤：一条蓝色提示。
+void showRenameNothingNotification({required bool isUndo}) {
+  showInfoNotification(
+    tr(isUndo ? AppL10n.notifyUndoNothing : AppL10n.notifyRenameNothing),
+    '',
+  );
 }

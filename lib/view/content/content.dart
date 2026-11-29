@@ -8,7 +8,6 @@ import 'package:once_power/provider/scan.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/empty.dart';
-import 'package:once_power/view/content/loading.dart';
 
 import 'grid/grid.dart';
 import 'list/list.dart';
@@ -48,10 +47,10 @@ class ContentView extends StatelessWidget {
               final bool isGrid = ref.watch(isViewModeProvider);
 
               late final Widget body;
-              if (scanning) {
-                body = const LoadingView();
-              } else if (files.isEmpty) {
-                body = EmptyView();
+              if (files.isEmpty) {
+                // 读取期间列表是空的，用空态的位置报一句「正在读取」；
+                // 进度和取消都在通知卡上。
+                body = EmptyView(scanning: scanning);
               } else if (isGrid) {
                 body = ContentGridView();
               } else {

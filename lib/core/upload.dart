@@ -6,6 +6,7 @@ import 'package:once_power/constant/key.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/scan.dart';
 import 'package:once_power/provider/toggle.dart';
+import 'package:once_power/provider/undo.dart';
 import 'package:once_power/service/storage.dart';
 
 import 'file.dart';
@@ -17,10 +18,15 @@ Future<void> clearList(WidgetRef ref) async {
   final bool isAppend = ref.read(isAppendProvider);
   // 先清空再停：`stop()` 收尾时会触发一次重算，列表已空就直接返回，
   // 不会为马上要被丢掉的文件白算一遍名字。
-  if (!isAppend) ref.read(fileListProvider.notifier).clear();
+  if (!isAppend) {
+    ref.read(fileListProvider.notifier).clear();
+    // 列表都没了，撤销记录里那些 id 再也对不上任何文件。
+    ref.read(originPathsProvider.notifier).clear();
+  }
   // 上一次扫描可能还在跑：它会把旧批次继续追加进来，而且 `Scan.start`
   // 看到 running 为 true 会直接忽略这次新拖入的路径。
-  await ref.read(scanProvider.notifier).stop(discard: !isAppend);
+  // quiet：这次停下是被新一批顶掉的，不要弹「已取消读取」。
+  await ref.read(scanProvider.notifier).stop(discard: !isAppend, quiet: true);
 }
 
 void pickerFiles(WidgetRef ref) {}

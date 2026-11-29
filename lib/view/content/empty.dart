@@ -13,14 +13,20 @@ import 'package:once_power/widget/base/icon.dart';
 import 'package:once_power/widget/base/text.dart';
 
 class EmptyView extends ConsumerWidget {
-  const EmptyView({super.key});
+  const EmptyView({super.key, this.scanning = false});
+
+  /// 正在读取：还没有条目落进列表的那一小段。这时不该喊「把文件拖进来」，
+  /// 要说明的是机器正在忙。
+  final bool scanning;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Color color = Theme.of(context).colorScheme.primary;
     bool isOrganize = ref.watch(currentModeProvider).isOrganize;
     bool viewInfo = !isOrganize && ref.watch(isViewModeProvider);
-    String label = context.tr(viewInfo ? AppL10n.empty2 : AppL10n.empty1);
+    String label = scanning
+        ? context.tr(AppL10n.loading)
+        : context.tr(viewInfo ? AppL10n.empty2 : AppL10n.empty1);
     return Center(
       child: Column(
         spacing: AppNumber.spaceMedium,
@@ -52,24 +58,27 @@ class EmptyView extends ConsumerWidget {
               color: color,
             ),
           ),
-          Column(
-            children: [
-              BaseText('匹配: ${ref.watch(matchProvider)}'),
-              BaseText('修改: ${ref.watch(modifyProvider)}'),
-              BaseText(
-                '日期: ${ref.watch(dateDigitsProvider)} - ${ref.watch(currentDateProvider).label}',
-              ),
-              BaseText('前缀: ${ref.watch(prefixProvider)}'),
-              BaseText(
-                '序列: ${ref.watch(prefixDigitsProvider)} - ${ref.watch(prefixStartProvider)}',
-              ),
-              BaseText('后缀: ${ref.watch(suffixProvider)}'),
-              BaseText(
-                '序列: ${ref.watch(suffixDigitsProvider)} - ${ref.watch(suffixStartProvider)}',
-              ),
-              BaseText('扩展: ${ref.watch(extensionProvider)}'),
-            ],
-          ),
+          // 读取期间只在空态位置报一句「加载中…」：这时参数还没派上用场，
+          // 列出来只是噪音，等读完列表上来就没这块了。
+          if (!scanning)
+            Column(
+              children: [
+                BaseText('匹配: ${ref.watch(matchProvider)}'),
+                BaseText('修改: ${ref.watch(modifyProvider)}'),
+                BaseText(
+                  '日期: ${ref.watch(dateDigitsProvider)} - ${ref.watch(currentDateProvider).label}',
+                ),
+                BaseText('前缀: ${ref.watch(prefixProvider)}'),
+                BaseText(
+                  '序列: ${ref.watch(prefixDigitsProvider)} - ${ref.watch(prefixStartProvider)}',
+                ),
+                BaseText('后缀: ${ref.watch(suffixProvider)}'),
+                BaseText(
+                  '序列: ${ref.watch(suffixDigitsProvider)} - ${ref.watch(suffixStartProvider)}',
+                ),
+                BaseText('扩展: ${ref.watch(extensionProvider)}'),
+              ],
+            ),
         ],
       ),
     );

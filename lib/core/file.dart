@@ -9,7 +9,18 @@ import 'package:once_power/src/rust/api/model.dart';
 /// Rust 侧是「整批 par_iter 跑完 → 才开始逐条 sink.add」，所以这个数字直接决定
 /// 进度条一次能跳多少：128 会看到「停一下 +128」，16 大约是十几地涨。
 /// 再小就没什么并行度了（设 1 是严格串行），调大只影响大目录的整体耗时。
+///
+/// 只用于 [scanFineCount] 之后的条目 —— 前 50 条走一批一个，见 [scanFineCount]。
 const int scanChunkSize = 16;
+
+/// 前多少条「一批一个」。
+///
+/// 列表高度装得下的大概就是这五十条：前 50 条一条一条解析，列表里就能一条
+/// 一条冒出来，用户拖进来立刻看到东西；第 50 条之后的条目早就滚出可视区了，
+/// 再细粒度也没人看，直接按 [scanChunkSize] 大批判处理换吞吐。
+///
+/// 代价只是 50 次「单条 par_iter」，相对整个扫描可以忽略。
+const int scanFineCount = 50;
 
 /// 拖入 / 选择之后的统一入口：先滤掉 ini、lnk 这类不参与扫描的后缀，
 /// 再交给 [scanProvider] 起任务（UI 只看 provider 的状态）。
@@ -48,8 +59,13 @@ List<String> filterPaths(List<String> paths) => <String>[
 ];
 
 /// 建 Rust 扫描流。`rules` 是当次快照：改分类只影响之后新添加的文件。
-Stream<FileInfo> scanFiles(List<String> paths) => rust.getFileInfo(
+///
+/// [chunkSize] 由调用方按批次给：前几条要细（1），后面的要大（[scanChunkSize]）。
+Stream<FileInfo> scanFiles(
+  List<String> paths, {
+  int chunkSize = scanChunkSize,
+}) => rust.getFileInfo(
   paths: paths,
   rules: AppExtension.rules,
-  chunkSize: scanChunkSize,
+  chunkSize: chunkSize,
 );

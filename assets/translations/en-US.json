@@ -423,5 +423,30 @@
       "type": "Type",
       "date": "Date"
     }
+  },
+  "notify": {
+    "renaming": "Renaming",
+    "undoing": "Undoing",
+    "renameProgress": "{count} / {total} done",
+    "renameSuccess": "Renamed",
+    "renameSuccessNum": "All {count} selected files were renamed",
+    "renameError": "Rename failed",
+    "renameErrorNum": "{count} of {total} selected files failed to rename",
+    "renameErrorInfo": "Rename failed: {err}",
+    "exists": "Target name already exists: {name}",
+    "notExists": "No longer exists in {folder}",
+    "renameNothing": "Nothing to rename",
+    "undoSuccess": "Undone",
+    "undoSuccessNum": "All {count} selected files were restored",
+    "undoError": "Undo failed",
+    "undoErrorNum": "{count} of {total} selected files failed to restore",
+    "undoNothing": "Nothing to undo",
+    "reading": "Reading files",
+    "readProgress": "{count} / {total} read",
+    "readSuccess": "Files loaded",
+    "readSuccessNum": "Loaded {count} files",
+    "readCancelled": "Reading cancelled",
+    "readError": "Failed to load files",
+    "renameBusy": "Wait for the files to finish loading"
   }
 }

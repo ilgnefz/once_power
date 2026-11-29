@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/provider/toggle.dart';
+import 'package:once_power/provider/undo.dart';
 import 'package:once_power/view/bottom/csv.dart';
 import 'package:once_power/view/bottom/export.dart';
 import 'package:once_power/view/bottom/progress.dart';
@@ -24,6 +25,9 @@ class BottomView extends ConsumerWidget {
     final bool transparent = theme.brightness == Brightness.light
         ? ref.watch(isLightTransparentProvider)
         : ref.watch(isDarkTransparentProvider);
+    // 撤销记录为空时整块不插入：Row 的 spacing 会为隐藏的占位也留一格
+    // 空隙，光让按钮自己缩成 0 宽不够。
+    final bool canUndo = ref.watch(originPathsProvider).isNotEmpty;
     return Container(
       height: AppNumber.bottomBarHeight,
       padding: EdgeInsets.only(
@@ -37,21 +41,21 @@ class BottomView extends ConsumerWidget {
       ),
       child: Row(
         spacing: AppNumber.spaceSmall,
-        children: const [
-          SaveButton(),
-          ViewButton(),
-          TvButton(),
-          CSVButton(),
-          DateButton(),
-          ExportButton(),
-          SettingButton(),
-          UndoButton(),
-          Spacer(),
-          ListTopButton(),
-          SizedBox(width: AppNumber.spaceSmall),
-          ProgressButton(),
-          SizedBox(width: AppNumber.spaceSmall),
-          NotificationButton(),
+        children: <Widget>[
+          const SaveButton(),
+          const ViewButton(),
+          const TvButton(),
+          const CSVButton(),
+          const DateButton(),
+          const ExportButton(),
+          const SettingButton(),
+          if (canUndo) const UndoButton(),
+          const Spacer(),
+          const ListTopButton(),
+          const SizedBox(width: AppNumber.spaceSmall),
+          const ProgressButton(),
+          const SizedBox(width: AppNumber.spaceSmall),
+          const NotificationButton(),
         ],
       ),
     );
