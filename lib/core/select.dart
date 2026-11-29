@@ -1,0 +1,75 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:once_power/core/update/update.dart';
+import 'package:once_power/enmu/same.dart';
+import 'package:once_power/provider/controller.dart';
+import 'package:once_power/provider/file.dart';
+import 'package:once_power/src/rust/api/model.dart';
+
+/// 右键菜单里批量动作要作用的那批 id。
+///
+/// 右键时会先把右键的那条并进选中（见 `showRightContextMenu`），所以这里通
+/// 常就是用户多选出来的整批；[fallback] 只兜个底 —— 万一选中意外为空，菜单
+/// 项也不该点了没反应。
+///
+/// controller 里可能留着当前视图看不见的 id（grid 只显示图片），不在这里
+/// 过滤：移动 / 删除本来就是按 id 做，看不见的那些不该被悄悄漏掉。
+List<String> selectedFileIds(WidgetRef ref, FileInfo fallback) {
+  final List<String> ids = ref
+      .read(selectionControllerProvider)
+      .selectedIds
+      .whereType<String>()
+      .toList(growable: false);
+  return ids.isEmpty ? <String>[fallback.id] : ids;
+}
+
+/// 勾选 / 取消勾选整批选中项。
+///
+/// `checked` 是「参与重命名」的开关，改完必须重算：只改状态不重算的话，
+/// 新名会停在上一轮的结果上，看起来像没生效。
+void checkFiles(WidgetRef ref, List<String> ids, bool value) {
+  if (ids.isEmpty) return;
+  ref.read(fileListProvider.notifier).setChecked(ids, value);
+  requestUpdateName(ref);
+}
+
+/// 把整批选中项从列表移除，并清空选中。
+///
+/// 清空不是顺手做的事：被删掉的 id 留在 controller 里不会自己消失，之后的
+/// 批量动作会继续把它们算进去，角标数量也会对不上。
+void removeFiles(WidgetRef ref, List<String> ids) {
+  if (ids.isEmpty) return;
+  ref.read(fileListProvider.notifier).removeIds(ids);
+  ref.read(selectionControllerProvider).clear();
+  requestUpdateName(ref);
+}
+
+/// 批量选择：把选中换成与 [file] 同类型 / 同路径 / 同组的全部条目。
+///
+/// 是「替换」不是「追加」：菜单语义是「把它们都选上」，用户点完看到的就是
+/// 这一批，再右键任一成员就能整批操作。
+void selectSameAs(WidgetRef ref, FileInfo file, SameField field) {
+  final List<String> ids = matchingIds(ref, file, field);
+  if (ids.isEmpty) return;
+  ref.read(selectionControllerProvider).setIds(ids);
+}
+
+/// 批量移除：把与 [file] 同类型 / 同路径 / 同组的全部条目移出列表。
+void removeSameAs(WidgetRef ref, FileInfo file, SameField field) {
+  removeFiles(ref, matchingIds(ref, file, field));
+}
+
+/// 按当前显示顺序取匹配的 id。
+///
+/// 走 [sortListProvider] 而不是底层 state：选中的先后决定角标编号，按用户
+/// 眼里的顺序编 1、2、3 比按内部存储顺序更自然。
+List<String> matchingIds(WidgetRef ref, FileInfo file, SameField field) =>
+    <String>[
+      for (final FileInfo e in ref.read(sortListProvider))
+        if (_isSame(e, file, field)) e.id,
+    ];
+
+bool _isSame(FileInfo a, FileInfo b, SameField field) => switch (field) {
+  SameField.type => a.fileType == b.fileType,
+  SameField.folder => a.folder == b.folder,
+  SameField.group => a.group == b.group,
+};

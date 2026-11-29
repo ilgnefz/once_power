@@ -4,6 +4,7 @@ import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/context_menu.dart';
 import 'package:once_power/core/dialog.dart';
+import 'package:once_power/core/sort.dart';
 import 'package:once_power/provider/controller.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/src/rust/api/model.dart';
@@ -54,14 +55,12 @@ class ContentGridView extends ConsumerWidget {
           ContentGridItem(file: files[index]),
       onReorder: (List<int> oldIndices, List<int> newIndices) {
         // 组件回传的是**过滤后**的下标。只重排图片占的那些全量槽位，
-        // 非图片项留在原位。
+        // 非图片项留在原位。slots 按冻结前的显示顺序算，冻结不改下标。
         final List<int> slots = <int>[
           for (int i = 0; i < all.length; i++)
             if (_isImage(all[i])) i,
         ];
-        ref
-            .read(fileListProvider.notifier)
-            .reorderAtSlots(slots, oldIndices, newIndices);
+        reorderGridFiles(ref, slots, oldIndices, newIndices);
       },
       style: MultiSelectStyle(
         doubleTapMode: MultiSelectDoubleTapMode.selectOnly,

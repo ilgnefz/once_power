@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/context_menu.dart';
+import 'package:once_power/core/sort.dart';
 import 'package:once_power/provider/controller.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/src/rust/api/model.dart';
@@ -28,7 +29,7 @@ class ContentListView extends ConsumerWidget {
       itemId: (int index) => files[index].id,
       itemBuilder: (_, index, _) => ContentListItem(file: files[index]),
       onReorder: (oldIndices, newIndices) =>
-          ref.read(fileListProvider.notifier).reorder(oldIndices, newIndices),
+          reorderFiles(ref, oldIndices, newIndices),
       style: MultiSelectStyle(
         mouseCursor: SystemMouseCursors.click,
         borderRadius: .circular(AppNumber.radius),

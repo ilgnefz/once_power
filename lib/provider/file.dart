@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
 import 'package:once_power/core/collate.dart';
+import 'package:once_power/enmu/move.dart';
 import 'package:once_power/enmu/sort.dart';
 import 'package:once_power/src/rust/api/model.dart';
 // `select` 是 riverpod 的扩展，riverpod_annotation 不导出它。
@@ -61,10 +62,81 @@ class FileList extends _$FileList {
 
   void clear() => state = [];
 
+  /// 整表替换。用在「把当前显示顺序固化成真实顺序」这类场景。
+  void setList(List<FileInfo> files) => state = files;
+
+  /// 把 [ids] 里的一批条目整块搬到开头 / 中间 / 末尾。
+  ///
+  /// 块内部按它们在列表里的现有顺序排，不是点选顺序 —— 用户看到的就是
+  /// 「这一块整体挪过去」，顺序不该悄悄变。中间是「剩下的条目折半处」，
+  /// 这样块大致落在正中，而不是每次都偏上。
+  void moveTo(List<String> ids, MovePosition position) {
+    if (ids.isEmpty) return;
+    final Set<String> targets = ids.toSet();
+    final List<FileInfo> moved = <FileInfo>[
+      for (final FileInfo file in state)
+        if (targets.contains(file.id)) file,
+    ];
+    if (moved.isEmpty) return;
+    final List<FileInfo> rest = <FileInfo>[
+      for (final FileInfo file in state)
+        if (!targets.contains(file.id)) file,
+    ];
+    final int index = switch (position) {
+      MovePosition.first => 0,
+      MovePosition.middle => rest.length ~/ 2,
+      MovePosition.last => rest.length,
+    };
+    state = <FileInfo>[...rest.take(index), ...moved, ...rest.skip(index)];
+  }
+
+  /// 把 [files] 整块插到 id 为 [anchorId] 的条目前面 / 后面。
+  ///
+  /// 锚点已经被移走（拿到的 [FileInfo] 是旧快照）时退回到末尾，总比什么都不
+  /// 插、让文件看起来凭空消失要好。
+  void insertNear(
+    String anchorId,
+    List<FileInfo> files, {
+    bool behind = false,
+  }) {
+    if (files.isEmpty) return;
+    final int index = state.indexWhere((FileInfo e) => e.id == anchorId);
+    final int at = index < 0 ? state.length : index + (behind ? 1 : 0);
+    state = <FileInfo>[...state.take(at), ...files, ...state.skip(at)];
+  }
+
   void updateChecked(String id, bool value) => state = state.map((e) {
     if (e.id == id) e.checked = value;
     return e;
   }).toList();
+
+  /// 整批勾选 / 取消勾选：一次遍历、最多一次状态写入。
+  ///
+  /// 逐条调 [updateChecked] 时每条都要复制整表并通知一次，批量勾选几千条
+  /// 就是几千次重建；这里没命中或本来就相等时干脆不发通知。
+  void setChecked(Iterable<String> ids, bool value) {
+    final Set<String> targets = ids.toSet();
+    if (targets.isEmpty) return;
+    final List<FileInfo> next = List<FileInfo>.of(state);
+    bool changed = false;
+    for (final FileInfo file in next) {
+      if (!targets.contains(file.id) || file.checked == value) continue;
+      file.checked = value;
+      changed = true;
+    }
+    if (changed) state = next;
+  }
+
+  /// 整批移除，[remove] 的批量版（同上，避免逐条通知）。
+  void removeIds(Iterable<String> ids) {
+    final Set<String> targets = ids.toSet();
+    if (targets.isEmpty) return;
+    final List<FileInfo> next = <FileInfo>[
+      for (final FileInfo file in state)
+        if (!targets.contains(file.id)) file,
+    ];
+    if (next.length != state.length) state = next;
+  }
 
   void toggleAllChecked(bool check) => state = state.map((e) {
     if (e.checked != check) e.checked = check;

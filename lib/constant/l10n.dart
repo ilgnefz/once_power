@@ -286,6 +286,8 @@ class AppL10n {
   static const String menuLast = 'content.menu.last';
   static const String menuStash = 'content.menu.stash';
   static const String menuRestore = 'content.menu.restore';
+  static const String stashError = 'content.menu.stashError';
+  static const String stashErrorInfo = 'content.menu.stashErrorInfo';
   static const String menuFront = 'content.menu.front';
   static const String menuBehind = 'content.menu.behind';
   static const String menuPath = 'content.menu.path';
@@ -378,4 +380,8 @@ class AppL10n {
   static const String check = 'setting.other.check';
   static const String checking = 'setting.other.checking';
   static const String download = 'setting.other.download';
+
+  /* ---------- Setting Dialog ---------- */
+  static const String dialogOpenError = 'dialog.openError';
+  static const String dialogFileNotExist = 'dialog.fileNotExist';
 }

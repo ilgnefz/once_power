@@ -19,7 +19,7 @@
         "between": "之间的"
       },
       "date": {
-        "label":"日期",
+        "label": "日期",
         "created": "创建日期",
         "modified": "修改日期",
         "accessed": "访问日期",
@@ -64,7 +64,7 @@
         "extensionHint": "请输入扩展名"
       },
       "add": {
-        "label":"添加",
+        "label": "添加",
         "title": "添加菜单",
         "index": "序列",
         "random": "随机值",
@@ -290,6 +290,8 @@
       "last": "列表末尾",
       "stash": "暂存文件",
       "restore": "取出文件",
+      "stashError": "暂存文件失败",
+      "stashErrorInfo": "禁止一次性暂存全部文件",
       "front": "至前面",
       "behind": "至后面",
       "path": "填入路径",
@@ -387,5 +389,9 @@
       "checking": "检查中",
       "download": "下载"
     }
+  },
+  "dialog": {
+    "openError": "打开失败",
+    "fileNotExist": "文件路径不存在"
   }
 }

@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_notification/flutter_notification.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/notification.dart';
 import 'package:once_power/widget/base/icon.dart';
@@ -48,3 +50,7 @@ void showNotification() {
 
 // void showProgressNotification(String title, String message) =>
 //     baseNotification(NotificationType.info, title, message);
+
+void showOpenErrorNotification(String message) {
+  showErrorNotification(tr(AppL10n.dialogOpenError), message);
+}

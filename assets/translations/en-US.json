@@ -19,7 +19,7 @@
         "between": "Between"
       },
       "date": {
-       "label": "Date",
+        "label": "Date",
         "created": "Created",
         "modified": "Modified",
         "accessed": "Accessed",
@@ -47,7 +47,7 @@
     "advance": {
       "total": "Total {count}",
       "delete": {
-        "label":"Delete",
+        "label": "Delete",
         "title": "Delete Menu",
         "type": "Type",
         "part": "Part",
@@ -107,7 +107,7 @@
         "location": "Location"
       },
       "replace": {
-        "label" :"Replace",
+        "label": "Replace",
         "title": "Replace Menu",
         "convert": "Convert",
         "swap": "Swap",
@@ -185,7 +185,7 @@
       "presetRenameDesc": "Renaming only changes how it shows in the list",
       "presetSaved": "Saved preset \"{name}\"",
       "presetMenuEmpty": "No commands yet, add some first",
-      "presetImportHint": "Paste preset text like ONCEPOWER-PRESET:1:\u2026\nLine breaks and spaces are ignored",
+      "presetImportHint": "Paste preset text like ONCEPOWER-PRESET:1:…\nLine breaks and spaces are ignored",
       "presetPaste": "Paste",
       "presetClear": "Clear",
       "presetRecognized": "Found {count} preset(s): {names}",
@@ -290,6 +290,8 @@
       "last": "Last",
       "stash": "Stash Files",
       "restore": "Restore Files",
+      "stashError": "Stash files failed",
+      "stashErrorInfo": "Cannot stash all files at once",
       "front": "To front",
       "behind": "To behind",
       "path": "Fill Path",
@@ -387,5 +389,9 @@
       "checking": "Checking...",
       "download": "Download"
     }
+  },
+  "dialog": {
+    "openError": "Open Error",
+    "fileNotExist": "File path not exist"
   }
 }

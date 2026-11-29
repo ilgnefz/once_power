@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/config/theme/theme.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/provider/list.dart';
 import 'package:once_power/src/rust/api/model.dart';
 
 class ContextMenuService {
@@ -29,6 +30,9 @@ class ContextMenuService {
     FileInfo file,
     Color primaryColor,
   ) {
+    // 暂存区是临时剪贴板：空着时给「暂存」，有东西时给「取出」。
+    // 两者不会同时出现 —— 菜单上并排两个语义相反的入口，很容易点错。
+    final bool hasStash = ref.read(stashListProvider).isNotEmpty;
     return <ContextMenuItem<String>>[
       ContextMenuItem<String>.header(file.name),
       ContextMenuItem<String>('open', label: tr(AppL10n.menuLocal)),
@@ -47,13 +51,22 @@ class ContextMenuService {
         tr(AppL10n.menuMove),
         width: 96.0,
         children: <ContextMenuItem<String>>[
-          ContextMenuItem<String>('first', label: tr(AppL10n.menuFirst)),
-          ContextMenuItem<String>('middle', label: tr(AppL10n.menuMiddle)),
-          ContextMenuItem<String>('last', label: tr(AppL10n.menuLast)),
+          ContextMenuItem<String>('toFirst', label: tr(AppL10n.menuFirst)),
+          ContextMenuItem<String>('toMiddle', label: tr(AppL10n.menuMiddle)),
+          ContextMenuItem<String>('toLast', label: tr(AppL10n.menuLast)),
         ],
       ),
-      ContextMenuItem<String>('stash', label: tr(AppL10n.menuStash)),
-      ContextMenuItem<String>('restore', label: tr(AppL10n.menuRestore)),
+      if (!hasStash)
+        ContextMenuItem<String>('stash', label: tr(AppL10n.menuStash))
+      else
+        ContextMenuItem<String>.submenu(
+          tr(AppL10n.menuRestore),
+          width: 96.0,
+          children: <ContextMenuItem<String>>[
+            ContextMenuItem<String>('toFront', label: tr(AppL10n.menuFront)),
+            ContextMenuItem<String>('toBehind', label: tr(AppL10n.menuBehind)),
+          ],
+        ),
       ContextMenuItem<String>.submenu(
         tr(AppL10n.menuGroup),
         children: <ContextMenuItem<String>>[
@@ -76,7 +89,7 @@ class ContextMenuService {
       ),
       ContextMenuItem<String>.divider(),
       ContextMenuItem<String>(
-        'checked',
+        file.checked ? 'uncheck' : 'checked',
         label: tr(file.checked ? AppL10n.menuUncheck : AppL10n.menuCheck),
       ),
       ContextMenuItem<String>.submenu(
