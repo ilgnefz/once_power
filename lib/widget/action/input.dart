@@ -11,6 +11,7 @@ class const EasyInput({
   final String? suffixTip,
   required final void Function(String) onChanged,
   final void Function()? onSuffixPressed,
+  final void Function()? onSuffixLongPressed,
 }) extends StatefulWidget {
   @override
   State<EasyInput> createState() => _EasyInputState();
@@ -97,6 +98,7 @@ class _EasyInputState extends State<EasyInput> {
             ClickIcon(
               tip: widget.suffixTip,
               onPressed: widget.onSuffixPressed,
+              onLongPress: widget.onSuffixLongPressed,
               svg: widget.suffixIcon!,
               iconSize: 18,
               size: 24,

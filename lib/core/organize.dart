@@ -412,7 +412,9 @@ Future<void> deleteSelectedFiles(WidgetRef ref) async {
     showDeleteErrorNotification(error);
     return;
   }
-  removeFilesBy(container, <String>[for (final FileInfo file in files) file.id]);
+  removeFilesBy(container, <String>[
+    for (final FileInfo file in files) file.id,
+  ]);
   showDeleteNotification(
     tr(
       AppL10n.notifyDeleteSelectedNum,

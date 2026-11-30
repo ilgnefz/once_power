@@ -37,6 +37,7 @@ class _DirectiveItemState extends ConsumerState<DirectiveItem> {
     return MouseRegion(
       onEnter: (_) => setState(() => isHover = true),
       onExit: (_) => setState(() => isHover = false),
+      cursor: SystemMouseCursors.click,
       child: Container(
         height: AppNumber.widgetHeight,
         padding: .only(

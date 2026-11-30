@@ -30,7 +30,7 @@ extension DateTypeExtension on DateType {
 }
 
 enum WeekdayStyle {
-  none(-1),
+  hidden(-1),
   chineseShort(0),
   chineseLong(1),
   japanese(2),
@@ -43,7 +43,7 @@ enum WeekdayStyle {
 extension WeekdayStyleExtension on WeekdayStyle {
   String get label {
     switch (this) {
-      case WeekdayStyle.none:
+      case WeekdayStyle.hidden:
         return tr(AppL10n.dateSeparateHidden);
       case WeekdayStyle.chineseShort:
         return '周一';
@@ -55,8 +55,6 @@ extension WeekdayStyleExtension on WeekdayStyle {
         return 'Monday';
     }
   }
-
-  bool get isNone => this == WeekdayStyle.none;
 }
 
 final List<List<String>> weekdayNames = [
@@ -68,3 +66,43 @@ final List<List<String>> weekdayNames = [
   ['周六', '星期六', '土曜日', 'Saturday'],
   ['周日', '星期日', '日曜日', 'Sunday'],
 ];
+
+enum RuleDate { yMD, ym, y }
+
+extension RuleDateExtension on RuleDate {
+  String get label {
+    switch (this) {
+      case RuleDate.yMD:
+        return 'YMD';
+      case RuleDate.ym:
+        return 'YM';
+      case RuleDate.y:
+        return 'Y';
+    }
+  }
+
+  bool get isYMD => this == RuleDate.yMD;
+  bool get isYM => this == RuleDate.ym;
+  bool get isY => this == RuleDate.y;
+}
+
+enum RuleDateSeparator { none, chinese, space, dash, underscore, dot }
+
+extension RuleDateSeparatorExtension on RuleDateSeparator {
+  String get label {
+    switch (this) {
+      case RuleDateSeparator.none:
+        return tr(AppL10n.dateSeparateNone);
+      case RuleDateSeparator.chinese:
+        return '年月日';
+      case RuleDateSeparator.space:
+        return tr(AppL10n.dateSeparateSpace);
+      case RuleDateSeparator.dash:
+        return '-';
+      case RuleDateSeparator.underscore:
+        return '_';
+      case RuleDateSeparator.dot:
+        return '.';
+    }
+  }
+}

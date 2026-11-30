@@ -29,6 +29,25 @@ class StorageService {
 
   static int? getInt(String key) => _prefs.getInt(key);
 
+  /// 存取枚举：统一存枚举在 [values] 里的下标。
+  ///
+  /// 读的时候夹在合法区间内 —— 存档里是旧版本留下的越界值（枚举少了项、
+  /// 手工改过配置文件）时，`values[stored]` 会直接 RangeError 把整个页面炸掉，
+  /// 退回 [fallback]（默认第一项）更安全。
+  static T getEnum<T extends Enum>(String key, List<T> values, {T? fallback}) {
+    final int? index = _prefs.getInt(key);
+    if (index == null || index < 0 || index >= values.length) {
+      return fallback ?? values.first;
+    }
+    return values[index];
+  }
+
+  static Future<bool> setEnum<T extends Enum>(
+    String key,
+    List<T> values,
+    T value,
+  ) => setInt(key, values.indexOf(value));
+
   static Future<bool> setDouble(String key, double value) async =>
       await _prefs.setDouble(key, value);
 

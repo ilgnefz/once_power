@@ -11,7 +11,7 @@
       "length": "输入数字或指定长度字符串",
       "modify": "请输入替换内容",
       "case": "不区分大小写",
-      "today": "今天的日期",
+      "today": "点击今天的日期，长按选择日期",
       "matchType": {
         "self": "匹配的",
         "front": "之前的",
@@ -355,6 +355,7 @@
       "swapLabel": "交换新旧名称位置",
       "hiddenUnit": "隐藏单位",
       "ellipsis": "在文本中间省略",
+      "date": "替换和保留模式日期格式",
       "cancelRename": "名称为空不重命名",
       "autoRename": "同名时自动重命名",
       "autoRenameFormat": "自动重命名序列格式",

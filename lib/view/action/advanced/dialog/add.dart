@@ -35,8 +35,8 @@ class _AddDialogState extends ConsumerState<AddDialog> {
   int digit = 1, start = 1, step = 1, positionIndex = 1;
   DateType date = .created;
   DateStyle dateStyle = .none;
-  WeekdayStyle weekdayStyle = .none;
-  TimeStyle timeStyle = .none;
+  WeekdayStyle weekdayStyle = .hidden;
+  TimeStyle timeStyle = .hidden;
   DateSeparate dateSeparate = .none;
   IndexRule rule = .none;
   DateType dateType = .created;

@@ -11,7 +11,7 @@
       "length": "Enter number or specified length string",
       "modify": "Please Enter modify content",
       "case": "Case insensitive",
-      "today": "Today's Date",
+      "today": "Click Today's Date, Long Press Date to Select",
       "matchType": {
         "self": "Match",
         "front": "Front",
@@ -355,6 +355,7 @@
       "swapLabel": "Swap new and old name positions",
       "hiddenUnit": "Hidden unit",
       "ellipsis": "Ellipsis in the middle",
+      "date": "Date format for Replace and Keep",
       "cancelRename": "Cancel rename on empty",
       "autoRename": "Auto rename on duplicate",
       "autoRenameFormat": "Auto rename format",

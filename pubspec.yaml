@@ -71,8 +71,12 @@ dependencies:
   package_info_plus: ^10.2.2
   path: ^1.9.1
   shared_preferences: ^2.5.6
+  flutter_calendar:
+    path: E:/Workspace/FlutterPackages/flutter_calendar
   flutter_notification:
     path: E:/Workspace/FlutterPackages/flutter_notification
+  flutter_time_picker:
+    path: E:/Workspace/FlutterPackages/flutter_time_picker
   freezed_annotation: ^3.1.0
   url_launcher: ^6.3.3
 

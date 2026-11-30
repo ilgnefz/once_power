@@ -70,6 +70,8 @@ class AppKeys {
   static const String prefixDigits = 'prefixDigits';
   static const String prefixStart = 'prefixStart';
   static const String reverseType = 'reverseType';
+  static const String ruleDate = 'ruleDate';
+  static const String ruleDateSeparator = 'ruleDateSeparator';
   static const String save = 'save';
   static const String saveLog = 'saveLog';
   static const String sendNotification = 'sendNotification';

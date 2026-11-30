@@ -87,7 +87,7 @@ String _dateValue(AdvanceDate config, FileInfo file) {
   final List<String> parts = <String>[
     if (config.dateStyle != DateStyle.hidden)
       _showDate(compact, config.dateStyle),
-    if (config.weekdayStyle != WeekdayStyle.none)
+    if (config.weekdayStyle != WeekdayStyle.hidden)
       weekdayNames[date.weekday - 1][config.weekdayStyle.value],
     if (config.timeStyle != TimeStyle.hidden)
       _showTime(compact, config.timeStyle),

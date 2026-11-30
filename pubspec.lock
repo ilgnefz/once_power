@@ -125,10 +125,10 @@ packages:
     dependency: transitive
     description:
       name: cli_util
-      sha256: da2a2b22f919995eb427edab07725e2be0b1281ef26770f6ce3a213355565262
+      sha256: d074d976edc0137e8730a064b22c8e5ea25c7ef7dde32bd94ab736934fb815f5
       url: "https://pub.flutter-io.cn"
     source: hosted
-    version: "0.6.1"
+    version: "0.6.2"
   clock:
     dependency: transitive
     description:
@@ -405,6 +405,13 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "3.5.0"
+  flutter_calendar:
+    dependency: "direct main"
+    description:
+      path: "E:/Workspace/FlutterPackages/flutter_calendar"
+      relative: false
+    source: path
+    version: "0.2.3"
   flutter_color_picker:
     dependency: "direct main"
     description:
@@ -501,6 +508,13 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_time_picker:
+    dependency: "direct main"
+    description:
+      path: "E:/Workspace/FlutterPackages/flutter_time_picker"
+      relative: false
+    source: path
+    version: "0.2.1"
   flutter_web_plugins:
     dependency: transitive
     description: flutter

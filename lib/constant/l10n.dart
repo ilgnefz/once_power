@@ -345,6 +345,7 @@ class AppL10n {
   static const String swapLabel = 'setting.rule.swapLabel';
   static const String hiddenUnit = 'setting.rule.hiddenUnit';
   static const String ellipsis = 'setting.rule.ellipsis';
+  static const String ruleDate = 'setting.rule.date';
   static const String cancelRename = 'setting.rule.cancelRename';
   static const String autoRename = 'setting.rule.autoRename';
   static const String renameFormat = 'setting.rule.autoRenameFormat';
@@ -463,5 +464,6 @@ class AppL10n {
   static const String notifyDeleteEmptyNum = 'notify.deleteEmptyNum';
   static const String notifyDeleteError = 'notify.deleteError';
   static const String notifyDeleteNothing = 'notify.deleteNothing';
-  static const String notifyDeleteNothingChecked = 'notify.deleteNothingChecked';
+  static const String notifyDeleteNothingChecked =
+      'notify.deleteNothingChecked';
 }

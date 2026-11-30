@@ -27,7 +27,7 @@ class DirectiveSentence {
   }) {
     final ThemeData theme = Theme.of(context);
     final TextStyle base = (theme.textTheme.bodyMedium ?? const TextStyle())
-        .copyWith(fontSize: 13, height: 1.2);
+        .copyWith(fontSize: 14, height: 1.2);
     if (!checked) return base.copyWith(color: Colors.grey);
     return highlight
         ? base.copyWith(

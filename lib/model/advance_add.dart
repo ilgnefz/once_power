@@ -101,7 +101,7 @@ class AdvanceDate {
   const AdvanceDate({
     this.type = DateType.created,
     this.dateStyle = DateStyle.none,
-    this.weekdayStyle = WeekdayStyle.none,
+    this.weekdayStyle = WeekdayStyle.hidden,
     this.timeStyle = TimeStyle.hidden,
     this.dateSeparate = DateSeparate.none,
     this.separate = '',
