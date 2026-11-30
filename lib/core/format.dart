@@ -29,6 +29,13 @@ String formatFileSize(BigInt bytes) {
 /// 两位数补零：`3` → `03`。
 String _two(int value) => value.toString().padLeft(2, '0');
 
+/// 视频播放进度：`1:05 / 3:20`。
+String formatVideoTime(Duration total, Duration current) {
+  String pad(int value) => value.toString().padLeft(2, '0');
+  return '${current.inMinutes}:${pad(current.inSeconds.remainder(60))} / '
+      '${total.inMinutes}:${pad(total.inSeconds.remainder(60))}';
+}
+
 /// 毫秒时间戳 → `2026-11-26 23:41:05`。
 ///
 /// Rust 侧的 created / modified / accessed / capture 都是毫秒；为 null 时给一个

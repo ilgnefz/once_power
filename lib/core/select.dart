@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
+import 'package:once_power/core/notification.dart';
 import 'package:once_power/core/update/update.dart';
 import 'package:once_power/enmu/same.dart';
+import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/controller.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/undo.dart';
@@ -58,6 +61,40 @@ void removeFiles(WidgetRef ref, List<String> ids) {
   // 一直亮着，点下去却只提示「没有可撤销的重命名」。
   ref.read(originPathsProvider.notifier).removeAll(ids);
   requestUpdateName(ref);
+}
+
+/// 网格视图下把列表里显示不出来的文件移出列表（对齐旧版 `filterFile`）。
+///
+/// 两个视图必须是同一批文件：list 里能看见、能选中改名的文件，切到 grid
+/// 就凭空消失，用户会以为文件丢了。整理模式不调 —— 那里按类型/组搬文件夹，
+/// 把一个类别直接删掉等于丢文件。
+///
+/// 移除后一并清掉选中与撤销记录：MultiSelectController 里留着的 id 不会自己
+/// 消失，底部「已选 N」会对不上实际列表；撤销记录留着则会让撤销按钮亮着却
+/// 点不动。只删掉被移除的那些 id，保留下来的图片/视频选中状态不受影响。
+///
+/// 收 [ProviderContainer] 而不是 [WidgetRef]：扫描收尾在 provider 里也要调，
+/// 那条路径上没有 WidgetRef（对齐 [updateNameBy] 的做法）。
+int filterFilesForGrid(ProviderContainer container) {
+  final List<String> removed = <String>[
+    for (final FileInfo file in container.read(fileListProvider))
+      if (!file.inGridView) file.id,
+  ];
+  if (removed.isEmpty) return 0;
+  final Set<String> drop = removed.toSet();
+  container.read(fileListProvider.notifier).removeIds(removed);
+  final MultiSelectController controller = container.read(
+    selectionControllerProvider,
+  );
+  controller.setIds(
+    controller.selectedIds
+        .whereType<String>()
+        .where((String id) => !drop.contains(id))
+        .toList(),
+  );
+  container.read(originPathsProvider.notifier).removeAll(removed);
+  showFilterNotification(removed.length);
+  return removed.length;
 }
 
 /// 批量选择：把选中换成与 [file] 同类型 / 同路径 / 同组的全部条目。

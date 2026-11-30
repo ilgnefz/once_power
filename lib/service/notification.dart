@@ -19,7 +19,7 @@ class NotificationService extends StatelessWidget {
           vertical: AppNumber.paddingMedium,
         ),
         margin: .only(
-          right: AppNumber.padding,
+          right: AppNumber.paddingSmall,
           bottom: AppNumber.bottomBarHeight + AppNumber.paddingSmall,
         ),
       ),

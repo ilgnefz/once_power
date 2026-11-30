@@ -300,6 +300,11 @@ class AppL10n {
   static const String filterClose = 'content.filter.close';
   static const String filterCopy = 'content.filter.copy';
   static const String filterEmpty = 'content.filter.empty';
+  static const String exportTitle = 'content.export.title';
+  static const String exportHint = 'content.export.hint';
+  static const String exportDefault = 'content.export.default';
+  static const String exportExt = 'content.export.ext';
+  static const String exportType = 'content.export.type';
 
   /* ---------- Content ContextMenu ---------- */
   static const String menuLocal = 'content.menu.local';
@@ -346,6 +351,12 @@ class AppL10n {
   static const String save = 'bottom.save';
   static const String view = 'bottom.view';
   static const String csv = 'bottom.csv';
+  static const String csvWarningTitle = 'bottom.csvWarningTitle';
+  static const String csvWarning = 'bottom.csvWarning';
+  static const String csvDecodeErrorTitle = 'bottom.csvDecodeErrorTitle';
+  static const String csvDecodeError = 'bottom.csvDecodeError';
+  static const String logDecodeError = 'bottom.logDecodeError';
+  static const String dateCsvWarning = 'bottom.dateCsvWarning';
   static const String tv = 'bottom.tv';
   static const String modifyDate = 'bottom.date';
   static const String export = 'bottom.export';
@@ -367,6 +378,7 @@ class AppL10n {
   static const String autoRename = 'setting.rule.autoRename';
   static const String renameFormat = 'setting.rule.autoRenameFormat';
   static const String latinFirst = 'setting.rule.latinFirst';
+  static const String thumbnailTime = 'setting.rule.thumbnailTime';
 
   /* ---------- Setting General ---------- */
   static const String general = 'setting.general.label';
@@ -490,4 +502,6 @@ class AppL10n {
   static const String notifyDateError = 'notify.dateError';
   static const String notifyDateErrorNum = 'notify.dateErrorNum';
   static const String notifyDateBusy = 'notify.dateBusy';
+  static const String notifyViewFilter = 'notify.viewFilter';
+  static const String notifyViewFilterNum = 'notify.viewFilterNum';
 }

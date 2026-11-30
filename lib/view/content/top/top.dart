@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/core/thumbnail.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/switch.dart';
@@ -82,7 +83,10 @@ class ContentTop extends StatelessWidget {
           const TopFilter(),
           Consumer(
             builder: (_, ref, _) => ClickIcon(
-              onPressed: ref.read(fileListProvider.notifier).clear,
+              onPressed: () {
+                cancelVideoThumbnails();
+                ref.read(fileListProvider.notifier).clear();
+              },
               icon: Icons.delete,
             ),
           ),

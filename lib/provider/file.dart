@@ -43,8 +43,8 @@ class FileList extends _$FileList {
       state = applyMultiReorder(state, oldIndices, newIndices);
 
   /// 只重排 `slots` 这些位置上的条目，其它位置保持不动。
-  /// grid 只显示图片：先把重排算在图片子集上，再按顺序填回原来的图片槽位，
-  /// 这样非图片项不会被挪走。
+  /// grid 只显示图片和视频：先把重排算在这个子集上，再按顺序填回原来的槽位，
+  /// 这样其它项不会被挪走。
   void reorderAtSlots(
     List<int> slots,
     List<int> oldIndices,
@@ -204,6 +204,47 @@ class FileList extends _$FileList {
     if (e.id == id) e.newExt = ext;
     return e;
   }).toList();
+
+  /// 写一个视频封面字节到 `visual.thumbnail`。
+  ///
+  /// [bytes] 为空字节表示生成失败，VideoView 据此落到错误图；
+  /// Rust 侧扫描时只填了宽高，这里整体重建 [VisualInfo] 把缩略图补上。
+  /// 一次一张即可：生成队列本身是逐张回调的，不必像重命名那样批量。
+  void updateThumbnail(String id, Uint8List bytes) {
+    final int index = state.indexWhere((FileInfo e) => e.id == id);
+    if (index < 0) return;
+    final VisualInfo? visual = state[index].visual;
+    final VisualInfo next = VisualInfo(
+      width: visual?.width ?? 0,
+      height: visual?.height ?? 0,
+      thumbnail: bytes,
+    );
+    final List<FileInfo> updated = List<FileInfo>.of(state);
+    updated[index].visual = next;
+    state = updated;
+  }
+
+  /// 清掉所有视频封面，让它们重新进生成队列。
+  ///
+  /// 用在「改了封面截取时间」之后：已有封面是旧时间截的，不清成 null
+  /// 生成队列会认为这些视频已经有封面而直接跳过。宽高留着不动。
+  void clearThumbnails() {
+    bool changed = false;
+    final List<FileInfo> next = List<FileInfo>.of(state);
+    for (int i = 0; i < next.length; i++) {
+      final FileInfo file = next[i];
+      final VisualInfo? visual = file.visual;
+      if (file.fileType != FileType.video || visual == null) continue;
+      if (visual.thumbnail == null) continue;
+      next[i].visual = VisualInfo(
+        width: visual.width,
+        height: visual.height,
+        thumbnail: null,
+      );
+      changed = true;
+    }
+    if (changed) state = next;
+  }
 
   /// 修改文件日期后一次性回写三个时间戳（毫秒）。逐条写会让列表刷新 N 次。
   void applyDates(

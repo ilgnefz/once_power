@@ -14,6 +14,7 @@ import 'package:once_power/view/content/group/auto.dart';
 import 'package:once_power/view/content/group/edit.dart';
 import 'package:once_power/view/content/group/rule.dart';
 import 'package:once_power/view/content/top/filter_detail.dart';
+import 'package:once_power/view/bottom/export_file.dart';
 import 'package:once_power/view/content/top/rule_filter.dart';
 import 'package:once_power/view/setting/setting.dart';
 
@@ -95,15 +96,7 @@ Future<DateGroupInfo?> showAutoGroupView(BuildContext context) =>
       builder: (BuildContext _) => const AutoGroupDialog(),
     );
 
-void showPreviewView(BuildContext context, int index) {
-  // showDialog(
-  //   context: context,
-  //   builder: (BuildContext _) => Dialog(
-  //     insetPadding: .zero,
-  //     backgroundColor: Colors.transparent,
-  //     child: PreviewView(index: index),
-  //   ),
-  // );
+void showPreviewView(BuildContext context, String path) {
   Navigator.of(context).push(
     PageRouteBuilder<void>(
       opaque: false,
@@ -111,7 +104,7 @@ void showPreviewView(BuildContext context, int index) {
       transitionDuration: const Duration(milliseconds: 200),
       reverseTransitionDuration: const Duration(milliseconds: 150),
       pageBuilder: (context, animation, secondaryAnimation) =>
-          PreviewView(index: index),
+          PreviewView(path: path),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         return FadeTransition(
           opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
@@ -142,5 +135,13 @@ void showSettingView(BuildContext context) {
   showDialog(
     context: context,
     builder: (BuildContext _) => const SettingView(),
+  );
+}
+
+/// 导出文件名：文件名输入 + CSV/TXT + 带扩展名。
+void showExportMenu(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (BuildContext _) => const ExportFileView(),
   );
 }

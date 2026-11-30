@@ -1,0 +1,248 @@
+import 'dart:io';
+import 'dart:isolate';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fvp/fvp.dart';
+import 'package:image/image.dart' as img;
+import 'package:once_power/constant/key.dart';
+import 'package:once_power/provider/file.dart';
+import 'package:once_power/service/storage.dart';
+import 'package:once_power/src/rust/api/model.dart';
+import 'package:video_player/video_player.dart';
+
+/// 视频封面统一压缩到的宽度（网格格宽的 2~3 倍，够清晰又省内存）。
+const int _thumbnailWidth = 640;
+
+/// 并行解码槽位数。
+///
+/// 串行。mdk 在 Windows 上每个播放器都会单独建一套 D3D11 设备 + 硬解实例，
+/// 同时开多个会和显卡驱动抢资源（转储里加载着 igd11dxva64 / d3d11），
+/// 一旦原生层抛异常逃到 Dart 侧就是 `abort()` 直接杀进程 —— 那是 catch 不住的。
+/// 抽封面本来就是后台活，一个一个来只慢一点，换的是不崩。
+const int _concurrency = 1;
+
+/// 单步（seek / snapshot）最长等待。原生调用卡死时不能让整个队列陪着等，
+/// 超时就当这一张失败，写错误图继续下一个。
+const Duration _stepTimeout = Duration(seconds: 5);
+
+/// 封面截取时间的上限（秒）。设置页的输入框也用这个上限。
+const int maxThumbnailSecond = 3600;
+
+/// 生成队列的代次。每次新扫描 +1，旧批次据此提前退出，不再往新列表里写。
+int _generation = 0;
+
+/// 取消当前正在跑的封面生成（清空列表 / 重新读取时调用）。
+void cancelVideoThumbnails() => _generation++;
+
+/// 当前设置里「截取第几秒作封面」，默认 1 秒（对齐旧版写死的值）。
+int thumbnailSecond() =>
+    (StorageService.getInt(AppKeys.thumbnailTime) ?? 1).clamp(
+      0,
+      maxThumbnailSecond,
+    );
+
+/// 后台为没有封面的视频生成缩略图。
+///
+/// 对齐旧项目：fvp 逐个 initialize → 定位到设置的秒数 → 播一小会儿取一帧 →
+/// snapshot 拿 RGBA → isolate 里用 `image` 转正 / 压到 640 宽 / 编码 JPG →
+/// 写回 `visual.thumbnail`。失败（初始化失败、无视频轨、截图为空、编码失败）
+/// 写空字节，让界面落到错误图。
+///
+/// [_concurrency] 个槽位并行消费同一个队列，且每步都检查 [generation] 是否
+/// 还是自己那一批，被新一轮扫描顶掉就立刻停。
+Future<void> generateVideoThumbnails(ProviderContainer container) async {
+  final int generation = ++_generation;
+  final List<FileInfo> pending = <FileInfo>[
+    for (final FileInfo file in container.read(fileListProvider))
+      if (file.fileType == FileType.video &&
+          (file.visual?.thumbnail == null ||
+              file.visual!.thumbnail!.isEmpty))
+        file,
+  ];
+  if (pending.isEmpty) return;
+
+  int index = 0;
+  Future<void> runSlot() async {
+    while (generation == _generation && index < pending.length) {
+      final FileInfo file = pending[index++];
+      if (generation != _generation) break;
+      await _generateOne(container, file, generation);
+    }
+  }
+
+  await Future.wait(
+    List<int>.generate(
+      _concurrency.clamp(1, pending.length),
+      (_) => 0,
+    ).map((_) => runSlot()),
+  );
+}
+
+/// 改了封面截取时间后，让列表里已有的视频按新时间重出一遍封面。
+///
+/// 先把旧封面清成 null（空字节在界面上是错误图，不清掉会被当成「已有封面」
+/// 跳过），再走正常的生成队列。
+Future<void> regenerateVideoThumbnails(ProviderContainer container) async {
+  cancelVideoThumbnails();
+  container.read(fileListProvider.notifier).clearThumbnails();
+  await generateVideoThumbnails(container);
+}
+
+Future<void> _generateOne(
+  ProviderContainer container,
+  FileInfo file,
+  int generation,
+) async {
+  VideoPlayerController? controller;
+  try {
+    controller = VideoPlayerController.file(File(file.path));
+    await controller.initialize().timeout(
+      const Duration(seconds: 10),
+      onTimeout: () => throw StateError('initialize timeout'),
+    );
+    if (generation != _generation) return;
+
+    await controller.setVolume(0);
+    // 先播起来再定位：在「刚初始化、还没开始解码」的播放器上 seek 最容易
+    // 踩到 mdk 的原生问题，播放中定位才是预览拖动走过的那条路径。
+    await controller.play();
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    if (generation != _generation) return;
+    await _seekToCaptureTime(controller);
+    // 定位之后要真解码出一帧才能 snapshot，稍等一小会儿再截。
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (generation != _generation) return;
+    await controller.pause();
+
+    final videoInfo = controller.getMediaInfo()?.video;
+    if (videoInfo == null || videoInfo.isEmpty) {
+      _write(container, file.id, Uint8List(0), generation);
+      return;
+    }
+    final stream = videoInfo.first;
+    final int width = stream.codec.width;
+    final int height = stream.codec.height;
+    if (width <= 0 || height <= 0) {
+      _write(container, file.id, Uint8List(0), generation);
+      return;
+    }
+    // 手机竖拍：像素是横的、方向存在 rotation 元数据里，snapshot 拿到的
+    // 是未旋转的原始帧，必须先转正再缩放，否则竖屏封面是横的。
+    final int rotation = stream.rotation;
+    // snapshot 依赖渲染线程回帧，卡住时 Future 永远不完成，必须自己兜底。
+    final Uint8List? snapshot = await controller.snapshot().timeout(
+      _stepTimeout,
+      onTimeout: () => null,
+    );
+    if (generation != _generation) return;
+    if (snapshot == null || snapshot.isEmpty) {
+      _write(container, file.id, Uint8List(0), generation);
+      return;
+    }
+
+    final Uint8List encoded = await _encodeInIsolate(
+      snapshot,
+      width,
+      height,
+      rotation,
+    );
+    _write(container, file.id, encoded, generation);
+  } catch (_) {
+    _write(container, file.id, Uint8List(0), generation);
+  } finally {
+    // 和预览播放器一样：initialize 可能还没落地就走到这里，Windows 原生
+    // 解码器边建边销毁会崩，等一小会儿再释放并吞掉释放异常。
+    final VideoPlayerController? toDispose = controller;
+    if (toDispose != null) {
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      try {
+        toDispose.dispose();
+      } catch (_) {}
+    }
+  }
+}
+
+/// 把播放位置挪到设置的那一秒。
+///
+/// 目标超出视频时长（设置值太大 / 短片）时退到最后一秒，短视频再兜底到 0。
+/// seek 失败不算致命：留在起点截一帧，总比整个封面变成错误图好。
+Future<void> _seekToCaptureTime(VideoPlayerController controller) async {
+  final int second = thumbnailSecond();
+  if (second <= 0) return;
+  final Duration duration = controller.value.duration;
+  Duration target = Duration(seconds: second);
+  if (duration > Duration.zero && target >= duration) {
+    target = duration - const Duration(seconds: 1);
+    if (target < Duration.zero) target = Duration.zero;
+  }
+  try {
+    await controller.seekTo(target).timeout(_stepTimeout);
+  } catch (_) {}
+}
+
+void _write(
+  ProviderContainer container,
+  String id,
+  Uint8List bytes,
+  int generation,
+) {
+  if (generation != _generation) return;
+  container.read(fileListProvider.notifier).updateThumbnail(id, bytes);
+}
+
+Future<Uint8List> _encodeInIsolate(
+  Uint8List snapshot,
+  int width,
+  int height,
+  int rotation,
+) async {
+  final ReceivePort port = ReceivePort();
+  await Isolate.spawn(
+    _encode,
+    _EncodeData(
+      sendPort: port.sendPort,
+      pixels: snapshot,
+      width: width,
+      height: height,
+      rotation: rotation,
+    ),
+  );
+  return await port.first as Uint8List;
+}
+
+class _EncodeData {
+  const _EncodeData({
+    required this.sendPort,
+    required this.pixels,
+    required this.width,
+    required this.height,
+    required this.rotation,
+  });
+
+  final SendPort sendPort;
+  final Uint8List pixels;
+  final int width;
+  final int height;
+  final int rotation;
+}
+
+void _encode(_EncodeData data) {
+  try {
+    img.Image image = img.Image.fromBytes(
+      width: data.width,
+      height: data.height,
+      bytes: data.pixels.buffer,
+      numChannels: 4,
+      rowStride: data.width * 4,
+    );
+    final int angle = data.rotation % 360;
+    if (angle != 0) image = img.copyRotate(image, angle: angle);
+    final img.Image target = image.width > _thumbnailWidth
+        ? img.copyResize(image, width: _thumbnailWidth)
+        : image;
+    data.sendPort.send(img.encodeJpg(target, quality: 85));
+  } catch (_) {
+    data.sendPort.send(Uint8List(0));
+  }
+}

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/constant/icon.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/core/dialog.dart';
 import 'package:once_power/widget/bottom/icon.dart';
 
 class ExportButton extends ConsumerWidget {
@@ -15,7 +16,7 @@ class ExportButton extends ConsumerWidget {
       svg: AppIcons.export,
       // icon: Icons.ios_share_rounded,
       selected: false,
-      onPressed: () {},
+      onPressed: () => showExportMenu(context),
     );
   }
 }

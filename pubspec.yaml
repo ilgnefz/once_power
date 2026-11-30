@@ -65,7 +65,6 @@ dependencies:
     path: E:/Workspace/FlutterPackages/flutter_side_anchor_nav
   flutter_split_pane:
     path: E:/Workspace/FlutterPackages/flutter_split_pane
-#  video_player: ^2.14.0
   # ----- Function -----
   easy_localization: ^4.0.0-dev.0
   package_info_plus: ^10.2.2
@@ -78,6 +77,9 @@ dependencies:
   flutter_time_picker:
     path: E:/Workspace/FlutterPackages/flutter_time_picker
   freezed_annotation: ^3.1.0
+  fvp: ^0.40.0
+  image: ^4.9.2
+  video_player: ^2.14.0
   url_launcher: ^6.3.3
 
 dev_dependencies:

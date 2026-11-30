@@ -7,12 +7,14 @@ import 'package:once_power/enmu/match.dart';
 import 'package:once_power/enmu/sort.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/provider/advance.dart';
+import 'package:once_power/provider/csv.dart';
 import 'package:once_power/provider/input.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/provider/value.dart';
 
 import 'advance.dart';
+import 'csv.dart';
 import 'normal.dart';
 
 /// 重算新名称。扫描结束、参数变化、切换功能页之后都要跑一次。
@@ -22,6 +24,12 @@ void updateName(WidgetRef ref) =>
 /// 用 [ProviderContainer] 而不是 [WidgetRef]：防抖定时器里原 widget 可能
 /// 已经销毁，容器还活着。
 void updateNameBy(ProviderContainer container) {
+  // CSV 数据一旦载入，改名就只按映射表算（对齐旧版 update.dart 的首行判断）。
+  // 否则后续参数变化会把 CSV 重算结果覆盖成普通规则的结果。
+  if (container.read(cSVDataProvider).isNotEmpty) {
+    cSVUpdateNameBy(container);
+    return;
+  }
   switch (container.read(currentModeProvider)) {
     case FunctionMode.replace || FunctionMode.keep:
       normalUpdateBy(container);

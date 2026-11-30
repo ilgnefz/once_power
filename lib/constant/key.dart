@@ -81,6 +81,8 @@ class AppKeys {
   static const String suffixDigits = 'suffixDigits';
   static const String suffixStart = 'suffixStart';
   static const String swapLabel = 'swapLabel';
+  // 视频封面截取时间（秒）。改完要让已有视频重出封面，见 core/thumbnail.dart。
+  static const String thumbnailTime = 'thumbnailTime';
   static const String theme = 'theme';
   static const String tvMode = 'tvMode';
   static const String viewMode = 'viewMode';

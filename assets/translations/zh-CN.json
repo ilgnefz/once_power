@@ -351,12 +351,25 @@
       "close": "关闭",
       "copy": "复制路径",
       "empty": "还没有条件，点左下角「添加条件」"
+    },
+    "export": {
+      "title": "导出文件名",
+      "hint": "请输入导出文件名",
+      "default": "OncePower导出文件名",
+      "ext": "导出扩展名",
+      "type": "导出类型"
     }
   },
   "bottom": {
     "save": "保存输入内容和选项状态",
     "view": "视图模式",
     "csv": "上传 CSV 文件、以\",\"分隔新旧名称的 TXT 文件或本软件生成的日志文件",
+    "csvWarningTitle": "当前模式不支持 CSV",
+    "csvWarning": "整理模式和修改文件日期功能下已禁用上传 CSV 文件功能",
+    "csvDecodeErrorTitle": "文件解析出错",
+    "csvDecodeError": "不是合规的 CSV 文件",
+    "logDecodeError": "不合规的日志文件",
+    "dateCsvWarning": "CSV 修改功能下已禁用切换修改文件日期功能",
     "tv": "影视视频文件修改模式",
     "date": "修改文件日期",
     "export": "导出列表原文件名",
@@ -378,7 +391,8 @@
       "cancelRename": "名称为空不重命名",
       "autoRename": "同名时自动重命名",
       "autoRenameFormat": "自动重命名序列格式",
-      "latinFirst": "英文名排在最前"
+      "latinFirst": "英文名排在最前",
+      "thumbnailTime": "视频封面截取时间"
     },
     "general": {
       "label": "常规",
@@ -505,6 +519,8 @@
     "dateSuccessNum": "已修改 {count} 个文件日期",
     "dateError": "修改日期失败",
     "dateErrorNum": "选中 {total} 个中 {count} 个修改失败",
-    "dateBusy": "请等读取完成后再修改日期"
+    "dateBusy": "请等读取完成后再修改日期",
+    "viewFilter": "视图模式",
+    "viewFilterNum": "已移除 {count} 个非图片视频文件"
   }
 }

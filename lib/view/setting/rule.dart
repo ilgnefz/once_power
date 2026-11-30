@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/core/thumbnail.dart';
 import 'package:once_power/enmu/date.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
@@ -30,6 +31,12 @@ class _RuleViewState extends ConsumerState<RuleView> {
   late int renameNum;
   late String renamePrefix, renameSuffix;
 
+  /// 视频封面截取到第几秒。
+  late int thumbnailTime;
+
+  /// 改封面时间时的防抖：输入框每敲一位都会回调，停手再重算。
+  Timer? _thumbnailTimer;
+
   /// 「用时读一次」就够的开关：只落盘，不通知别处。
   /// swapLabel 不放这里——它要驱动 action 区，状态统一由 isSwapLabelProvider 持有。
   static const List<String> _storageKeys = [
@@ -51,6 +58,7 @@ class _RuleViewState extends ConsumerState<RuleView> {
     renameNum = StorageService.getInt(AppKeys.autoRenameNum) ?? 0;
     renamePrefix = StorageService.getString(AppKeys.autoRenamePrefix) ?? '_';
     renameSuffix = StorageService.getString(AppKeys.autoRenameSuffix) ?? '';
+    thumbnailTime = thumbnailSecond();
     _values = {
       for (final String key in _storageKeys)
         key: StorageService.getBoolDefault(key),
@@ -60,6 +68,27 @@ class _RuleViewState extends ConsumerState<RuleView> {
   void _setBool(String key, bool value) {
     setState(() => _values[key] = value);
     unawaited(StorageService.setBool(key, value));
+  }
+
+  /// 改封面截取时间：落盘 + 让已有视频按新时间重出一遍封面。
+  ///
+  /// 防抖一下再重算 —— 1 → 12 → 120 每一击都触发的话，前两批生成刚起
+  /// 就被下一批顶掉，白解码。
+  void _setThumbnailTime(int value) {
+    if (value == thumbnailTime) return;
+    setState(() => thumbnailTime = value);
+    unawaited(StorageService.setInt(AppKeys.thumbnailTime, value));
+    _thumbnailTimer?.cancel();
+    _thumbnailTimer = Timer(const Duration(milliseconds: 600), () {
+      if (!mounted) return;
+      unawaited(regenerateVideoThumbnails(ProviderScope.containerOf(context)));
+    });
+  }
+
+  @override
+  void dispose() {
+    _thumbnailTimer?.cancel();
+    super.dispose();
   }
 
   /// 本地 state + Storage 的开关，摆放顺序由 build 里的调用顺序决定。
@@ -147,6 +176,19 @@ class _RuleViewState extends ConsumerState<RuleView> {
                     ruleDateSeparator = value,
               ),
             ],
+          ),
+        ),
+        SettingMenu(
+          label: context.tr(AppL10n.thumbnailTime),
+          action: SizedBox(
+            width: 116,
+            child: NumberInput(
+              unit: context.tr(AppL10n.dateUnitSecond),
+              value: thumbnailTime,
+              min: 1,
+              max: maxThumbnailSecond,
+              onChanged: _setThumbnailTime,
+            ),
           ),
         ),
         _storageToggle(AppKeys.cancelRename, AppL10n.cancelRename),

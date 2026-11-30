@@ -299,6 +299,21 @@ void showDeleteErrorNotification(String message) {
   showErrorNotification(tr(AppL10n.notifyDeleteError), message);
 }
 
+/* ------------------------------ 视图模式 ------------------------------ */
+
+/// 切到网格视图时移除了多少条 grid 显示不了的文件。
+///
+/// 一条都没移除就什么都不弹：用户只是切视图，没必要每次都报「移除 0 个」。
+void showFilterNotification(int count) {
+  if (count <= 0) return;
+  showSuccessNotification(
+    tr(AppL10n.notifyViewFilter),
+    tr(AppL10n.notifyViewFilterNum, namedArgs: <String, String>{
+      'count': '$count',
+    }),
+  );
+}
+
 /* ------------------------------ 重命名 ------------------------------ */
 
 /// 重命名通知固定用这个 id：连点两下 / 上一批还没收尾时不会叠出两张卡片。
@@ -367,6 +382,40 @@ void showRenameNothingNotification({required bool isUndo}) {
   showInfoNotification(
     tr(isUndo ? AppL10n.notifyUndoNothing : AppL10n.notifyRenameNothing),
     '',
+  );
+}
+
+/* ------------------------------ CSV ------------------------------ */
+
+/// 整理模式 / 修改日期模式下不允许上传 CSV（对齐旧项目的拦截）。
+void showCSVWarningNotification() {
+  showInfoNotification(
+    tr(AppL10n.csvWarningTitle),
+    tr(AppL10n.csvWarning),
+  );
+}
+
+/// CSV 不是「每行两列」的合规格式。
+void showCSVDecodeErrorNotification() {
+  showErrorNotification(
+    tr(AppL10n.csvDecodeErrorTitle),
+    tr(AppL10n.csvDecodeError),
+  );
+}
+
+/// 日志里一行 `原名 <=====> 新名` 都没有。
+void showLogDecodeErrorNotification() {
+  showErrorNotification(
+    tr(AppL10n.csvDecodeErrorTitle),
+    tr(AppL10n.logDecodeError),
+  );
+}
+
+/// CSV 已上传时不允许切到修改日期模式（对齐旧项目的拦截）。
+void showDateCsvWarningNotification() {
+  showInfoNotification(
+    tr(AppL10n.csvWarningTitle),
+    tr(AppL10n.dateCsvWarning),
   );
 }
 

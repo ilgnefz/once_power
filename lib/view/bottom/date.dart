@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/constant/icon.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/core/notification.dart';
+import 'package:once_power/provider/csv.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/widget/bottom/icon.dart';
 
@@ -15,7 +17,14 @@ class DateButton extends ConsumerWidget {
       tip: context.tr(AppL10n.modifyDate),
       svg: AppIcons.date,
       selected: ref.watch(isDateModeProvider),
-      onPressed: () => ref.read(isDateModeProvider.notifier).toggle(),
+      onPressed: () {
+        // CSV 上传后不允许切到修改日期（对齐旧项目）。
+        if (ref.read(cSVDataProvider).isNotEmpty) {
+          showDateCsvWarningNotification();
+          return;
+        }
+        ref.read(isDateModeProvider.notifier).toggle();
+      },
     );
   }
 }
