@@ -407,6 +407,24 @@ class AppL10n {
   /* ---------- Setting Log ---------- */
   static const String log = 'setting.log.label';
   static const String saveLog = 'setting.log.save';
+  static const String logEmpty = 'setting.log.empty';
+  static const String logTime = 'setting.log.time';
+  static const String logName = 'setting.log.name';
+  static const String logCount = 'setting.log.count';
+  static const String logAction = 'setting.log.action';
+  static const String logPreview = 'setting.log.preview';
+  static const String logRestore = 'setting.log.restore';
+  static const String logDelete = 'setting.log.delete';
+  static const String logClose = 'setting.log.close';
+  static const String logOldPath = 'setting.log.oldPath';
+  static const String logNewPath = 'setting.log.newPath';
+  static const String logRestoring = 'setting.log.restoring';
+  static const String logRestoreFailed = 'setting.log.restoreFailed';
+  static const String logRestoreMissing = 'setting.log.restoreMissing';
+  static const String logRestoreSkippedNum = 'setting.log.restoreSkippedNum';
+  static const String logRestoreBusy = 'setting.log.restoreBusy';
+  static const String logDeleteDone = 'setting.log.deleteDone';
+  static const String logDeleteFailed = 'setting.log.deleteFailed';
 
   /* ---------- Setting Shortcut ---------- */
   static const String shortcut = 'setting.shortcut.label';

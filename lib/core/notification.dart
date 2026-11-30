@@ -185,11 +185,15 @@ void updateScanProgress(
 }
 
 /// 收尾：读完给成功、取消给提示、出错给原因。
+///
+/// [note] 是附加在成功卡片下面的一行（日志恢复用它报「跳过 N 个」），
+/// 让恢复和普通添加共用这一张卡片，不再各弹一条。
 void finishScanNotification(
   NotificationHandle handle, {
   required int done,
   String? error,
   bool cancelled = false,
+  String? note,
 }) {
   if (error != null) {
     updateNotification(
@@ -201,18 +205,38 @@ void finishScanNotification(
     );
     return;
   }
+  final String count = _readCount(done);
   updateNotification(
     handle,
     cancelled ? NotificationType.info : NotificationType.success,
     tr(cancelled ? AppL10n.notifyReadCancelled : AppL10n.notifyReadSuccess),
-    _readCount(done),
+    note == null || cancelled ? count : '$count\n$note',
     // 读完了「取消」就没意义了，必须显式清掉：不传会沿用进行中那张的按钮。
     actions: const <NotificationAction>[],
   );
 }
 
-/* ------------------------------ 整理文件 ------------------------------ */
+/* ------------------------------ 日志恢复 ------------------------------ */
 
+/// 开始恢复：借读取卡片的 id。
+///
+/// 恢复完的文件还要走一遍读取才能进列表，而读取卡片用的是同一个 id，会就地
+/// 接手这张卡 —— 屏幕上只有「正在恢复 → 读取中 → 读取完成」一条，不会先闪
+/// 一句「恢复完成」再叠一张读取卡片。
+NotificationHandle showRestoreNotification(String name) =>
+    showLoadingNotification(tr(AppL10n.logRestoring), name, id: _scanId);
+
+/// 一个文件都没恢复成功（日志里的文件都删了，或者原名都被占）。
+void finishRestoreFailedNotification(NotificationHandle handle) =>
+    updateNotification(
+      handle,
+      NotificationType.error,
+      tr(AppL10n.logRestoreFailed),
+      tr(AppL10n.logRestoreMissing),
+      actions: const <NotificationAction>[],
+    );
+
+/* ------------------------------ 整理文件 ------------------------------ */
 /// 整理也固定一个 id：连点两下「应用整理」时，卡片是就地改写。
 const String _organizeId = 'organize';
 
@@ -308,9 +332,10 @@ void showFilterNotification(int count) {
   if (count <= 0) return;
   showSuccessNotification(
     tr(AppL10n.notifyViewFilter),
-    tr(AppL10n.notifyViewFilterNum, namedArgs: <String, String>{
-      'count': '$count',
-    }),
+    tr(
+      AppL10n.notifyViewFilterNum,
+      namedArgs: <String, String>{'count': '$count'},
+    ),
   );
 }
 
@@ -389,10 +414,7 @@ void showRenameNothingNotification({required bool isUndo}) {
 
 /// 整理模式 / 修改日期模式下不允许上传 CSV（对齐旧项目的拦截）。
 void showCSVWarningNotification() {
-  showInfoNotification(
-    tr(AppL10n.csvWarningTitle),
-    tr(AppL10n.csvWarning),
-  );
+  showInfoNotification(tr(AppL10n.csvWarningTitle), tr(AppL10n.csvWarning));
 }
 
 /// CSV 不是「每行两列」的合规格式。
@@ -413,10 +435,7 @@ void showLogDecodeErrorNotification() {
 
 /// CSV 已上传时不允许切到修改日期模式（对齐旧项目的拦截）。
 void showDateCsvWarningNotification() {
-  showInfoNotification(
-    tr(AppL10n.csvWarningTitle),
-    tr(AppL10n.dateCsvWarning),
-  );
+  showInfoNotification(tr(AppL10n.csvWarningTitle), tr(AppL10n.dateCsvWarning));
 }
 
 /* ------------------------------ 修改文件日期 ------------------------------ */

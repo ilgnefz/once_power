@@ -16,8 +16,8 @@ class AppNumber {
   static const double gridCellWidth = 136.0;
   static const double topIconWidth = 40.0;
   static const double dialog = 560.0;
-  static const double settingDialog = 648;
-  static const double settingTab = 152;
+  static const double settingDialog = 720.0;
+  static const double settingTab = 152.0;
   // Padding
   static const double padding = 12.0;
   static const double paddingMedium = 8.0;

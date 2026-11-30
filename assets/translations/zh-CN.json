@@ -420,7 +420,25 @@
     },
     "log": {
       "label": "日志",
-      "save": "保存重命名日志"
+      "save": "保存日志",
+      "empty": "暂无日志。\n开启上方开关后，重命名会在软件目录的 logs 文件夹里留下记录",
+      "time": "时间",
+      "name": "名称",
+      "count": "数量",
+      "action": "操作",
+      "preview": "预览",
+      "restore": "恢复",
+      "delete": "删除",
+      "close": "关闭",
+      "oldPath": "旧目录",
+      "newPath": "新目录",
+      "restoring": "正在恢复",
+      "restoreFailed": "无法恢复",
+      "restoreMissing": "日志里的文件已不存在，或者原名已被占用",
+      "restoreBusy": "文件正在读取，请稍后再恢复",
+      "restoreSkippedNum": "跳过 {count} 个：文件不存在或原名被占用",
+      "deleteDone": "已删除日志",
+      "deleteFailed": "删除日志失败"
     },
     "shortcut": {
       "label": "快捷键",

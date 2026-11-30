@@ -420,7 +420,25 @@
     },
     "log": {
       "label": "Log",
-      "save": "Save the rename log"
+      "save": "Save the log",
+      "empty": "No logs yet. \nTurn on the switch above and renames will be recorded in the logs folder next to the app",
+      "time": "Time",
+      "name": "Name",
+      "count": "Files",
+      "action": "Actions",
+      "preview": "Preview",
+      "restore": "Restore",
+      "delete": "Delete",
+      "close": "Close",
+      "oldPath": "Old path",
+      "newPath": "New path",
+      "restoring": "Restoring",
+      "restoreFailed": "Nothing to restore",
+      "restoreMissing": "The files in this log are gone, or their old names are taken",
+      "restoreBusy": "Files are still being read, try again in a moment",
+      "restoreSkippedNum": "{count} skipped: the file is gone or its old name is taken",
+      "deleteDone": "Log deleted",
+      "deleteFailed": "Failed to delete the log"
     },
     "shortcut": {
       "label": "Shortcut",

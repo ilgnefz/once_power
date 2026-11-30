@@ -26,12 +26,21 @@ const int scanFineCount = 50;
 /// 再交给 [scanProvider] 起任务（UI 只看 provider 的状态）。
 ///
 /// [added] 是用户添加的条目数（一个文件夹算 1 个），不传就按过滤后的条数算。
-void getFileInfo(WidgetRef ref, List<String> paths, {int? added}) {
+/// [note] 是附加在读取成功卡片后面的一行（日志恢复用它报告跳过了几个文件）。
+///
+/// 返回是否真的起了读取任务：全被黑名单滤掉时不启动，调用方得自己收尾。
+bool getFileInfo(
+  WidgetRef ref,
+  List<String> paths, {
+  int? added,
+  String? note,
+}) {
   final List<String> effective = filterPaths(paths);
-  if (effective.isEmpty) return;
+  if (effective.isEmpty) return false;
   ref
       .read(scanProvider.notifier)
-      .start(effective, added: added ?? effective.length);
+      .start(effective, added: added ?? effective.length, note: note);
+  return true;
 }
 
 /// 只取后缀并统一小写；没有后缀的返回空串。

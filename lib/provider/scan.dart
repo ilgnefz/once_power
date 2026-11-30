@@ -73,6 +73,12 @@ class Scan extends _$Scan {
   final List<_Phase> _phases = <_Phase>[];
   bool _cancelled = false;
 
+  /// 收尾卡片上追加的一行说明：日志恢复时用来报「跳过 N 个」。
+  ///
+  /// 恢复完也要把文件读进列表，如果恢复自己再弹一张卡片，屏幕上就会先闪
+  /// 「恢复完成」再弹「读取中 / 读取完成」。合并成一张：读取卡片收尾时带上这行。
+  String? _note;
+
   @override
   ScanState build() {
     ref.onDispose(() {
@@ -84,8 +90,8 @@ class Scan extends _$Scan {
   }
 
   /// [added] 是用户添加的条目数（文件夹算 1 个），只用于底部展示；
-  /// [paths] 是展开、过滤后真正要扫描的路径。
-  void start(List<String> paths, {required int added}) {
+  /// [paths] 是展开、过滤后真正要扫描的路径；[note] 见 [_note]。
+  void start(List<String> paths, {required int added, String? note}) {
     if (state.running || paths.isEmpty) return;
 
     // 新一批读取开始：上一批可能还在后台生成封面，先让它停下。
@@ -94,6 +100,7 @@ class Scan extends _$Scan {
     _flush?.cancel();
     _flush = null;
     _cancelled = false;
+    _note = note;
     state = ScanState(running: true, added: added, total: paths.length);
     // 用时交给 elapsedProvider：重命名也用同一个表，底部只有一个「用时」。
     // 凭据留给 _finish —— 边扫描边改名时，这里不能把重命名的表停掉。
@@ -197,6 +204,8 @@ class Scan extends _$Scan {
 
     final NotificationHandle? notice = _notice;
     _notice = null;
+    final String? note = _note;
+    _note = null;
     if (notice == null) return;
     if (quiet) {
       // 新一批马上要顶上来，这张卡连「已取消」都不用留。
@@ -208,6 +217,7 @@ class Scan extends _$Scan {
       done: state.done,
       error: error,
       cancelled: cancelled,
+      note: note,
     );
   }
 

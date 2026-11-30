@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_notification/flutter_notification.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/core/log.dart';
 import 'package:once_power/core/notification.dart';
 import 'package:once_power/core/update/normal.dart' show sanitizeName;
 import 'package:once_power/core/update/update.dart';
@@ -171,6 +173,19 @@ Future<void> rename(WidgetRef ref, {bool isUndo = false}) async {
     total: total,
     failures: failures,
   );
+
+  // 日志只记「改名」这一件事：撤销不记 —— 一份日志里全是改过去又改回来，
+  // 既没法恢复也看不出用户到底做过什么。写文件失败不该影响重命名结果，
+  // 所以不 await。
+  if (!isUndo && StorageService.getBoolDefault(AppKeys.saveLog)) {
+    unawaited(
+      writeRenameLog(<RenameRecord>[
+        for (final MapEntry<String, String> entry in origins.entries)
+          if (done[entry.key] case final RenamedFile renamed)
+            (from: entry.value, to: renamed.path),
+      ]),
+    );
+  }
 }
 
 /// 重命名后应该在的完整路径。名字和后缀都空时返回空串（这种目标拼不出来）。

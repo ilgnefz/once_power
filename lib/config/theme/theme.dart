@@ -184,4 +184,13 @@ extension AppControlSurface on BuildContext {
   /// 浮层与输入框统一使用的背景色。
   Color get controlSurface =>
       Theme.of(this).colorScheme.surfaceContainerHighest;
+
+  /// 表格线色。
+  ///
+  /// 不能直接用 `ThemeData.dividerColor`：它是 `outlineVariant`，浅色模式下是
+  /// #F5F5F5，铺在白底上根本看不见，行与行会糊成一片。这里取 `onSurface` 的
+  /// 18%（比 M3 默认的 12% 再重一档，缩在卡片里也看得清），明暗两套都有对比度，
+  /// 也不跟用户选的描边色 `outline` 打架。
+  Color get tableLine =>
+      Theme.of(this).colorScheme.onSurface.withValues(alpha: 0.18);
 }

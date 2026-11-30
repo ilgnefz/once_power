@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_notification/flutter_notification.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/core/log.dart';
 import 'package:once_power/core/notification.dart';
 import 'package:once_power/core/select.dart';
 import 'package:once_power/core/update/normal.dart' show dateOf;
@@ -121,6 +123,18 @@ Future<void> organize(WidgetRef ref) async {
     moved: moved.length,
     failures: failures,
   );
+
+  // 和重命名共用一套日志：旧路径 → 新路径，恢复就是反过来搬回去。
+  // 只记搬成功的；写文件失败不该影响整理结果，所以不 await。
+  if (StorageService.getBoolDefault(AppKeys.saveLog)) {
+    unawaited(
+      writeRenameLog(<RenameRecord>[
+        for (final FileInfo file in files)
+          if (moved[file.id] case final RenamedFile to)
+            (from: file.path, to: to.path),
+      ], action: RenameAction.organize),
+    );
+  }
 }
 
 /// 算出「id → 目标文件夹」。配置不全时返回要显示的原因。
