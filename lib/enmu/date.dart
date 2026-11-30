@@ -106,3 +106,42 @@ extension RuleDateSeparatorExtension on RuleDateSeparator {
     }
   }
 }
+
+/* ---------- 修改文件日期 ---------- */
+
+enum DateDiffType { add, sub }
+
+extension DateDiffTypeExtension on DateDiffType {
+  String get label => tr(
+    this == DateDiffType.add ? AppL10n.dateIncrement : AppL10n.dateDecrement,
+  );
+}
+
+enum DateTimeUnit { year, month, day, hour, minute, second }
+
+extension DateTimeUnitExtension on DateTimeUnit {
+  String get label => tr(switch (this) {
+    DateTimeUnit.year => AppL10n.dateUnitYear,
+    DateTimeUnit.month => AppL10n.dateUnitMonth,
+    DateTimeUnit.day => AppL10n.dateUnitDay,
+    DateTimeUnit.hour => AppL10n.dateUnitHour,
+    DateTimeUnit.minute => AppL10n.dateUnitMinute,
+    DateTimeUnit.second => AppL10n.dateUnitSecond,
+  });
+}
+
+extension DateTimeCalculator on DateTime {
+  /// 按单个单位增减。月份/年份用 `copyWith` 让 Dart 自己处理进位
+  /// （1 月 31 日加一个月会落到 3 月 3 日，和旧版一致）。
+  DateTime addSingleUnit(DateTimeUnit unit, int n) {
+    if (n == 0) return this;
+    return switch (unit) {
+      DateTimeUnit.year => copyWith(year: year + n),
+      DateTimeUnit.month => copyWith(month: month + n),
+      DateTimeUnit.day => add(Duration(days: n)),
+      DateTimeUnit.hour => add(Duration(hours: n)),
+      DateTimeUnit.minute => add(Duration(minutes: n)),
+      DateTimeUnit.second => add(Duration(seconds: n)),
+    };
+  }
+}

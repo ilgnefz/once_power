@@ -205,6 +205,25 @@ class FileList extends _$FileList {
     return e;
   }).toList();
 
+  /// 修改文件日期后一次性回写三个时间戳（毫秒）。逐条写会让列表刷新 N 次。
+  void applyDates(
+    Map<String, ({int? created, int? modified, int? accessed})> dates,
+  ) {
+    if (dates.isEmpty) return;
+    final List<FileInfo> next = List<FileInfo>.of(state);
+    bool changed = false;
+    for (final FileInfo file in next) {
+      final ({int? created, int? modified, int? accessed})? value =
+          dates[file.id];
+      if (value == null) continue;
+      if (value.created != null) file.created = value.created;
+      if (value.modified != null) file.modified = value.modified;
+      if (value.accessed != null) file.accessed = value.accessed;
+      changed = true;
+    }
+    if (changed) state = next;
+  }
+
   /// 两步重命名的第一步之后：记下临时路径。
   ///
   /// 记进状态是为了「第二步出意外」时还知道文件此刻叫什么；正常收尾时

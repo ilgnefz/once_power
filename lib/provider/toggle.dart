@@ -190,8 +190,11 @@ class IsDateMode extends _$IsDateMode {
   @override
   bool build() => StorageService.getBoolDefault(AppKeys.dateMode);
 
-  void toggle() {
-    state = !state;
+  void toggle() => update(!state);
+
+  void update(bool value) {
+    if (state == value) return;
+    state = value;
     unawaited(StorageService.setBool(AppKeys.dateMode, state));
   }
 }

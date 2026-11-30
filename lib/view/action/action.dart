@@ -4,9 +4,11 @@ import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/update/update.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/switch.dart';
+import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/widget/base/tab_bar.dart';
 
 import 'advanced/advanced.dart';
+import 'date/date.dart';
 import 'normal/normal.dart';
 import 'organize/organize.dart';
 
@@ -62,6 +64,8 @@ class _ActionViewState extends ConsumerState<ActionView>
     ref.listen(currentModeProvider, (_, FunctionMode mode) {
       if (_tab.index != mode.index) _tab.animateTo(mode.index);
     });
+    // 底部「修改文件日期」按钮打开的是独立页面，替代整个动作面板。
+    if (ref.watch(isDateModeProvider)) return const DateView();
     Localizations.localeOf(context);
     return SizedBox(
       width: AppNumber.actionWidth,

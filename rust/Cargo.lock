@@ -1264,6 +1264,7 @@ dependencies = [
  "icu_collator",
  "icu_locale",
  "imagesize",
+ "libc",
  "rayon",
  "rexif",
  "trash",

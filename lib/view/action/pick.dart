@@ -14,9 +14,12 @@ import 'package:once_power/widget/base/text.dart';
 /// 应用按钮按 [isOrganize] 分流：整理页点它是「整理」（搬文件），其它页是
 /// 「应用」（改名字）。两者都是长任务，进度和结果都走通知卡。
 class PickerGroup extends ConsumerWidget {
-  const PickerGroup({super.key, this.isOrganize = false});
+  const PickerGroup({super.key, this.isOrganize = false, this.onApply});
 
   final bool isOrganize;
+
+  /// 日期页走「修改文件日期」，不是重命名 / 整理；传了就替换默认行为。
+  final void Function()? onApply;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,7 +39,7 @@ class PickerGroup extends ConsumerWidget {
               backgroundColor: Theme.of(context).colorScheme.primary,
               enabledMouseCursor: SystemMouseCursors.click,
             ),
-            onPressed: () => isOrganize ? organize(ref) : rename(ref),
+            onPressed: onApply ?? () => isOrganize ? organize(ref) : rename(ref),
             child: BaseText(
               context.tr(isOrganize ? AppL10n.applyOrganize : AppL10n.apply),
               color: Colors.white,

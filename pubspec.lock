@@ -514,7 +514,7 @@ packages:
       path: "E:/Workspace/FlutterPackages/flutter_time_picker"
       relative: false
     source: path
-    version: "0.2.1"
+    version: "0.2.3"
   flutter_web_plugins:
     dependency: transitive
     description: flutter

@@ -369,3 +369,57 @@ void showRenameNothingNotification({required bool isUndo}) {
     '',
   );
 }
+
+/* ------------------------------ 修改文件日期 ------------------------------ */
+
+/// 日期修改固定一个 id：连点两下不会叠出两张卡片。
+NotificationHandle showDateModifyNotification({required int total}) =>
+    showLoadingNotification(
+      tr(AppL10n.notifyModifyingDate),
+      _dateProgress(0, total),
+      id: 'modifyDate',
+    );
+
+String _dateProgress(int done, int total) => tr(
+  AppL10n.notifyDateProgress,
+  namedArgs: <String, String>{'count': '$done', 'total': '$total'},
+);
+
+void updateDateModifyProgress(
+  NotificationHandle handle, {
+  required int done,
+  required int total,
+}) {
+  updateLoadingNotification(
+    handle,
+    tr(AppL10n.notifyModifyingDate),
+    _dateProgress(done, total),
+  );
+}
+
+void finishDateModifyNotification(
+  NotificationHandle handle, {
+  required int total,
+  required int done,
+  required List<RenameFailure> failures,
+}) {
+  if (failures.isEmpty) {
+    updateNotification(
+      handle,
+      NotificationType.success,
+      tr(AppL10n.notifyDateSuccess),
+      tr(
+        AppL10n.notifyDateSuccessNum,
+        namedArgs: <String, String>{'count': '$done'},
+      ),
+    );
+    return;
+  }
+  final RenameFailure first = failures.first;
+  updateNotification(
+    handle,
+    NotificationType.error,
+    tr(AppL10n.notifyDateError),
+    '${tr(AppL10n.notifyDateErrorNum, namedArgs: <String, String>{'total': '$total', 'count': '${failures.length}'})}\n${first.original}: ${first.message}',
+  );
+}

@@ -862,7 +862,7 @@ final class IsDateModeProvider extends $NotifierProvider<IsDateMode, bool> {
   }
 }
 
-String _$isDateModeHash() => r'76bb66a7f534b0ad7018c6ed30663aeabcc620d8';
+String _$isDateModeHash() => r'c96d370f57dbc17d4b9657fce2df10bd2a948adb';
 
 abstract class _$IsDateMode extends $Notifier<bool> {
   bool build();

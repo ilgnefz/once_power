@@ -224,6 +224,23 @@ class AppL10n {
   static const String deleteEmpty = 'action.organize.deleteEmpty';
   static const String applyOrganize = 'action.organize.apply';
 
+  /* ---------- Action Date ---------- */
+  static const String dateTitle = 'action.date.title';
+  static const String dateHint = 'action.date.hint';
+  static const String dateNote = 'action.date.note';
+  static const String dateExit = 'action.date.exit';
+  static const String dateInterval = 'action.date.interval';
+  static const String dateFullReplace = 'action.date.fullReplace';
+  static const String dateSelf = 'action.date.self';
+  static const String dateIncrement = 'action.date.increment';
+  static const String dateDecrement = 'action.date.decrement';
+  static const String dateUnitYear = 'action.date.unit.year';
+  static const String dateUnitMonth = 'action.date.unit.month';
+  static const String dateUnitDay = 'action.date.unit.day';
+  static const String dateUnitHour = 'action.date.unit.hour';
+  static const String dateUnitMinute = 'action.date.unit.minute';
+  static const String dateUnitSecond = 'action.date.unit.second';
+
   /* ---------- Action Common ---------- */
   static const String digit = 'action.digit';
   static const String start = 'action.start';
@@ -466,4 +483,11 @@ class AppL10n {
   static const String notifyDeleteNothing = 'notify.deleteNothing';
   static const String notifyDeleteNothingChecked =
       'notify.deleteNothingChecked';
+  static const String notifyModifyingDate = 'notify.modifyingDate';
+  static const String notifyDateProgress = 'notify.dateProgress';
+  static const String notifyDateSuccess = 'notify.dateSuccess';
+  static const String notifyDateSuccessNum = 'notify.dateSuccessNum';
+  static const String notifyDateError = 'notify.dateError';
+  static const String notifyDateErrorNum = 'notify.dateErrorNum';
+  static const String notifyDateBusy = 'notify.dateBusy';
 }

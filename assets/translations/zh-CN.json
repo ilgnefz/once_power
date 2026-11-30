@@ -226,6 +226,25 @@
       "apply": "应用整理",
       "noGroup": "还没有组，先在文件上右键设组"
     },
+    "date": {
+      "title": "修改文件日期",
+      "hint": "请选择日期",
+      "note": "1.默认\"0000-01-01\"和\"00:00:00.000\"分别表示不修改日期和时间\n2.完全替换: 当时分秒为\"00:00:00.000\"时，也会将文件的时分秒替换\n3.右键查看文件属性时，文件的访问日期会被更改为当前时间",
+      "exit": "退出",
+      "interval": "间隔",
+      "fullReplace": "完全替换",
+      "self": "自身时间增减",
+      "increment": "递增",
+      "decrement": "递减",
+      "unit": {
+        "year": "年",
+        "month": "月",
+        "day": "日",
+        "hour": "时",
+        "minute": "分",
+        "second": "秒"
+      }
+    },
     "digit": "位",
     "start": "开始",
     "addFolder": "添加文件夹",
@@ -479,6 +498,13 @@
     "deleteError": "删除失败",
     "deleteNothing": "没有可删除的空文件夹",
     "deleteNothingChecked": "没有勾选文件",
-    "organizeBusy": "请等读取完成后再整理"
+    "organizeBusy": "请等读取完成后再整理",
+    "modifyingDate": "正在修改文件日期",
+    "dateProgress": "已修改 {count} / {total}",
+    "dateSuccess": "修改日期完成",
+    "dateSuccessNum": "已修改 {count} 个文件日期",
+    "dateError": "修改日期失败",
+    "dateErrorNum": "选中 {total} 个中 {count} 个修改失败",
+    "dateBusy": "请等读取完成后再修改日期"
   }
 }

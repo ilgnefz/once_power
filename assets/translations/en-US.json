@@ -226,6 +226,25 @@
       "apply": "Apply",
       "noGroup": "No groups yet - set one from the right-click menu"
     },
+    "date": {
+      "title": "Modify File Date",
+      "hint": "Select date",
+      "note": "1. \"0000-01-01\" and \"00:00:00.000\" leave the date and time unchanged\n2. Override All: also replaces the time part when it is \"00:00:00.000\"\n3. Viewing file properties via right-click updates the access date to the current time",
+      "exit": "Exit",
+      "interval": "Interval",
+      "fullReplace": "Override All",
+      "self": "Self Date Adjust",
+      "increment": "Add",
+      "decrement": "Sub",
+      "unit": {
+        "year": "Year",
+        "month": "Mon",
+        "day": "Day",
+        "hour": "Hour",
+        "minute": "Min",
+        "second": "Sec"
+      }
+    },
     "digit": "digits",
     "start": "start",
     "addFolder": "Add Folder",
@@ -479,6 +498,13 @@
     "deleteError": "Delete failed",
     "deleteNothing": "No empty folders to delete",
     "deleteNothingChecked": "Nothing selected",
-    "organizeBusy": "Wait for the files to finish loading"
+    "organizeBusy": "Wait for the files to finish loading",
+    "modifyingDate": "Modifying file dates",
+    "dateProgress": "{count} / {total} modified",
+    "dateSuccess": "Dates modified",
+    "dateSuccessNum": "Modified {count} file dates",
+    "dateError": "Failed to modify dates",
+    "dateErrorNum": "{count} of {total} selected files failed",
+    "dateBusy": "Wait for the files to finish loading"
   }
 }
