@@ -18,30 +18,42 @@ class ContentListItem extends ConsumerWidget {
 
   final FileInfo file;
 
-  Color color(ThemeData theme, bool value) =>
+  /// 与旧值相等时置灰，改动了就用主题色强调。与实例无关，故为 static。
+  static Color color(ThemeData theme, bool value) =>
       value ? Colors.grey : theme.colorScheme.primary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    bool isOrganize = ref.watch(
+    // watch 全部放在 build 顶部、无条件执行：Riverpod 靠 build 期间的订阅
+    // 决定何时重建，塞进 if 里会导致状态变化后漏重建。
+    final bool isOrganize = ref.watch(
       currentModeProvider.select((m) => m.isOrganize),
     );
-    ThemeData theme = Theme.of(context);
-    TextStyle textStyle = theme.textTheme.labelLarge!.copyWith(fontSize: 13);
-    (int, int) flexValues = ref.watch(splitValuesProvider);
+    final bool isDateMode = ref.watch(isDateModeProvider);
+    final bool isSwapLabel = ref.watch(isSwapLabelProvider);
+    final (int, int) flexValues = ref.watch(splitValuesProvider);
+
+    final ThemeData theme = Theme.of(context);
+    final TextStyle textStyle = theme.textTheme.labelLarge!.copyWith(
+      fontSize: 13,
+    );
 
     Widget originalLabel = EasyAdvanceText(file.name, style: textStyle);
-    Widget newLabel = isOrganize
-        ? EasyAdvanceText(file.folder, style: textStyle)
-        : EasyAdvanceText(
-            file.newName,
-            style: textStyle.copyWith(
-              color: color(theme, file.name == file.newName),
-            ),
-          );
-
-    if (ref.watch(isSwapLabelProvider) && !isOrganize) {
-      (originalLabel, newLabel) = (newLabel, originalLabel);
+    // 日期模式隐藏「新名称」列，这一列固定显示原名：不构造用不到的 widget，
+    // 也不能套交换开关 —— 否则唯一可见的一列反而显示成了新名。
+    Widget newLabel = originalLabel;
+    if (!isDateMode) {
+      newLabel = isOrganize
+          ? EasyAdvanceText(file.folder, style: textStyle)
+          : EasyAdvanceText(
+              file.newName,
+              style: textStyle.copyWith(
+                color: color(theme, file.name == file.newName),
+              ),
+            );
+      if (isSwapLabel && !isOrganize) {
+        (originalLabel, newLabel) = (newLabel, originalLabel);
+      }
     }
 
     return TooltipItem(
@@ -60,13 +72,14 @@ class ContentListItem extends ConsumerWidget {
             ),
             Expanded(flex: flexValues.$1, child: originalLabel),
             SizedBox(width: AppNumber.spaceMedium),
-            Expanded(
-              flex: flexValues.$2,
-              child: Padding(
-                padding: .only(right: AppNumber.spaceMedium),
-                child: newLabel,
+            if (!isDateMode)
+              Expanded(
+                flex: flexValues.$2,
+                child: Padding(
+                  padding: .only(right: AppNumber.spaceMedium),
+                  child: newLabel,
+                ),
               ),
-            ),
             Container(
               width: AppNumber.topIconWidth,
               padding: .symmetric(horizontal: AppNumber.spaceSmall),

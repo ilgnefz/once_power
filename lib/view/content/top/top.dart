@@ -30,16 +30,24 @@ class ContentTop extends StatelessWidget {
               // 三态：全选 true / 部分 null / 没选 false。
               final (bool isEmpty, bool? checked) = ref.watch(
                 fileListProvider.select((List<FileInfo> files) {
-                  final int checkedCount = files
-                      .where((FileInfo file) => file.checked)
-                      .length;
+                  // 一次遍历同时算出三态：空 / 全选 / 部分 / 没选。
+                  // 用 where().length 会多建一个中间列表，几万个文件时每帧都
+                  // 在白做这件事。
+                  if (files.isEmpty) return (true, false);
+                  bool hasChecked = false;
+                  bool hasUnchecked = false;
+                  for (final FileInfo file in files) {
+                    if (file.checked) {
+                      hasChecked = true;
+                    } else {
+                      hasUnchecked = true;
+                    }
+                    // 两态都出现了就已经能定成「部分」，不必数完。
+                    if (hasChecked && hasUnchecked) break;
+                  }
                   return (
-                    files.isEmpty,
-                    checkedCount == 0
-                        ? false
-                        : checkedCount == files.length
-                        ? true
-                        : null,
+                    false,
+                    !hasChecked ? false : hasUnchecked ? null : true,
                   );
                 }),
               );
@@ -62,8 +70,11 @@ class ContentTop extends StatelessWidget {
                 bool isOrganize = ref.watch(
                   currentModeProvider.select((m) => m.isOrganize),
                 );
+                bool isDateModify = ref.watch(isDateModeProvider);
                 bool isViewMode = ref.watch(isViewModeProvider);
-                if (!isOrganize && isViewMode) return ViewTop();
+                if ((!isOrganize && isViewMode) || isDateModify) {
+                  return const ViewTop();
+                }
                 return NormalTop(isOrganize: isOrganize);
               },
             ),
