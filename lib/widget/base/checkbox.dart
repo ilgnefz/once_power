@@ -11,6 +11,13 @@ class const EasyCheckbox({
   final double space = 0,
   final double splashRadius = 16.0,
   final Widget? child,
+
+  /// 方块边长。null 时沿用 Material 的 18，连两侧点击热区一共占 32 宽。
+  ///
+  /// 传了值就只占这么宽，方块贴着行首 —— 默认那 32 宽里有 7px 空白，和别的
+  /// 文字并排时看着会像「缩进了一点」。小于 18 时整体等比缩放，方块跟着小
+  /// 一圈（菜单这类紧凑行用 16，配 13 号字）。
+  final double? size,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -31,6 +38,22 @@ class const EasyCheckbox({
       mouseCursor: SystemMouseCursors.click,
       onChanged: onChanged,
     );
+
+    if (size != null) {
+      // 方块的 18 是画死的（[Checkbox.width]），压小布局盒只会让它居中溢出，
+      // 所以要先把盒子定成 18，再整体缩到 size。
+      checkbox = SizedBox(
+        width: size,
+        height: size,
+        child: FittedBox(
+          child: SizedBox(
+            width: Checkbox.width,
+            height: Checkbox.width,
+            child: checkbox,
+          ),
+        ),
+      );
+    }
 
     Widget row = Row(
       mainAxisSize: .min,

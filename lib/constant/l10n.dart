@@ -274,6 +274,15 @@ class AppL10n {
   static const String removeChecked = 'content.removeChecked';
   static const String invertSelection = 'content.invertSelection';
   static const String conditionFilter = 'content.conditionFilter';
+  static const String filterExtension = 'content.filter.extension';
+  static const String filterFolder = 'content.filter.folder';
+  static const String filterSelect = 'content.filter.select';
+  static const String filterUnselect = 'content.filter.unselect';
+  static const String filterRemove = 'content.filter.remove';
+  static const String filterAll = 'content.filter.all';
+  static const String filterClose = 'content.filter.close';
+  static const String filterCopy = 'content.filter.copy';
+  static const String filterEmpty = 'content.filter.empty';
 
   /* ---------- Content ContextMenu ---------- */
   static const String menuLocal = 'content.menu.local';

@@ -19,6 +19,24 @@ class GroupRule {
   String group;
 }
 
+/// 条件过滤的一条规则：`[字段] [比较] [值] → 移除 / 选中 / 取消选中`。
+///
+/// 和 [GroupRule] 一样是可变的草稿 —— 一排下拉和输入框各自改自己那一格，
+/// 点了保存才真正作用到列表上。
+class FilterRule {
+  FilterRule({
+    required this.info,
+    this.operator = CompareOperator.contain,
+    this.value = '',
+    this.action = FilterAction.remove,
+  });
+
+  InfoType info;
+  CompareOperator operator;
+  String value;
+  FilterAction action;
+}
+
 /// 日期分组的选项：取哪个日期，再按年 / 月 / 日 / 星期拼成组名。
 class DateGroupInfo {
   DateGroupInfo({

@@ -107,3 +107,22 @@ extension AutoGroupTypeExtension on AutoGroupType {
     }
   }
 }
+
+/// 条件过滤命中之后做什么。
+///
+/// 和分组不同：分组是给文件贴个组名，过滤是直接动列表 —— 要么把命中的移
+/// 出去，要么改它们的勾选状态。
+enum FilterAction { remove, check, uncheck }
+
+extension FilterActionExtension on FilterAction {
+  String get label {
+    switch (this) {
+      case FilterAction.remove:
+        return tr(AppL10n.filterRemove);
+      case FilterAction.check:
+        return tr(AppL10n.filterSelect);
+      case FilterAction.uncheck:
+        return tr(AppL10n.filterUnselect);
+    }
+  }
+}

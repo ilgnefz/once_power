@@ -321,6 +321,17 @@
       "batchRemove": "Remove",
       "toggle": "Toggle",
       "cancel": "Deselect"
+    },
+    "filter": {
+      "extension": "By extension",
+      "folder": "By folder",
+      "select": "Select",
+      "unselect": "Unselect",
+      "remove": "Remove",
+      "all": "Select all",
+      "close": "Close",
+      "copy": "Copy path",
+      "empty": "No conditions yet - add one with the button below"
     }
   },
   "bottom": {

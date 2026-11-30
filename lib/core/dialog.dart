@@ -13,6 +13,8 @@ import 'package:once_power/view/content/grid/preview/preview.dart';
 import 'package:once_power/view/content/group/auto.dart';
 import 'package:once_power/view/content/group/edit.dart';
 import 'package:once_power/view/content/group/rule.dart';
+import 'package:once_power/view/content/top/filter_detail.dart';
+import 'package:once_power/view/content/top/rule_filter.dart';
 import 'package:once_power/view/setting/setting.dart';
 
 void showAdvanceView(BuildContext context, PresetAction action) {
@@ -117,6 +119,22 @@ void showPreviewView(BuildContext context, int index) {
         );
       },
     ),
+  );
+}
+
+/// 按扩展名 / 按文件夹筛选的面板。
+void showFilterDetailView(BuildContext context, {bool isFolder = false}) {
+  showDialog(
+    context: context,
+    builder: (BuildContext _) => FilterDetailDialog(isFolder: isFolder),
+  );
+}
+
+/// 条件过滤：按字段规则移除 / 勾选 / 取消勾选。
+void showFilterRuleView(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (BuildContext _) => const FilterRuleDialog(),
   );
 }
 
