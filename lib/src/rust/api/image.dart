@@ -8,7 +8,22 @@ import 'model.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `read_image_size`
+// These functions are ignored because they are not marked as `pub`: `build_cover`, `read_image_size`
+
+/// 给 [read_image_cover] 生成封面：解合成图 → 缩到 `max_width` → 编 JPEG。
+///
+/// 返回空 Vec 表示「这个后缀不归我管」或解码失败，界面按没有封面处理
+/// （和视频封面失败写空字节的约定一致）。
+///
+/// PSD 解码很吃内存（8000×8000 的合成图约 256MB RGBA），Dart 侧是串行调用，
+/// 这里不要被并发调。CMYK 的 PSD 解不了，会走到失败分支。
+Future<Uint8List> readImageCover({
+  required String path,
+  required int maxWidth,
+}) => RustLib.instance.api.crateApiImageReadImageCover(
+  path: path,
+  maxWidth: maxWidth,
+);
 
 Future<(VisualInfo?, PhotoMetaInfo)> readPhotoMeta({required String p}) =>
     RustLib.instance.api.crateApiImageReadPhotoMeta(p: p);

@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/model/file.dart';
 import 'package:once_power/src/rust/api/model.dart';
+import 'package:once_power/view/content/grid/avif.dart';
 import 'package:once_power/view/content/grid/image.dart';
+import 'package:once_power/view/content/grid/svg.dart';
 import 'package:once_power/view/content/grid/video.dart';
 import 'package:once_power/widget/base/text.dart';
 import 'package:once_power/widget/content/tooltip_item.dart';
@@ -30,6 +33,8 @@ class ContentGridItem extends ConsumerWidget {
                 child: Builder(
                   builder: (BuildContext context) {
                     if (file.fileType == FileType.video) return VideoView(file);
+                    if (file.isSvg) return SvgView(file);
+                    if (file.isAvif) return AvifView(file);
                     return ImageView(file);
                   },
                 ),

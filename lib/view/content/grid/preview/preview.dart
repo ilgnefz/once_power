@@ -1,9 +1,12 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/src/rust/api/model.dart';
+import 'package:once_power/view/content/grid/preview/avif.dart';
 import 'package:once_power/view/content/grid/preview/image.dart';
+import 'package:once_power/view/content/grid/preview/svg.dart';
 import 'package:once_power/view/content/grid/preview/video.dart';
 
 class PreviewView extends ConsumerStatefulWidget {
@@ -43,10 +46,36 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
     setState(() {});
   }
 
+  /// 视频 / svg / 位图各走各的渲染。key 用文件 id，切换文件时
+  /// AnimatedSwitcher 才认得出换了内容。
+  Widget _preview(FileInfo file) {
+    if (file.fileType == FileType.video) {
+      return PreviewVideo(key: ValueKey(file.id), file: file.path);
+    }
+    if (file.isSvg) {
+      return PreviewSvg(key: ValueKey(file.id), file: file.path);
+    }
+    if (file.isAvif) {
+      return PreviewAvif(key: ValueKey(file.id), file: file.path);
+    }
+    return PreviewImage(
+      key: ValueKey(file.id),
+      id: file.id,
+      file: file.path,
+      thumbnail: file.visual?.thumbnail,
+      needsCover: file.needsCover,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // 封面是后台队列异步写回文件的，这里跟着列表刷新：否则 psd 会一直停在
+    // 打开那一刻的加载图，封面生成完了也不换。
+    final List<FileInfo> files = ref.watch(fileListProvider);
+    final int found = files.indexWhere((FileInfo e) => e.path == file.path);
+    final FileInfo current = found < 0 ? file : files[found];
     return Hero(
-      tag: file.id,
+      tag: current.id,
       createRectTween: (Rect? begin, Rect? end) =>
           RectTween(begin: begin, end: end),
       child: Material(
@@ -59,13 +88,7 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
               Center(
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 150),
-                  child: file.fileType == FileType.video
-                      ? PreviewVideo(key: ValueKey(file.id), file: file.path)
-                      : PreviewImage(
-                          key: ValueKey(file.id),
-                          id: file.id,
-                          file: file.path,
-                        ),
+                  child: _preview(current),
                 ),
               ),
               Align(

@@ -81,7 +81,7 @@ class _RuleViewState extends ConsumerState<RuleView> {
     _thumbnailTimer?.cancel();
     _thumbnailTimer = Timer(const Duration(milliseconds: 600), () {
       if (!mounted) return;
-      unawaited(regenerateVideoThumbnails(ProviderScope.containerOf(context)));
+      unawaited(regenerateThumbnails(ProviderScope.containerOf(context)));
     });
   }
 

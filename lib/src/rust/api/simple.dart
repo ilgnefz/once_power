@@ -12,6 +12,11 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 String greet({required String name}) =>
     RustLib.instance.api.crateApiSimpleGreet(name: name);
 
+/// 设置文件创建时间（Unix 秒）。
+///
+/// 只有 Windows 和 macOS 提供了写创建时间的系统接口：Windows 用
+/// `SetFileTime`（换成 filetime_creation），macOS 用 `setattrlist` 的
+/// `ATTR_CMN_CRTIME`；Linux 内核只暴露读（statx btime），写不了。
 void setCtime({required String filePath, required PlatformInt64 time}) =>
     RustLib.instance.api.crateApiSimpleSetCtime(filePath: filePath, time: time);
 

@@ -6,12 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fvp/fvp.dart';
 import 'package:image/image.dart' as img;
 import 'package:once_power/constant/key.dart';
+import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/service/storage.dart';
+import 'package:once_power/src/rust/api/image.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:video_player/video_player.dart';
 
-/// 视频封面统一压缩到的宽度（网格格宽的 2~3 倍，够清晰又省内存）。
+/// 封面统一压缩到的宽度（网格格宽的 2~3 倍，够清晰又省内存）。
 const int _thumbnailWidth = 640;
 
 /// 并行解码槽位数。
@@ -26,6 +28,9 @@ const int _concurrency = 1;
 /// 超时就当这一张失败，写错误图继续下一个。
 const Duration _stepTimeout = Duration(seconds: 5);
 
+/// 单张图片封面的最长等待。PSD 解码比视频抽帧慢，但也不能无限等。
+const Duration _imageTimeout = Duration(seconds: 30);
+
 /// 封面截取时间的上限（秒）。设置页的输入框也用这个上限。
 const int maxThumbnailSecond = 3600;
 
@@ -33,31 +38,32 @@ const int maxThumbnailSecond = 3600;
 int _generation = 0;
 
 /// 取消当前正在跑的封面生成（清空列表 / 重新读取时调用）。
-void cancelVideoThumbnails() => _generation++;
+void cancelThumbnails() => _generation++;
 
 /// 当前设置里「截取第几秒作封面」，默认 1 秒（对齐旧版写死的值）。
-int thumbnailSecond() =>
-    (StorageService.getInt(AppKeys.thumbnailTime) ?? 1).clamp(
-      0,
-      maxThumbnailSecond,
-    );
+int thumbnailSecond() => (StorageService.getInt(AppKeys.thumbnailTime) ?? 1)
+    .clamp(0, maxThumbnailSecond);
 
-/// 后台为没有封面的视频生成缩略图。
+/// 后台给「Flutter 自己出不了封面」的文件生成缩略图。
 ///
-/// 对齐旧项目：fvp 逐个 initialize → 定位到设置的秒数 → 播一小会儿取一帧 →
-/// snapshot 拿 RGBA → isolate 里用 `image` 转正 / 压到 640 宽 / 编码 JPG →
-/// 写回 `visual.thumbnail`。失败（初始化失败、无视频轨、截图为空、编码失败）
-/// 写空字节，让界面落到错误图。
+/// 视频：fvp 逐个 initialize → 定位到设置的秒数 → 播一小会儿取一帧 →
+/// snapshot 拿 RGBA → isolate 里转正 / 压到 640 宽 / 编码 JPG。
+/// 图片：目前只有 psd，把路径丢给 Rust 的 `read_image_cover`，解码 / 缩放 /
+/// 编码都在 Rust 线程池里做完。
+/// 失败（初始化失败、无视频轨、截图为空、解码或编码失败）统一写空字节，
+/// 让界面落到错误图。
 ///
-/// [_concurrency] 个槽位并行消费同一个队列，且每步都检查 [generation] 是否
+/// avif 不在这个队列里：`flutter_avif` 的 `FileAvifImage` 能像普通图片一样
+/// 直接渲染，不需要预生成封面。
+///
+/// [_concurrency] 个槽位消费同一个队列，且每步都检查 [generation] 是否
 /// 还是自己那一批，被新一轮扫描顶掉就立刻停。
-Future<void> generateVideoThumbnails(ProviderContainer container) async {
+Future<void> generateThumbnails(ProviderContainer container) async {
   final int generation = ++_generation;
   final List<FileInfo> pending = <FileInfo>[
     for (final FileInfo file in container.read(fileListProvider))
-      if (file.fileType == FileType.video &&
-          (file.visual?.thumbnail == null ||
-              file.visual!.thumbnail!.isEmpty))
+      if (file.needsCover &&
+          (file.visual?.thumbnail == null || file.visual!.thumbnail!.isEmpty))
         file,
   ];
   if (pending.isEmpty) return;
@@ -67,7 +73,11 @@ Future<void> generateVideoThumbnails(ProviderContainer container) async {
     while (generation == _generation && index < pending.length) {
       final FileInfo file = pending[index++];
       if (generation != _generation) break;
-      await _generateOne(container, file, generation);
+      if (file.fileType == FileType.video) {
+        await _generateVideo(container, file, generation);
+      } else {
+        await _generateImage(container, file, generation);
+      }
     }
   }
 
@@ -83,13 +93,34 @@ Future<void> generateVideoThumbnails(ProviderContainer container) async {
 ///
 /// 先把旧封面清成 null（空字节在界面上是错误图，不清掉会被当成「已有封面」
 /// 跳过），再走正常的生成队列。
-Future<void> regenerateVideoThumbnails(ProviderContainer container) async {
-  cancelVideoThumbnails();
+Future<void> regenerateThumbnails(ProviderContainer container) async {
+  cancelThumbnails();
   container.read(fileListProvider.notifier).clearThumbnails();
-  await generateVideoThumbnails(container);
+  await generateThumbnails(container);
 }
 
-Future<void> _generateOne(
+/// 图片封面：交给 Rust 的 `read_image_cover`（目前只认 psd）。
+///
+/// 只把编好的 JPEG 字节带回来；超时按失败处理，避免一张坏图解不出来把
+/// 队列卡死。
+Future<void> _generateImage(
+  ProviderContainer container,
+  FileInfo file,
+  int generation,
+) async {
+  Uint8List bytes;
+  try {
+    bytes = await readImageCover(
+      path: file.path,
+      maxWidth: _thumbnailWidth,
+    ).timeout(_imageTimeout, onTimeout: () => Uint8List(0));
+  } catch (_) {
+    bytes = Uint8List(0);
+  }
+  _write(container, file.id, bytes, generation);
+}
+
+Future<void> _generateVideo(
   ProviderContainer container,
   FileInfo file,
   int generation,

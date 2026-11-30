@@ -89,7 +89,7 @@ class Scan extends _$Scan {
     if (state.running || paths.isEmpty) return;
 
     // 新一批读取开始：上一批可能还在后台生成封面，先让它停下。
-    cancelVideoThumbnails();
+    cancelThumbnails();
     _buffer.clear();
     _flush?.cancel();
     _flush = null;
@@ -183,7 +183,7 @@ class Scan extends _$Scan {
     _phases.clear();
 
     // 新一轮收尾：先让上一批封面生成停下，正常读完才给新文件生成。
-    cancelVideoThumbnails();
+    cancelThumbnails();
     if (error == null && !cancelled && state.done > 0) {
       // 读取期间用户可能正开着网格视图：收尾补一次过滤（对齐旧版
       // core/file.dart 的收尾处理），先滤掉 grid 显示不了的文件再生成封面，
@@ -192,7 +192,7 @@ class Scan extends _$Scan {
           !ref.read(currentModeProvider).isOrganize) {
         filterFilesForGrid(ref.container);
       }
-      unawaited(generateVideoThumbnails(ref.container));
+      unawaited(generateThumbnails(ref.container));
     }
 
     final NotificationHandle? notice = _notice;

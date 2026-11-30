@@ -15,7 +15,9 @@ filetime_creation = "0.2.0"
 flutter_rust_bridge = "=2.14.0-beta.2"
 icu_collator = { version = "2", features = ["compiled_data"] }  # 排序键（CLDR 排序规则）
 icu_locale = "2"
+image = { version = "0.25.8", default-features = false, features = ["jpeg"] }  # 缩放 + JPEG 编码
 imagesize = "0.15.0"  # 图片尺寸获取
+psd = "0.3.5"  # PSD / PSB 合成图解码（image crate 不带 PSD 解码器）
 rayon = "1.12.0"
 rexif = "0.7.6"  # 图片 EXIF 数据获取
 trash = "5.4.0"

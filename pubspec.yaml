@@ -57,7 +57,6 @@ dependencies:
     path: E:/Workspace/FlutterPackages/flutter_context_menu
   flutter_dropdown:
     path: E:/Workspace/FlutterPackages/flutter_dropdown
-  flutter_avif: ^3.1.0
   flutter_svg: ^2.5.0
   flutter_multi_select_reorder:
     path: E:/Workspace/FlutterPackages/flutter_multi_select_reorder
@@ -79,6 +78,9 @@ dependencies:
   freezed_annotation: ^3.1.0
   fvp: ^0.40.0
   image: ^4.9.2
+  # AVIF 显示：Windows 上是包里自带的 flutter_avif.dll（预编译 libavif + dav1d），
+  # 不需要 cmake / nasm，直接当 ImageProvider 用。
+  flutter_avif: ^3.1.0
   video_player: ^2.14.0
   url_launcher: ^6.3.3
 

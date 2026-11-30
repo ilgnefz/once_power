@@ -84,7 +84,7 @@ class ContentTop extends StatelessWidget {
           Consumer(
             builder: (_, ref, _) => ClickIcon(
               onPressed: () {
-                cancelVideoThumbnails();
+                cancelThumbnails();
                 ref.read(fileListProvider.notifier).clear();
               },
               icon: Icons.delete,

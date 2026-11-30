@@ -27,6 +27,7 @@ pub fn set_ctime(file_path: String, time: i64) -> Result<(), String> {
     platform_ctime::set_ctime(&file_path, time).map_err(|e| e.to_string())
 }
 
+#[flutter_rust_bridge::frb(ignore)]
 #[cfg(windows)]
 mod platform_ctime {
     use filetime_creation::{set_file_ctime, FileTime};
@@ -36,6 +37,7 @@ mod platform_ctime {
     }
 }
 
+#[flutter_rust_bridge::frb(ignore)]
 #[cfg(target_os = "macos")]
 mod platform_ctime {
     use std::{ffi::CString, os::raw::c_void};
@@ -76,6 +78,7 @@ mod platform_ctime {
     }
 }
 
+#[flutter_rust_bridge::frb(ignore)]
 #[cfg(not(any(windows, target_os = "macos")))]
 mod platform_ctime {
     pub fn set_ctime(_path: &str, _time: i64) -> std::io::Result<()> {
