@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:once_power/core/app_dir.dart';
 import 'package:path/path.dart' as p;
 
 /// 一次操作的类型：重命名和整理写的是同一种「旧路径 → 新路径」，恢复也走同一套
@@ -100,43 +101,17 @@ Directory? _resolved;
 Directory? logDirectory() {
   final Directory? cached = _resolved;
   if (cached != null) return cached;
-  for (final Directory dir in _candidates()) {
-    if (_writable(dir)) return _resolved = dir;
-  }
-  return null;
+  return _resolved = writableAppDataDirectory(
+    'logs',
+    probeName: '.once-power-log-probe',
+  );
 }
 
 /// 读日志时扫的目录：软件目录 + 本地数据目录。
 ///
 /// 两个都读：用户可能既有绿色版的旧日志，又在新位置装了正式版，只扫一处会
 /// 让另一批记录凭空消失。
-List<Directory> logDirectories() => <Directory>[
-  for (final Directory dir in _candidates())
-    if (dir.existsSync()) dir,
-];
-
-List<Directory> _candidates() {
-  final List<Directory> dirs = <Directory>[
-    Directory(p.join(p.dirname(Platform.resolvedExecutable), 'logs')),
-  ];
-  final String? appData = Platform.environment['LOCALAPPDATA'];
-  if (appData != null && appData.isNotEmpty) {
-    dirs.add(Directory(p.join(appData, 'OncePower', 'logs')));
-  }
-  return dirs;
-}
-
-bool _writable(Directory dir) {
-  try {
-    dir.createSync(recursive: true);
-    final File probe = File(p.join(dir.path, '.once-power-log-probe'));
-    probe.writeAsStringSync('');
-    probe.deleteSync();
-    return true;
-  } catch (_) {
-    return false;
-  }
-}
+List<Directory> logDirectories() => existingAppDataDirectories('logs');
 
 /// 日志名字里的类型字母：`log_r…` / `log_o…`，没有就是重命名。
 final RegExp _nameAction = RegExp(r'^log_([a-z])?\d{14}');

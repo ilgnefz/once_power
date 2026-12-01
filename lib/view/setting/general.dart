@@ -2,23 +2,25 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_dropdown/flutter_dropdown.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/config/language.dart';
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/enmu/app.dart';
+import 'package:once_power/provider/address.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/widget/setting/card.dart';
 import 'package:once_power/widget/setting/menu.dart';
 
-class GeneralView extends StatefulWidget {
+class GeneralView extends ConsumerStatefulWidget {
   const GeneralView({super.key});
 
   @override
-  State<GeneralView> createState() => _GeneralViewState();
+  ConsumerState<GeneralView> createState() => _GeneralViewState();
 }
 
-class _GeneralViewState extends State<GeneralView> {
+class _GeneralViewState extends ConsumerState<GeneralView> {
   /// 通用页的布尔开关：key 是落盘用的键，label 是 l10n 键。
   /// 新增开关只在这里加一行，读初值、渲染、落盘都由下面的循环统一处理。
   static const List<({String key, String label})> _toggles = [
@@ -70,6 +72,11 @@ class _GeneralViewState extends State<GeneralView> {
             context.setLocale(value.locale);
             int index = LanguageType.values.indexOf(value);
             unawaited(StorageService.setInt(AppKeys.language, index));
+            // 腾讯返回的地址会跟着界面语言变：换成新语言那一层缓存，否则
+            // 列表里还是上一种语言的地址。
+            ref
+                .read(addressLookupProvider.notifier)
+                .switchLanguage(value.locale.languageCode);
           },
         ),
         for (final ({String key, String label}) item in _toggles)

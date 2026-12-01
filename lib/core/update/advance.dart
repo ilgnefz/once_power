@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/enmu/add.dart';
 import 'package:once_power/enmu/advance.dart';
 import 'package:once_power/model/advance.dart';
+import 'package:once_power/provider/address.dart';
 import 'package:once_power/provider/advance.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/src/rust/api/model.dart';
@@ -74,6 +75,19 @@ void advanceUpdateBy(ProviderContainer container) {
   container
       .read(fileListProvider.notifier)
       .updateRenamed(names: names, exts: exts);
+
+  // 名字里用到「位置」时，顺手把没查过的坐标排上队（按坐标去重、串行请求）。
+  // 名字要稳定：这次是经纬度、下次变成中文地址的话，用户根本分不清哪个是
+  // 最终结果。查完由 addressLookupProvider 重算一遍名字。
+  final bool usesLocation = menus.any(
+    (AdvanceMenuModel menu) =>
+        menu is AdvanceMenuAdd &&
+        menu.mode == AddMode.meta &&
+        menu.meta.type == MetaDataType.location,
+  );
+  if (usesLocation) {
+    container.read(addressLookupProvider.notifier).requestAll(files);
+  }
 }
 
 /// 序号分配：`IndexRule.none` 时就是「第几个勾选文件」，否则每组各数一份。

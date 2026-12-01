@@ -260,6 +260,8 @@ class AppL10n {
   static const String name = 'content.name';
   static const String folder = 'content.folder';
   static const String resolution = 'content.resolution';
+  static const String coordinate = 'content.coordinate';
+  static const String address = 'content.address';
   static const String fileSize = 'content.size';
   static const String contentGroup = 'content.group';
   static const String empty1 = 'content.empty1';
@@ -379,6 +381,28 @@ class AppL10n {
   static const String renameFormat = 'setting.rule.autoRenameFormat';
   static const String latinFirst = 'setting.rule.latinFirst';
   static const String thumbnailTime = 'setting.rule.thumbnailTime';
+
+  /* ---------- Setting Key ---------- */
+  static const String apiKey = 'setting.key.label';
+  static const String mapProvider = 'setting.key.provider';
+  static const String mapKeyLabel = 'setting.key.keyName';
+  static const String mapHint = 'setting.key.hint';
+  static const String mapDesc = 'setting.key.desc';
+  static const String mapApply = 'setting.key.apply';
+  static const String mapVerify = 'setting.key.verify';
+  static const String mapVerifying = 'setting.key.verifying';
+  static const String mapOk = 'setting.key.ok';
+  static const String mapFail = 'setting.key.fail';
+  static const String mapEmpty = 'setting.key.empty';
+  static const String mapClear = 'setting.key.clear';
+  static const String mapCleared = 'setting.key.cleared';
+  static const String mapAmap = 'setting.key.amapName';
+  static const String mapTencent = 'setting.key.tencentName';
+  static const String mapGoogle = 'setting.key.googleName';
+  static const String mapOpenCage = 'setting.key.openCageName';
+  static const String mapGeoapify = 'setting.key.geoapifyName';
+  static const String mapNominatim = 'setting.key.nominatimName';
+  static const String mapNoKeyHint = 'setting.key.noKeyHint';
 
   /* ---------- Setting General ---------- */
   static const String general = 'setting.general.label';

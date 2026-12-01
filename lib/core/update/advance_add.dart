@@ -5,6 +5,7 @@ import 'package:once_power/enmu/date.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/src/rust/api/model.dart';
 
+import '../address.dart';
 import 'advance.dart';
 import 'normal.dart';
 
@@ -135,7 +136,7 @@ String _showTime(String compact, TimeStyle style) {
 }
 
 /// 元数据取值。标题/歌手/专辑/年份只有音频标签里有，
-/// 厂商/机型来自图片和视频的 EXIF，位置用经纬度拼。
+/// 厂商/机型来自图片和视频的 EXIF，位置优先用查好的中文地址。
 ///
 /// 取不到就返回空串：这时整段（含前后缀）都不插入，免得名字里多出 `()`。
 String _metaValue(AdvanceMetaData config, MetaInfo? meta) {
@@ -154,11 +155,14 @@ String _metaValue(AdvanceMetaData config, MetaInfo? meta) {
       MetaInfo_Video() => meta.video.model ?? '',
       _ => '',
     },
+    // 地址是异步查回来的（见 provider/address.dart），这里同步读缓存；
+    // 还没查到时先用经纬度占位，那一批查完会自动重算一遍名字。
     MetaDataType.location => switch (meta) {
       MetaInfo_Photo() =>
         meta.photo.latitude == null || meta.photo.longitude == null
             ? ''
-            : '${meta.photo.latitude}, ${meta.photo.longitude}',
+            : cachedAddress(meta.photo) ??
+                  '${meta.photo.latitude}, ${meta.photo.longitude}',
       _ => '',
     },
   };

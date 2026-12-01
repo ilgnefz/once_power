@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/view/setting/general.dart';
+import 'package:once_power/view/setting/key.dart';
 import 'package:once_power/view/setting/log.dart';
 import 'package:once_power/view/setting/other.dart';
 import 'package:once_power/view/setting/rule.dart';
@@ -115,13 +116,15 @@ extension LanguageTypeExtension on LanguageType {
   bool get isChinese => this == LanguageType.chinese;
 }
 
-enum SettingType { rule, general, theme, log, shortcut, other }
+enum SettingType { rule, key, general, theme, log, shortcut, other }
 
 extension SettingTypeExtension on SettingType {
   String get label {
     switch (this) {
       case SettingType.rule:
         return tr(AppL10n.rule);
+      case SettingType.key:
+        return tr(AppL10n.apiKey);
       case SettingType.general:
         return tr(AppL10n.general);
       case SettingType.theme:
@@ -139,6 +142,8 @@ extension SettingTypeExtension on SettingType {
     switch (this) {
       case SettingType.rule:
         return const RuleView();
+      case SettingType.key:
+        return const KeyView();
       case SettingType.general:
         return const GeneralView();
       case SettingType.theme:

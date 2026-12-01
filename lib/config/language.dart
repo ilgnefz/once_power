@@ -41,6 +41,12 @@ class LanguageConfig {
     return index == null ? null : supportedLocales[index];
   }
 
+  /// 当前界面语言的语言码（`zh` / `en`）。
+  ///
+  /// 地图服务商请求地址时带上：同一个坐标在中文/英文界面下要对应语言的地址。
+  /// 读的是保存值，没设置过时按系统语言匹配，与界面实际语言一致。
+  static String get currentLanguageCode => initialLocale.languageCode;
+
   /// 当前应显示的语言，供设置页初始化下拉选中项。
   ///
   /// 优先用保存值；没保存过时按 easy_localization 的匹配规则

@@ -2,6 +2,17 @@ class AppKeys {
   static const String addFolder = 'addFolder';
   static const String addSelf = 'addSelf';
   static const String addSubfolder = 'addSubfolder';
+  // 地图服务商（高德 / 腾讯 / 谷歌 / OpenCage / Geoapify…）与各自的 Key，
+  // 以及所有服务商共用的「坐标 → 地址」缓存（JSON）。
+  static const String mapService = 'mapService';
+  static const String amapKey = 'amapKey';
+  static const String tencentKey = 'tencentKey';
+  static const String googleKey = 'googleKey';
+  static const String openCageKey = 'openCageKey';
+  static const String geoapifyKey = 'geoapifyKey';
+  // 旧版本把「坐标 → 地址」缓存存在这里（JSON 字符串）。现在改存软件目录
+  // 的 `caches/address.json`，这个键只留着给老用户迁移一次。
+  static const String amapAddress = 'amapAddress';
   // 高级菜单与预设。不复用旧版的键：枚举项顺序改过，旧存档的 index 会错位。
   static const String advanceMenus = 'advanceMenus';
   static const String advancePresets = 'advancePresets';

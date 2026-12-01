@@ -7,8 +7,12 @@ class const EasyInput({
   super.key,
   required final String hintText,
   final String? value,
+  final bool obscureText = false,
   final String? suffixIcon,
   final String? suffixTip,
+
+  /// 自定义尾部控件（比如密钥输入框的「显示 / 隐藏」眼睛），排在最后。
+  final Widget? suffix,
   required final void Function(String) onChanged,
   final void Function()? onSuffixPressed,
   final void Function()? onSuffixLongPressed,
@@ -69,6 +73,7 @@ class _EasyInputState extends State<EasyInput> {
             child: BaseInput(
               hintText: widget.hintText,
               controller: controller,
+              obscureText: widget.obscureText,
               onChanged: (value) {
                 setState(() {});
                 widget.onChanged(value);
@@ -103,6 +108,7 @@ class _EasyInputState extends State<EasyInput> {
               iconSize: 18,
               size: 24,
             ),
+          if (widget.suffix != null) widget.suffix!,
         ],
       ),
     );
