@@ -145,14 +145,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "1.1.3"
-  cnativeapi:
-    dependency: transitive
-    description:
-      name: cnativeapi
-      sha256: "49662734cdf3dd1707b1ee35102ac1754e0ab3d450a2d30b066730f219dacc86"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "0.6.2"
   code_assets:
     dependency: transitive
     description:
@@ -770,30 +762,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "2.1.0"
-  native_toolchain_c:
-    dependency: transitive
-    description:
-      name: native_toolchain_c
-      sha256: "120b6fc66acd8a5ddeaeb1e59b78836bb3ec9919bd9d9dfb1e2401985710c2c0"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "0.19.6"
-  nativeapi:
-    dependency: transitive
-    description:
-      name: nativeapi
-      sha256: "339b7a91a27ce5c33659cab92cf8e76736142985433652f91a63cc5348135bfb"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "0.6.2"
-  nativeapi_flutter:
-    dependency: transitive
-    description:
-      name: nativeapi_flutter
-      sha256: b0507253748ba9690a295bc162208a91d348809185409e5aee7b09e77ab5d8a3
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "0.6.2"
   objective_c:
     dependency: transitive
     description:
@@ -1270,14 +1238,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "0.7.14"
-  tray_manager:
-    dependency: "direct main"
-    description:
-      name: tray_manager
-      sha256: "3a6ceacfdbe35e42049bb34334f30d73e5f1e73f5f04495b299a8c10b6ec5217"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "0.9.1"
   typed_data:
     dependency: transitive
     description:
@@ -1486,14 +1446,6 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "6.4.0"
-  win32_registry:
-    dependency: "direct main"
-    description:
-      name: win32_registry
-      sha256: "73b1d78920a9d6e03f8b4e43e612b87bf3152a0e5c5e5150267762b7c4116904"
-      url: "https://pub.flutter-io.cn"
-    source: hosted
-    version: "3.0.3"
   window_manager:
     dependency: "direct main"
     description:
@@ -1528,4 +1480,4 @@ packages:
     version: "3.1.4"
 sdks:
   dart: ">=3.14.0 <4.0.0"
-  flutter: ">=3.50.0"
+  flutter: ">=3.47.7"
