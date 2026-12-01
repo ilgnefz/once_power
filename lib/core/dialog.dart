@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/enmu/app.dart';
 import 'package:once_power/model/actions.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/model/rule.dart';
@@ -131,10 +132,11 @@ void showFilterRuleView(BuildContext context) {
   );
 }
 
-void showSettingView(BuildContext context) {
+/// 设置弹窗。[tab] 指定打开时落在哪一页，不传就是第一页。
+void showSettingView(BuildContext context, {SettingType? tab}) {
   showDialog(
     context: context,
-    builder: (BuildContext _) => const SettingView(),
+    builder: (BuildContext _) => SettingView(tab: tab),
   );
 }
 

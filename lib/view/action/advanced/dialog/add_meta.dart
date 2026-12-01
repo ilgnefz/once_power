@@ -3,7 +3,10 @@ import 'package:flutter_dropdown/flutter_dropdown.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/core/dialog.dart';
 import 'package:once_power/enmu/add.dart';
+import 'package:once_power/enmu/app.dart';
+import 'package:once_power/view/setting/map_key_tip.dart';
 import 'package:once_power/widget/action/dialog_item.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/dropdown.dart';
@@ -51,7 +54,15 @@ class AddMetaGroup extends StatelessWidget {
               return TextDropdownItem(item, label: item.label);
             }).toList(),
             value: metaData,
-            onChanged: onMetaDataChange,
+            onChanged: (MetaDataType value) {
+              onMetaDataChange(value);
+              if (!value.isLocation) return;
+              // 下拉面板收起时还在同一帧里，等这一帧过去再弹，两个浮层
+              // 不会同时抢焦点。
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (context.mounted) showMapKeyTip(context);
+              });
+            },
           ),
           SizedBox(
             width: 120,
@@ -67,8 +78,9 @@ class AddMetaGroup extends StatelessWidget {
                 angle: 45,
                 child: ClickIcon(
                   icon: Icons.key_rounded,
-                  // TODO: 打开
-                  // onPressed: () async => await showMapKeyInput(context),
+                  tip: context.tr(AppL10n.mapTipIcon),
+                  onPressed: () =>
+                      showSettingView(context, tab: SettingType.key),
                 ),
               ),
             ),

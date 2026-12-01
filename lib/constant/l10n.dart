@@ -403,6 +403,11 @@ class AppL10n {
   static const String mapGeoapify = 'setting.key.geoapifyName';
   static const String mapNominatim = 'setting.key.nominatimName';
   static const String mapNoKeyHint = 'setting.key.noKeyHint';
+  static const String mapTipTitle = 'setting.key.tipTitle';
+  static const String mapTipBody = 'setting.key.tipBody';
+  static const String mapTipLater = 'setting.key.tipLater';
+  static const String mapTipGo = 'setting.key.tipGo';
+  static const String mapTipIcon = 'setting.key.tipIcon';
 
   /* ---------- Setting General ---------- */
   static const String general = 'setting.general.label';

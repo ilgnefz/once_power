@@ -5,14 +5,19 @@ import 'package:once_power/enmu/app.dart';
 import 'package:once_power/widget/base/dialog.dart';
 
 class SettingView extends StatefulWidget {
-  const SettingView({super.key});
+  const SettingView({super.key, this.tab});
+
+  /// 打开时默认选中哪一页；不传就是第一项（规则）。
+  final SettingType? tab;
 
   @override
   State<SettingView> createState() => _SettingViewState();
 }
 
 class _SettingViewState extends State<SettingView> {
-  final SideTabController _controller = SideTabController();
+  late final SideTabController _controller = SideTabController(
+    initialIndex: widget.tab?.index ?? 0,
+  );
 
   @override
   void dispose() {
