@@ -18,6 +18,10 @@ class const BaseText(
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    // 省略号和「不限行数」在引擎里是冲突的：段落样式带上省略号、又没给
+    // maxLines 时，引擎按一行排完就截断（实测 maxLines: null + ellipsis
+    // 只出一行高 20，换成 clip 才是两行 40）。所以不限行数时把 overflow
+    // 让给 clip —— 没有行数上限本来也不会溢出，等价于「正常换行」。
     return Text(
       data,
       style:
@@ -28,7 +32,7 @@ class const BaseText(
             fontWeight: fontWeight,
           ),
       maxLines: maxLines,
-      overflow: overflow,
+      overflow: maxLines == null ? TextOverflow.clip : overflow,
       textAlign: textAlign,
     );
   }

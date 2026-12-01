@@ -13,6 +13,7 @@ import 'package:once_power/provider/address.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/icon.dart';
+import 'package:once_power/widget/base/text.dart';
 import 'package:once_power/widget/setting/card.dart';
 import 'package:once_power/widget/setting/click_text.dart';
 import 'package:once_power/widget/setting/menu.dart';
@@ -190,21 +191,17 @@ class _KeyViewState extends ConsumerState<KeyView> {
           )
         else
           // 免 Key 的服务商（Nominatim）没得填，换成一句使用条款的说明。
-          Text(
+          BaseText(
             context.tr(AppL10n.mapNoKeyHint),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontSize: 13,
-              color: theme.hintColor,
-            ),
             maxLines: null,
-          ),
-        Text(
-          context.tr(AppL10n.mapDesc),
-          style: theme.textTheme.bodyMedium?.copyWith(
             fontSize: 13,
             color: theme.hintColor,
           ),
+        BaseText(
+          context.tr(AppL10n.mapDesc),
           maxLines: null,
+          fontSize: 13,
+          color: theme.hintColor,
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
