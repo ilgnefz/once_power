@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/format.dart';
+import 'package:once_power/widget/base/icon.dart';
+import 'package:once_power/widget/base/text.dart';
 import 'package:video_player/video_player.dart';
 
 import '../error.dart';
@@ -108,55 +110,52 @@ class _PreviewVideoState extends State<PreviewVideo> {
     if (_controller.value.hasError) {
       return Center(child: ErrorImage(isPreview: true, file: widget.file));
     }
-    return Column(
-      mainAxisSize: .min,
-      children: [
-        Expanded(
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.contain,
-              child: SizedBox(
-                width: _controller.value.size.width,
-                height: _controller.value.size.height,
-                child: VideoPlayer(_controller),
-              ),
-            ),
-          ),
-        ),
-        Row(
-          children: [
-            MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                onTap: _togglePlay,
-                child: Padding(
-                  padding: const EdgeInsets.all(AppNumber.space),
-                  child: Icon(
-                    _controller.value.isPlaying
-                        ? Icons.pause_circle_filled_rounded
-                        : Icons.play_circle_fill_rounded,
-                    color: Colors.white,
-                    shadows: const [
-                      BoxShadow(
-                        color: Colors.black54,
-                        blurRadius: 8,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
+    return ColoredBox(
+      color: Colors.black,
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          Expanded(
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: _controller.value.size.width,
+                  height: _controller.value.size.height,
+                  child: VideoPlayer(_controller),
                 ),
               ),
             ),
-            Expanded(child: VideoProgressBar(controller: _controller)),
-            const SizedBox(width: AppNumber.space),
-            Text(
-              formatVideoTime(_total, _current),
-              style: const TextStyle(color: Colors.white),
-            ),
-            const SizedBox(width: AppNumber.space),
-          ],
-        ),
-      ],
+          ),
+          Row(
+            children: [
+              ClickIcon(
+                icon: _controller.value.isPlaying
+                    ? Icons.pause_circle_filled_rounded
+                    : Icons.play_circle_fill_rounded,
+                size: 40.0,
+                iconSize: 24.0,
+                color: Colors.white,
+                shadows: const [
+                  BoxShadow(
+                    color: Colors.black54,
+                    blurRadius: 8,
+                    spreadRadius: 2,
+                  ),
+                ],
+                onPressed: _togglePlay,
+              ),
+              Expanded(child: VideoProgressBar(controller: _controller)),
+              const SizedBox(width: AppNumber.space),
+              BaseText(
+                formatVideoTime(_total, _current),
+                style: const TextStyle(color: Colors.white),
+              ),
+              const SizedBox(width: AppNumber.space),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -10,6 +10,7 @@ class const BaseIcon({
   final String? svg,
   final double? size,
   final Color? color,
+  final List<Shadow>? shadows,
 }) extends StatelessWidget {
   this : assert(icon != null || svg != null, 'icon or svg must be provided');
 
@@ -17,7 +18,7 @@ class const BaseIcon({
   Widget build(BuildContext context) {
     Color iconColor = color ?? Theme.of(context).iconTheme.color!;
     return icon != null
-        ? Icon(icon, size: size, color: iconColor)
+        ? Icon(icon, size: size, color: iconColor, shadows: shadows)
         : SvgPicture.asset(
             svg!,
             width: size ?? 20.0,
@@ -36,6 +37,7 @@ class const ClickIcon({
   final double? size,
   final double? iconSize,
   final Color? color,
+  final List<Shadow>? shadows,
   final void Function()? onPressed,
   final void Function()? onSecondaryTap,
   final void Function()? onLongPress,
@@ -63,6 +65,7 @@ class const ClickIcon({
               svg: svg,
               size: iconSize ?? (icon == null ? 18 : 20),
               color: color ?? Theme.of(context).iconTheme.color,
+              shadows: shadows,
             ),
           ),
         ),

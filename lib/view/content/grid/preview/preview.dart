@@ -8,6 +8,7 @@ import 'package:once_power/view/content/grid/preview/avif.dart';
 import 'package:once_power/view/content/grid/preview/image.dart';
 import 'package:once_power/view/content/grid/preview/svg.dart';
 import 'package:once_power/view/content/grid/preview/video.dart';
+import 'package:once_power/widget/base/icon.dart';
 
 class PreviewView extends ConsumerStatefulWidget {
   const PreviewView({super.key, required this.path});
@@ -93,17 +94,21 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
               ),
               Align(
                 alignment: Alignment.centerLeft,
-                child: IconButton(
-                  icon: const Icon(CupertinoIcons.chevron_back),
+                child: ClickIcon(
+                  icon: CupertinoIcons.chevron_back,
                   color: Colors.white,
+                  size: 32.0,
+                  iconSize: 24.0,
                   onPressed: prev,
                 ),
               ),
               Align(
                 alignment: Alignment.centerRight,
-                child: IconButton(
-                  icon: const Icon(CupertinoIcons.chevron_forward),
+                child: ClickIcon(
+                  icon: CupertinoIcons.chevron_forward,
                   color: Colors.white,
+                  size: 32.0,
+                  iconSize: 24.0,
                   onPressed: next,
                 ),
               ),
