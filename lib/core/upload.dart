@@ -7,6 +7,7 @@ import 'package:once_power/core/folder_picker.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/scan.dart';
 import 'package:once_power/provider/toggle.dart';
+import 'package:once_power/provider/tv.dart';
 import 'package:once_power/provider/undo.dart';
 import 'package:once_power/service/storage.dart';
 
@@ -23,6 +24,9 @@ Future<void> clearList(WidgetRef ref) async {
     ref.read(fileListProvider.notifier).clear();
     // 列表都没了，撤销记录里那些 id 再也对不上任何文件。
     ref.read(originPathsProvider.notifier).clear();
+    // 影视视图的分组顺序 / 改名 / 保留的空组也一并作废：这批视频已经走了，
+    // 下一批不该顶着上一批的名字（重启后从磁盘恢复的那份也要清掉）。
+    ref.read(tvGroupLayoutProvider.notifier).reset();
   }
   // 上一次扫描可能还在跑：它会把旧批次继续追加进来，而且 `Scan.start`
   // 看到 running 为 true 会直接忽略这次新拖入的路径。

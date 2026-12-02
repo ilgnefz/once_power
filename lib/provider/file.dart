@@ -205,23 +205,20 @@ class FileList extends _$FileList {
     return e;
   }).toList();
 
-  /// 写一个视频封面字节到 `visual.thumbnail`。
+  /// 把封面字节记到 `visual.thumbnail`，**只改对象、不通知**。
   ///
-  /// [bytes] 为空字节表示生成失败，VideoView 据此落到错误图；
-  /// Rust 侧扫描时只填了宽高，这里整体重建 [VisualInfo] 把缩略图补上。
-  /// 一次一张即可：生成队列本身是逐张回调的，不必像重命名那样批量。
+  /// 通知由 `videoThumbnailsProvider` 负责（只重建那一格）。这里要是也
+  /// `state = ...`，生成队列每出一张封面就会整表重建一次，几百个视频滚起来
+  /// 就是肉眼可见的卡。字段本身还得写：生成队列靠它判断「这张已经出过了」。
   void updateThumbnail(String id, Uint8List bytes) {
     final int index = state.indexWhere((FileInfo e) => e.id == id);
     if (index < 0) return;
     final VisualInfo? visual = state[index].visual;
-    final VisualInfo next = VisualInfo(
+    state[index].visual = VisualInfo(
       width: visual?.width ?? 0,
       height: visual?.height ?? 0,
       thumbnail: bytes,
     );
-    final List<FileInfo> updated = List<FileInfo>.of(state);
-    updated[index].visual = next;
-    state = updated;
   }
 
   /// 清掉所有视频封面，让它们重新进生成队列。

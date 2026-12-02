@@ -97,6 +97,35 @@ int filterFilesForGrid(ProviderContainer container) {
   return removed.length;
 }
 
+/// 影视模式只处理视频：把非视频移出列表（对齐 [filterFilesForGrid]）。
+///
+/// 影视模式算的是「剧名 + 季集」，图片 / 文档 / 文件夹跟着改名没有意义；
+/// 而「已选 N」「重命名」都按整张列表算，留着它们只会被顺手改掉。
+///
+/// 和 grid 那条一样收 [ProviderContainer]：扫描收尾要在 provider 里调，
+/// 那条路径上没有 WidgetRef。
+int filterFilesForTV(ProviderContainer container) {
+  final List<String> removed = <String>[
+    for (final FileInfo file in container.read(fileListProvider))
+      if (file.fileType != FileType.video) file.id,
+  ];
+  if (removed.isEmpty) return 0;
+  final Set<String> drop = removed.toSet();
+  container.read(fileListProvider.notifier).removeIds(removed);
+  final MultiSelectController controller = container.read(
+    selectionControllerProvider,
+  );
+  controller.setIds(
+    controller.selectedIds
+        .whereType<String>()
+        .where((String id) => !drop.contains(id))
+        .toList(),
+  );
+  container.read(originPathsProvider.notifier).removeAll(removed);
+  showTVFilterNotification(removed.length);
+  return removed.length;
+}
+
 /// 批量选择：把选中换成与 [file] 同类型 / 同路径 / 同组的全部条目。
 ///
 /// 是「替换」不是「追加」：菜单语义是「把它们都选上」，用户点完看到的就是

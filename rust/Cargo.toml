@@ -10,7 +10,12 @@ crate-type = ["cdylib", "staticlib"]
 anyhow = "1.0.105"
 chrono = "0.4.45"
 dirs = "7.0.0"
-exiftool-rs = "1.0.0"  # 音视频 Metadata 获取
+# 音视频 metadata 获取。
+# 不要升到 1.x：1.0 把 ExifTool 重写成 Perl 解释器移植，每次 ExifTool::new()
+# 首次读取都会起一条 8MB 栈的常驻线程并 eval 整套 API 脚本；配合 rayon 批量
+# 扫描时线程和解释器一起爆，表现就是「获取视频信息时软件卡死」。
+# 0.6.x 是轻量纯 Rust 解析器（mmap 只读文件头），旧项目用的就是它。
+exiftool-rs = "0.6.1"
 filetime_creation = "0.2.0"
 flutter_rust_bridge = "=2.14.0-beta.2"
 icu_collator = { version = "2", features = ["compiled_data"] }  # 排序键（CLDR 排序规则）

@@ -51,6 +51,9 @@ pub fn read_audio_meta(p: &str) -> AudioMetaInfo {
     info
 }
 
+/// `image_info()` 与 0.6.x 的返回类型一致（`HashMap<String, String>`），
+/// 但 1.x 会为每个实例起一条 8MB 栈的 worker 线程并重放整套 Perl 解释器，
+/// 批量扫描时必卡。锁在 0.6.1，见 Cargo.toml 注释。
 pub fn read_video_meta(p: &str) -> (Option<VisualInfo>, VideoMetaInfo) {
     let mut visual = VisualInfo::default();
     let mut info = VideoMetaInfo::default();

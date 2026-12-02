@@ -195,7 +195,10 @@ class Scan extends _$Scan {
       // 读取期间用户可能正开着网格视图：收尾补一次过滤（对齐旧版
       // core/file.dart 的收尾处理），先滤掉 grid 显示不了的文件再生成封面，
       // 免得给马上要被移除的视频白解码一遍。
-      if (ref.read(isViewModeProvider) &&
+      // 影视模式只留视频，比 grid 的「图片 + 视频」更严，两个都开着时按影视算。
+      if (ref.read(isTVModeProvider)) {
+        filterFilesForTV(ref.container);
+      } else if (ref.read(isViewModeProvider) &&
           !ref.read(currentModeProvider).isOrganize) {
         filterFilesForGrid(ref.container);
       }

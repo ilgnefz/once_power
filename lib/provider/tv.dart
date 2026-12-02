@@ -1,0 +1,137 @@
+import 'package:flutter/foundation.dart';
+import 'package:once_power/core/tv.dart';
+import 'package:once_power/model/tv.dart';
+import 'package:once_power/provider/file.dart';
+import 'package:once_power/src/rust/api/model.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'tv.g.dart';
+
+/// 影视视图里用户手动调过的分组状态。
+///
+/// 分组本身是按文件名解析出来的（[buildTVGroups]），可这几件事解析算不出来，
+/// 只能记下来：拖动文件夹换顺序、把文件拖进别的分组、把某个分组清空后还要
+/// 保留（不自动删掉，将来还能往里手动加文件 / 建自定义文件夹）。它只在影视
+/// 视图里生效，不写 `file.group` —— 那是用户自己的分组，跟这里是两套东西。
+@immutable
+class TVLayout {
+  const TVLayout({
+    this.order = const <String>[],
+    this.moved = const <String, String>{},
+    this.kept = const <String>[],
+    this.renamed = const <String, String>{},
+  });
+
+  /// 分组 id 的先后。没列到的（新出现的分组）接在后面。
+  final List<String> order;
+
+  /// 文件 id → 被拖到的分组 id。
+  final Map<String, String> moved;
+
+  /// 被清空后仍要保留的分组 id：里面的文件都被拖走 / 删光后，这个分组也不
+  /// 会从列表里消失，留一个空文件夹占位（标题和图标从 id 还原），等以后再加
+  /// 文件进去，或者用户手动建自定义分组。
+  final List<String> kept;
+
+  /// 分组 id → 用户改过的名字。点编辑图标改分组名，只改显示、不动解析结果
+  /// （下次扫描 / 重新解析时文件仍按文件名归回原组）。
+  final Map<String, String> renamed;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TVLayout &&
+      listEquals(other.order, order) &&
+      mapEquals(other.moved, moved) &&
+      listEquals(other.kept, kept) &&
+      mapEquals(other.renamed, renamed);
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAll(order),
+    Object.hashAllUnordered(moved.entries),
+    Object.hashAll(kept),
+    Object.hashAllUnordered(renamed.entries),
+  );
+}
+
+/// 拖动 / 改名 / 保留空组的结果，跟着**这一批视频**走，只活在内存里。
+///
+/// 不落盘是有意的：改名、顺序、空分组这些只在「当前这批文件」里才有意义
+/// （分组 id 是「类别|标题|季」拼的，「其他视频」这种 id 还固定不变），存到
+/// 磁盘上就会跟着到下批视频、甚至重启之后——删干净列表、重新拖一批进来，
+/// 名字还是上一批的。列表一清空就整份丢掉，重启自然也没有。
+///
+/// 用 keepAlive 是因为它跟「文件列表」而不是某个 widget 绑定：影视视图一卸载
+/// 就清空的话，用户切去改个日期再回来，刚拖好的顺序就白排了。
+@Riverpod(keepAlive: true)
+class TvGroupLayout extends _$TvGroupLayout {
+  @override
+  TVLayout build() {
+    // 列表被清空 = 上一批视频已经走了：顺序 / 改名 / 保留的空组全部作废。
+    // 别处直接 `clear()` 的路径（不只 `clearList`）也靠这一层兜住。
+    ref.listen<List<FileInfo>>(fileListProvider, (_, List<FileInfo> next) {
+      if (next.isNotEmpty) return;
+      if (state == const TVLayout()) return;
+      state = const TVLayout();
+    });
+    return const TVLayout();
+  }
+
+  void apply(TVLayout layout) => state = layout;
+
+  /// 丢掉整份布局（顺序 / 改名 / 保留的空组）：清空文件列表时调用。
+  void reset() => state = const TVLayout();
+
+  /// 给某个分组改名字（空串等于恢复解析出的原名）。
+  void rename(String id, String name) {
+    final Map<String, String> next = <String, String>{...state.renamed};
+    if (name.trim().isEmpty) {
+      next.remove(id);
+    } else {
+      next[id] = name.trim();
+    }
+    state = TVLayout(
+      order: state.order,
+      moved: state.moved,
+      kept: state.kept,
+      renamed: next,
+    );
+  }
+}
+
+/// 当前的分组结果：文件名解析 + 用户拖出来的顺序 / 改派 / 保留的空分组。
+///
+/// 跟着 [sortListProvider] 走而不是 [fileListProvider]：用户选了「名称升序」
+/// 就该按名称排出来的先后分组（同一部剧的集数也就顺了）。
+@riverpod
+List<TVGroup> tvGroups(Ref ref) {
+  final TVLayout layout = ref.watch(tvGroupLayoutProvider);
+  final List<FileInfo> files = ref.watch(sortListProvider);
+  // 整个列表都空了，就别再摆「清空后保留」的空分组：那些 id 只在同一批视频里
+  // 有意义，用户看到的就是「删干净了还留着一堆旧组」。
+  final List<String> kept = files.isEmpty ? const <String>[] : layout.kept;
+  return buildTVGroups(
+    files,
+    order: layout.order,
+    moved: layout.moved,
+    kept: kept,
+    renamed: layout.renamed,
+  );
+}
+
+/// 某个分组**此刻**的显示名。
+///
+/// 影视视图之外要用分组名（`TVAction` 里按名字去 TMDB 查资料、通知卡里报
+/// 进度）就走这个：`ref.watch(tvGroupNameProvider(id))` 会跟着改名 / 重新分组
+/// 一起刷新。别用 `ref.read(tvGroupsProvider)` 抓一份快照——改名之后那份就
+/// 过期了，查出来的还是旧名字。
+@riverpod
+String tvGroupName(Ref ref, String id) {
+  final String? renamed = ref.watch(tvGroupLayoutProvider).renamed[id];
+  if (renamed != null && renamed.trim().isNotEmpty) return renamed;
+  for (final TVGroup group in ref.watch(tvGroupsProvider)) {
+    if (group.id == id) return group.label;
+  }
+  // 分组已经没了（文件被删光 / 换了批）：从 id 把标题拼回来，总比空串好。
+  return TVGroup.fromId(id)?.title ?? id;
+}

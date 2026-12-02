@@ -269,6 +269,11 @@
     "group": "分组",
     "empty1": "拖动文件（夹）到这里",
     "empty2": "拖动图片视频文件（夹）到这里",
+    "empty3": "拖动视频文件到这里",
+    "tvOther": "其他视频",
+    "tvSeason": "第 {season} 季",
+    "tvRename": "影视剧名称",
+    "tvRenameHint": "请输入新的影视剧名称",
     "loading": "加载中...",
     "error": "图片加载失败",
     "sort": {
@@ -367,11 +372,10 @@
     "view": "视图模式",
     "csv": "上传 CSV 文件、以\",\"分隔新旧名称的 TXT 文件或本软件生成的日志文件",
     "csvWarningTitle": "当前模式不支持 CSV",
-    "csvWarning": "整理模式和修改文件日期功能下已禁用上传 CSV 文件功能",
+    "csvWarning": "整理模式下已禁用上传 CSV 文件功能",
     "csvDecodeErrorTitle": "文件解析出错",
     "csvDecodeError": "不是合规的 CSV 文件",
     "logDecodeError": "不合规的日志文件",
-    "dateCsvWarning": "CSV 修改功能下已禁用切换修改文件日期功能",
     "tv": "影视视频文件修改模式",
     "date": "修改文件日期",
     "export": "导出列表原文件名",
@@ -568,6 +572,10 @@
     "dateErrorNum": "选中 {total} 个中 {count} 个修改失败",
     "dateBusy": "请等读取完成后再修改日期",
     "viewFilter": "视图模式",
-    "viewFilterNum": "已移除 {count} 个非图片视频文件"
+    "viewFilterNum": "已移除 {count} 个非图片视频文件",
+    "tvFilter": "影视模式",
+    "tvFilterNum": "已移除 {count} 个非视频文件",
+    "csvExit": "已退出 CSV 改名",
+    "csvExitInfo": "CSV 改名与影视模式、修改文件日期互斥，映射表已清空"
   }
 }

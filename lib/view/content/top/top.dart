@@ -6,6 +6,7 @@ import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
+import 'package:once_power/provider/tv.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/top/filter.dart';
 import 'package:once_power/view/content/top/normal.dart';
@@ -86,6 +87,8 @@ class ContentTop extends StatelessWidget {
               onPressed: () {
                 cancelThumbnails();
                 ref.read(fileListProvider.notifier).clear();
+                // 影视视图的改名 / 顺序跟着这批视频一起走。
+                ref.read(tvGroupLayoutProvider.notifier).reset();
               },
               icon: Icons.delete,
             ),

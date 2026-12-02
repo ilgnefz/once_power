@@ -12,6 +12,7 @@ import 'advanced/advanced.dart';
 import 'date/date.dart';
 import 'normal/normal.dart';
 import 'organize/organize.dart';
+import 'tv/tv.dart';
 
 class ActionView extends ConsumerStatefulWidget {
   const ActionView({super.key});
@@ -73,7 +74,11 @@ class _ActionViewState extends ConsumerState<ActionView>
         );
       }
     });
-    // 底部「修改文件日期」按钮打开的是独立页面，替代整个动作面板。
+    // 影视模式、修改日期模式都是整块替换左侧面板（不占用页签）。
+    // 影视优先：从影视模式退出来时，日期页如果还开着会原样回来。
+    if (ref.watch(isTVModeProvider)) {
+      return const SizedBox(width: AppNumber.actionWidth, child: TVAction());
+    }
     if (ref.watch(isDateModeProvider)) return const DateView();
     Localizations.localeOf(context);
     return SizedBox(

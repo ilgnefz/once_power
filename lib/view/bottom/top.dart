@@ -12,12 +12,15 @@ class ListTopButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool isGrid = ref.watch(isViewModeProvider);
+    final bool isTV = ref.watch(isTVModeProvider);
     final ContentScrollControllers controllers = ref.watch(
       contentScrollProvider,
     );
-    final ScrollController controller = isGrid
-        ? controllers.grid
-        : controllers.list;
+    // 影视视图是第三份滚动控制器：原来只看列表 / 网格，切到影视视图后按钮
+    // 拿到的是没挂载的那个，`hasClients` 为 false，点了没反应。
+    final ScrollController controller = isTV
+        ? controllers.tv
+        : (isGrid ? controllers.grid : controllers.list);
     return _TopButton(controller: controller);
   }
 }

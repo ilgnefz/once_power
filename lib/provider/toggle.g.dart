@@ -760,7 +760,7 @@ final class IsTVModeProvider extends $NotifierProvider<IsTVMode, bool> {
   }
 }
 
-String _$isTVModeHash() => r'4ee2c02cd4d2f0ff61917faecdc6c53489f84644';
+String _$isTVModeHash() => r'5878ec0457d9252ca5738a5f9549b47544479676';
 
 abstract class _$IsTVMode extends $Notifier<bool> {
   bool build();

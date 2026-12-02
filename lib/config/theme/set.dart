@@ -105,13 +105,13 @@ class AppTextTheme {
       fontWeight: .bold,
       color: scheme.onSurface,
     ),
-    bodyMedium: _textStyle.copyWith(color: scheme.onSurface),
-    bodySmall: _textStyle.copyWith(fontSize: 13.0, color: scheme.onSurface),
     titleSmall: _textStyle.copyWith(
-      fontSize: 12.0,
-      fontWeight: FontWeight.bold,
+      fontSize: 13.0,
+      fontWeight: .bold,
       color: scheme.onSurfaceVariant,
     ),
+    bodyMedium: _textStyle.copyWith(color: scheme.onSurface),
+    bodySmall: _textStyle.copyWith(fontSize: 13.0, color: scheme.onSurface),
     labelMedium: _textStyle.copyWith(color: scheme.onSurfaceVariant),
   );
 }

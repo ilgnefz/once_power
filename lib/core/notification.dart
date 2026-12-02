@@ -339,6 +339,25 @@ void showFilterNotification(int count) {
   );
 }
 
+/* ------------------------------ 影视模式 ------------------------------ */
+
+/// 进影视模式时移除了多少条非视频文件（影视只处理视频）。
+void showTVFilterNotification(int count) {
+  if (count <= 0) return;
+  showSuccessNotification(
+    tr(AppL10n.notifyTVFilter),
+    tr(AppL10n.notifyTVFilterNum, namedArgs: <String, String>{'count': '$count'}),
+  );
+}
+
+/// CSV 改名被「影视模式 / 修改文件日期」顶掉了。
+///
+/// 必须明说一句：映射表是用户上传的，清掉之前没有任何确认步骤，静默丢掉
+/// 会让人以为下次切回来还能接着用。
+void showCSVExitNotification() {
+  showInfoNotification(tr(AppL10n.notifyCSVExit), tr(AppL10n.notifyCSVExitInfo));
+}
+
 /* ------------------------------ 重命名 ------------------------------ */
 
 /// 重命名通知固定用这个 id：连点两下 / 上一批还没收尾时不会叠出两张卡片。
@@ -412,7 +431,7 @@ void showRenameNothingNotification({required bool isUndo}) {
 
 /* ------------------------------ CSV ------------------------------ */
 
-/// 整理模式 / 修改日期模式下不允许上传 CSV（对齐旧项目的拦截）。
+/// 整理模式下不允许上传 CSV（对齐旧项目的拦截）。
 void showCSVWarningNotification() {
   showInfoNotification(tr(AppL10n.csvWarningTitle), tr(AppL10n.csvWarning));
 }
@@ -431,11 +450,6 @@ void showLogDecodeErrorNotification() {
     tr(AppL10n.csvDecodeErrorTitle),
     tr(AppL10n.logDecodeError),
   );
-}
-
-/// CSV 已上传时不允许切到修改日期模式（对齐旧项目的拦截）。
-void showDateCsvWarningNotification() {
-  showInfoNotification(tr(AppL10n.csvWarningTitle), tr(AppL10n.dateCsvWarning));
 }
 
 /* ------------------------------ 修改文件日期 ------------------------------ */

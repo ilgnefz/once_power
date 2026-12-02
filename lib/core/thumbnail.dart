@@ -8,6 +8,7 @@ import 'package:image/image.dart' as img;
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/file.dart';
+import 'package:once_power/provider/thumbnail.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/src/rust/api/image.dart';
 import 'package:once_power/src/rust/api/model.dart';
@@ -18,11 +19,12 @@ const int _thumbnailWidth = 640;
 
 /// 并行解码槽位数。
 ///
-/// 串行。mdk 在 Windows 上每个播放器都会单独建一套 D3D11 设备 + 硬解实例，
-/// 同时开多个会和显卡驱动抢资源（转储里加载着 igd11dxva64 / d3d11），
-/// 一旦原生层抛异常逃到 Dart 侧就是 `abort()` 直接杀进程 —— 那是 catch 不住的。
-/// 抽封面本来就是后台活，一个一个来只慢一点，换的是不崩。
-const int _concurrency = 1;
+/// 单张封面的耗时几乎全在 `initialize` + 等第一帧，串行做就是「一批视频按
+/// 每个 1 秒排队」。这里对齐旧项目（once_power_o）的 5：同样的单个耗时下，
+/// 5 槽比 3 槽快 60% 以上，用户点开网格后就能看到封面一张张冒出来。
+/// （mdk 在 Windows 上每个播放器会单独建一套 D3D11 设备，开太多会和驱动抢
+/// 资源，5 是旧版长期跑下来的安全值，别再往上加。）
+const int _concurrency = 5;
 
 /// 单步（seek / snapshot）最长等待。原生调用卡死时不能让整个队列陪着等，
 /// 超时就当这一张失败，写错误图继续下一个。
@@ -66,6 +68,10 @@ Future<void> generateThumbnails(ProviderContainer container) async {
           (file.visual?.thumbnail == null || file.visual!.thumbnail!.isEmpty))
         file,
   ];
+  // 换了一批文件之后，旧封面不该一直占着内存。
+  container.read(videoThumbnailsProvider.notifier).retainOnly(<String>{
+    for (final FileInfo file in container.read(fileListProvider)) file.id,
+  });
   if (pending.isEmpty) return;
 
   int index = 0;
@@ -96,6 +102,7 @@ Future<void> generateThumbnails(ProviderContainer container) async {
 Future<void> regenerateThumbnails(ProviderContainer container) async {
   cancelThumbnails();
   container.read(fileListProvider.notifier).clearThumbnails();
+  container.read(videoThumbnailsProvider.notifier).clear();
   await generateThumbnails(container);
 }
 
@@ -138,12 +145,21 @@ Future<void> _generateVideo(
     // 先播起来再定位：在「刚初始化、还没开始解码」的播放器上 seek 最容易
     // 踩到 mdk 的原生问题，播放中定位才是预览拖动走过的那条路径。
     await controller.play();
-    await Future<void>.delayed(const Duration(milliseconds: 150));
-    if (generation != _generation) return;
-    await _seekToCaptureTime(controller);
-    // 定位之后要真解码出一帧才能 snapshot，稍等一小会儿再截。
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    if (generation != _generation) return;
+    // 默认就截第 1 秒：直接播到那一帧最稳也最快，不用再 seek。
+    // 旧项目写死「播 1 秒再截」，整条链路 1 秒出图；上一版无条件 seek +
+    // 两次固定等待（150ms + 400ms）把单张拖到 1 秒以上，还多一次原生调用。
+    final int second = thumbnailSecond();
+    if (second <= 2) {
+      await Future<void>.delayed(Duration(milliseconds: 500 + second * 180));
+      if (generation != _generation) return;
+    } else {
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      if (generation != _generation) return;
+      await _seekToCaptureTime(controller);
+      // 定位之后要真解码出一帧才能 snapshot，稍等一小会儿再截。
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      if (generation != _generation) return;
+    }
     await controller.pause();
 
     final videoInfo = controller.getMediaInfo()?.video;
@@ -184,9 +200,11 @@ Future<void> _generateVideo(
   } finally {
     // 和预览播放器一样：initialize 可能还没落地就走到这里，Windows 原生
     // 解码器边建边销毁会崩，等一小会儿再释放并吞掉释放异常。
+    // 20ms 够让解码线程收到 stop，又不会在每个文件上白等——这个延时是按
+    // 「每个条目」累加的，5 个槽位一轮就多出上百毫秒。
     final VideoPlayerController? toDispose = controller;
     if (toDispose != null) {
-      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
       try {
         toDispose.dispose();
       } catch (_) {}
@@ -219,7 +237,10 @@ void _write(
   int generation,
 ) {
   if (generation != _generation) return;
+  // 先落字段（不通知），再通知那一格：整表重建每出一张就来一次，几百个视频
+  // 会把界面刷成幻灯片。
   container.read(fileListProvider.notifier).updateThumbnail(id, bytes);
+  container.read(videoThumbnailsProvider.notifier).put(id, bytes);
 }
 
 Future<Uint8List> _encodeInIsolate(

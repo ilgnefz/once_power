@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/core/dialog.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/provider/thumbnail.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/widget/base/icon.dart';
 
@@ -17,7 +18,14 @@ class VideoView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final Uint8List? thumbnail = file.visual?.thumbnail;
+    // 只订阅自己这一条：一张封面落地只重建这一格，不用整份文件列表重建
+    // （生成队列每出一张就重刷整个网格的话，滚动会明显卡）。
+    final Uint8List? bytes = ref.watch(
+      videoThumbnailsProvider.select(
+        (Map<String, Uint8List> all) => all[file.id],
+      ),
+    );
+    final Uint8List? thumbnail = bytes ?? file.visual?.thumbnail;
     if (thumbnail == null) return const LoadingImage(isPreview: false);
 
     final Widget image = thumbnail.isEmpty

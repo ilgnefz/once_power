@@ -34,6 +34,7 @@ class AppIcons {
   static const String minimize = '${basePath}minimize.svg';
   static const String nameAscending = '${basePath}name-ascending.svg';
   static const String nameDescending = '${basePath}name-descending.svg';
+  static const String movie = '${basePath}movie.svg';
   static const String regex = '${basePath}regex.svg';
   static const String ruler = '${basePath}ruler.svg';
   static const String save = '${basePath}save.svg';
@@ -49,5 +50,7 @@ class AppIcons {
   static const String typeAscending = '${basePath}type-ascending.svg';
   static const String typeDescending = '${basePath}type-descending.svg';
   static const String unmaximize = '${basePath}unmaximize.svg';
+  static const String video = '${basePath}video.svg';
+  static const String videoFile = '${basePath}video-file.svg';
   static const String warning = '${basePath}warning.svg';
 }

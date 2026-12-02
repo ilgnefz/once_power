@@ -23,14 +23,20 @@ class SelectionController extends _$SelectionController {
 class ContentScrollControllers {
   ContentScrollControllers()
     : list = ScrollController(),
-      grid = ScrollController();
+      grid = ScrollController(),
+      tv = ScrollController();
 
   final ScrollController list;
   final ScrollController grid;
 
+  /// 影视视图的分组列表。同样不共用：它和 list 都是「一列纵向排列」，但切换
+  /// 视图时两者会短暂共存，共用会在挂载瞬间触发多重 attach 的断言。
+  final ScrollController tv;
+
   void dispose() {
     list.dispose();
     grid.dispose();
+    tv.dispose();
   }
 }
 

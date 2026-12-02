@@ -21,7 +21,9 @@ class ContentGridView extends ConsumerWidget {
     // grid 只显示图片和视频，是 sortListProvider 的子集；下标与 list 不再对齐，
     // 所以必须给组件传稳定 id（file.id），选中才能跨视图保留。
     final List<FileInfo> all = ref.watch(sortListProvider);
-    final List<FileInfo> files = all.where((FileInfo f) => f.inGridView).toList();
+    final List<FileInfo> files = all
+        .where((FileInfo f) => f.inGridView)
+        .toList();
     return MultiSelectReorder.grid(
       controller: ref.watch(selectionControllerProvider),
       scrollController: ref.watch(contentScrollProvider).grid,
@@ -52,10 +54,11 @@ class ContentGridView extends ConsumerWidget {
       style: MultiSelectStyle(
         doubleTapMode: MultiSelectDoubleTapMode.selectOnly,
         mouseCursor: SystemMouseCursors.click,
-        // 格子内容铺满整个单元，圆角会把缩略图四角切掉，选中底色也跟着变形。
-        borderRadius: BorderRadius.zero,
-        // 拖动时的预览卡片同理，否则松手后圆角会「长出来」。
-        feedbackBorderRadius: 0,
+        // 格子内容铺满整个单元，圆角会把缩略图四角切掉，选中底色也跟着变形，
+        // 所以条目本身不裁圆角（传 null；传 `BorderRadius.zero` 会把下面的
+        // `feedbackBorderRadius` 一起顶掉——组件是「非空就优先用条目圆角」）。
+        // 圆角只给拖动浮层和落点占位，用 `feedbackBorderRadius` 单独管。
+        feedbackBorderRadius: AppNumber.radius,
         selectedBuilder: (child, index, selectedIndex, selectedCount) =>
             SelectedItem(
               index: selectedCount > 1 ? selectedIndex : null,

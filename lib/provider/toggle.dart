@@ -168,8 +168,13 @@ class IsTVMode extends _$IsTVMode {
   @override
   bool build() => StorageService.getBoolDefault(AppKeys.tvMode);
 
-  void toggle() {
-    state = !state;
+  void toggle() => update(!state);
+
+  /// 和 [IsDateMode] 一样留一个「设成指定值」的入口：三种改名方式互斥，
+  /// 切到别的模式时要能把它明确关掉，toggle 在这里语义不对。
+  void update(bool value) {
+    if (state == value) return;
+    state = value;
     unawaited(StorageService.setBool(AppKeys.tvMode, state));
   }
 }

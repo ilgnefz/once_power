@@ -266,6 +266,11 @@ class AppL10n {
   static const String contentGroup = 'content.group';
   static const String empty1 = 'content.empty1';
   static const String empty2 = 'content.empty2';
+  static const String empty3 = 'content.empty3';
+  static const String tvOther = 'content.tvOther';
+  static const String tvSeason = 'content.tvSeason';
+  static const String tvRename = 'content.tvRename';
+  static const String tvRenameHint = 'content.tvRenameHint';
   static const String loading = 'content.loading';
   static const String error = 'content.error';
   static const String sortDefault = 'content.sort.default';
@@ -358,7 +363,6 @@ class AppL10n {
   static const String csvDecodeErrorTitle = 'bottom.csvDecodeErrorTitle';
   static const String csvDecodeError = 'bottom.csvDecodeError';
   static const String logDecodeError = 'bottom.logDecodeError';
-  static const String dateCsvWarning = 'bottom.dateCsvWarning';
   static const String tv = 'bottom.tv';
   static const String modifyDate = 'bottom.date';
   static const String export = 'bottom.export';
@@ -551,4 +555,8 @@ class AppL10n {
   static const String notifyDateBusy = 'notify.dateBusy';
   static const String notifyViewFilter = 'notify.viewFilter';
   static const String notifyViewFilterNum = 'notify.viewFilterNum';
+  static const String notifyTVFilter = 'notify.tvFilter';
+  static const String notifyTVFilterNum = 'notify.tvFilterNum';
+  static const String notifyCSVExit = 'notify.csvExit';
+  static const String notifyCSVExitInfo = 'notify.csvExitInfo';
 }
