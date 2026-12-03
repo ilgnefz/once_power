@@ -68,6 +68,7 @@ dependencies:
   flutter_split_pane:
     path: E:/Workspace/FlutterPackages/flutter_split_pane
   # ----- Function -----
+  dio: ^5.11.1
   easy_localization: ^4.0.0-dev.0
   package_info_plus: ^10.2.2
   path: ^1.9.1

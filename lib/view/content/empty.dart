@@ -52,7 +52,7 @@ class EmptyView extends ConsumerWidget {
               key: ValueKey(kind),
               child: switch (kind) {
                 _EmptyKind.tv => BaseIcon(
-                  svg: AppIcons.tv,
+                  svg: AppIcons.video,
                   size: 88,
                   color: color,
                 ),

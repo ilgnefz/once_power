@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:once_power/core/tv.dart';
+import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/src/rust/api/model.dart';
@@ -20,6 +21,7 @@ class TVLayout {
     this.moved = const <String, String>{},
     this.kept = const <String>[],
     this.renamed = const <String, String>{},
+    this.kinds = const <String, TVKind>{},
   });
 
   /// 分组 id 的先后。没列到的（新出现的分组）接在后面。
@@ -37,13 +39,18 @@ class TVLayout {
   /// （下次扫描 / 重新解析时文件仍按文件名归回原组）。
   final Map<String, String> renamed;
 
+  /// 分组 id → 用户手动指定的类型。解析不出来的「其他视频」改成剧集 / 电影
+  /// 之后就能进侧边栏查资料了。
+  final Map<String, TVKind> kinds;
+
   @override
   bool operator ==(Object other) =>
       other is TVLayout &&
       listEquals(other.order, order) &&
       mapEquals(other.moved, moved) &&
       listEquals(other.kept, kept) &&
-      mapEquals(other.renamed, renamed);
+      mapEquals(other.renamed, renamed) &&
+      mapEquals(other.kinds, kinds);
 
   @override
   int get hashCode => Object.hash(
@@ -51,6 +58,7 @@ class TVLayout {
     Object.hashAllUnordered(moved.entries),
     Object.hashAll(kept),
     Object.hashAllUnordered(renamed.entries),
+    Object.hashAllUnordered(kinds.entries),
   );
 }
 
@@ -82,7 +90,31 @@ class TvGroupLayout extends _$TvGroupLayout {
   /// 丢掉整份布局（顺序 / 改名 / 保留的空组）：清空文件列表时调用。
   void reset() => state = const TVLayout();
 
-  /// 给某个分组改名字（空串等于恢复解析出的原名）。
+  /// 编辑图标一次保存「显示名 + 类型」。空名字等于恢复解析出的原名；
+  /// 类型选回解析出来的那一类时移除覆盖。
+  void update(String id, String name, TVKind kind, TVKind parsedKind) {
+    final Map<String, String> names = <String, String>{...state.renamed};
+    if (name.trim().isEmpty) {
+      names.remove(id);
+    } else {
+      names[id] = name.trim();
+    }
+    final Map<String, TVKind> kinds = <String, TVKind>{...state.kinds};
+    if (kind == parsedKind) {
+      kinds.remove(id);
+    } else {
+      kinds[id] = kind;
+    }
+    state = TVLayout(
+      order: state.order,
+      moved: state.moved,
+      kept: state.kept,
+      renamed: names,
+      kinds: kinds,
+    );
+  }
+
+  /// 只改名字（保留类型覆盖）。
   void rename(String id, String name) {
     final Map<String, String> next = <String, String>{...state.renamed};
     if (name.trim().isEmpty) {
@@ -95,6 +127,7 @@ class TvGroupLayout extends _$TvGroupLayout {
       moved: state.moved,
       kept: state.kept,
       renamed: next,
+      kinds: state.kinds,
     );
   }
 }
@@ -116,6 +149,7 @@ List<TVGroup> tvGroups(Ref ref) {
     moved: layout.moved,
     kept: kept,
     renamed: layout.renamed,
+    kinds: layout.kinds,
   );
 }
 

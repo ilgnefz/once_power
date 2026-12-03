@@ -96,6 +96,17 @@ class AppKeys {
   static const String thumbnailTime = 'thumbnailTime';
   static const String theme = 'theme';
   static const String tvMode = 'tvMode';
+  // 影视资料的来源（目前只有 TMDB）、它的 Key，以及查询用的语言偏好。
+  // 语言和界面语言分开存：界面中文、想查日文原名是正常需求。
+  static const String tvInfoSource = 'tvInfoSource';
+  static const String tvLanguage = 'tvLanguage';
+
+  /// 影视资料查询缓存：`缓存键 -> 候选列表` 的一个 JSON 对象。
+  static const String tvInfoCache = 'tvInfoCache';
+
+  /// 影视详情缓存：`缓存键 -> 标题/类型/季/集/日期/年份` 的一个 JSON 对象。
+  static const String tvInfoDetailCache = 'tvInfoDetailCache';
+  static const String tmdbKey = 'tmdbKey';
   static const String viewMode = 'viewMode';
   /*---------- Group ----------*/
   static const String image = 'image';

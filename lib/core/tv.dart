@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/src/rust/api/model.dart';
+import 'package:path/path.dart' as p;
 
 /// 剧集：`S01E02`、`S1.E2`、`s01_e02`，前后都允许有分隔符。
 final RegExp seriesPattern = RegExp(
@@ -126,26 +128,38 @@ int? _animeEpisode(String name) {
 /// - 被清空的分组默认随文件一起消失；但它在 [kept] 里就保留一个空文件夹
 ///   （标题、类别、季从 id 还原），等以后再加文件或手动建自定义分组。
 /// - 用户改过的分组名（[renamed]）盖在解析出的标题上；只改显示，不改解析。
+/// - 用户手动指定过的类型（[kinds]）盖在解析出的 [TVKind] 上，「其他视频」
+///   也能被改成剧集 / 电影去查资料。
+/// - 解析不出来的视频按父文件夹分组，标题直接用文件夹名。
 List<TVGroup> buildTVGroups(
   List<FileInfo> files, {
   List<String> order = const <String>[],
   Map<String, String> moved = const <String, String>{},
   List<String> kept = const <String>[],
   Map<String, String> renamed = const <String, String>{},
+  Map<String, TVKind> kinds = const <String, TVKind>{},
 }) {
   final Map<String, TVGroup> meta = <String, TVGroup>{};
   final Map<String, List<TVEpisode>> members = <String, List<TVEpisode>>{};
   for (final FileInfo file in files) {
     if (file.fileType != FileType.video) continue;
     final VideoName parsed = parseVideoName(file.name);
-    final String id = moved[file.id] ?? parsed.groupId;
+    // 认不出片名的，按父文件夹归组；别把所有这类文件塞进同一个「其他视频」。
+    final String defaultId = parsed.kind == TVKind.other
+        ? TVGroup.otherIdOf(file.folder)
+        : parsed.groupId;
+    final String id = moved[file.id] ?? defaultId;
     // 分组元信息优先用解析结果；被挪到别的组时标题只能从 id 还原。
-    meta.putIfAbsent(
-      id,
-      () => parsed.groupId == id
-          ? _groupOf(parsed)
-          : TVGroup.fromId(id) ?? _groupOf(parsed),
-    );
+    meta.putIfAbsent(id, () {
+      if (id != defaultId) return TVGroup.fromId(id) ?? _groupOf(parsed);
+      if (parsed.kind != TVKind.other) return _groupOf(parsed);
+      final String folder = p.basename(file.folder);
+      return TVGroup(
+        id: id,
+        title: folder.isEmpty || folder == '.' ? tr(AppL10n.tvOther) : folder,
+        kind: TVKind.other,
+      );
+    });
     members
         .putIfAbsent(id, () => <TVEpisode>[])
         .add(TVEpisode(file: file, episode: parsed.episode));
@@ -166,7 +180,7 @@ List<TVGroup> buildTVGroups(
       TVGroup(
         id: id,
         title: meta[id]!.title,
-        kind: meta[id]!.kind,
+        kind: kinds[id] ?? meta[id]!.kind,
         season: meta[id]!.season,
         year: meta[id]!.year,
         episodes: List<TVEpisode>.unmodifiable(members[id]!),
@@ -197,9 +211,13 @@ List<String> _groupOrder(
     for (final String id in ids)
       if (!order.contains(id)) id,
   ];
-  // 「其他视频」默认沉底；用户亲手把它拖到别处了就不再动它。
-  if (!order.contains(TVGroup.otherId) && next.remove(TVGroup.otherId)) {
-    next.add(TVGroup.otherId);
+  // 解析不出来的组默认沉底；用户亲手拖过它们就不再动。
+  bool isOther(String id) =>
+      id == TVGroup.otherId || id.startsWith(TVGroup.otherPrefix);
+  if (!order.any(isOther)) {
+    final List<String> others = next.where(isOther).toList();
+    next.removeWhere(isOther);
+    next.addAll(others);
   }
   return next;
 }

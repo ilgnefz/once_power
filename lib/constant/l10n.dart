@@ -271,6 +271,18 @@ class AppL10n {
   static const String tvSeason = 'content.tvSeason';
   static const String tvRename = 'content.tvRename';
   static const String tvRenameHint = 'content.tvRenameHint';
+  static const String tvKind = 'content.tvKind';
+  static const String tvKindSeries = 'content.tvKindSeries';
+  static const String tvKindAnime = 'content.tvKindAnime';
+  static const String tvKindMovie = 'content.tvKindMovie';
+  static const String tvKindOther = 'content.tvKindOther';
+  static const String tvFetch = 'content.tvFetch';
+  static const String tvFetching = 'content.tvFetching';
+  static const String tvFetchHint = 'content.tvFetchHint';
+  static const String tvNoResult = 'content.tvNoResult';
+  static const String tvNeedKey = 'content.tvNeedKey';
+  static const String tvNoVideo = 'content.tvNoVideo';
+  static const String tvKeyMissing = 'content.tvKeyMissing';
   static const String loading = 'content.loading';
   static const String error = 'content.error';
   static const String sortDefault = 'content.sort.default';
@@ -412,6 +424,15 @@ class AppL10n {
   static const String mapTipLater = 'setting.key.tipLater';
   static const String mapTipGo = 'setting.key.tipGo';
   static const String mapTipIcon = 'setting.key.tipIcon';
+
+  /* ---------- Setting TV Info ---------- */
+  static const String tvInfoTitle = 'setting.key.tvInfoTitle';
+  static const String tvInfoSource = 'setting.key.tvSource';
+  static const String tvInfoKeyLabel = 'setting.key.tvKeyName';
+  static const String tvKeyHint = 'setting.key.tvHint';
+  static const String tvInfoLanguage = 'setting.key.tvLanguage';
+  static const String tvInfoDesc = 'setting.key.tvDesc';
+  static const String tvSourceTmdb = 'setting.key.tmdbName';
 
   /* ---------- Setting General ---------- */
   static const String general = 'setting.general.label';

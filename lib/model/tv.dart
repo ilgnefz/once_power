@@ -1,38 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/src/rust/api/model.dart';
-
-/// 影视文件的分组类别。
-enum TVKind {
-  /// 剧集：`S01E02` 这种。
-  series,
-
-  /// 番剧：`[字幕组] 番名 [01]` 这种。
-  anime,
-
-  /// 电影：`片名.2024.1080p` 这种。
-  movie,
-
-  /// 认不出来的，全归到这一组。
-  other,
-}
-
-/// 去 TMDB 查资料时走哪个接口。
-///
-/// 只分两条路：剧集 / 番剧查 `/search/tv` + `/tv/{id}/season/{n}`，电影查
-/// `/search/movie`。所以不需要给 [TVKind] 再加一套枚举 —— 直接映射过去即可，
-/// `other` 连片名都没认出来，投 null 表示不查。
-enum TmdbMedia { tv, movie }
-
-extension TVKindTmdb on TVKind {
-  /// 这一类该查哪个接口；`other` 为 null（不进查询队列）。
-  TmdbMedia? get tmdbMedia => switch (this) {
-    TVKind.series || TVKind.anime => TmdbMedia.tv,
-    TVKind.movie => TmdbMedia.movie,
-    TVKind.other => null,
-  };
-}
 
 /// 从文件名里读出来的信息：属于哪个分组、是第几集。
 @immutable
@@ -78,8 +48,26 @@ class TVGroup {
     this.customLabel,
   });
 
-  /// 「其他视频」的固定 id：它没有作品名可拼。
+  /// 老数据里「其他视频」共用的固定 id；新分组会带父文件夹路径。
   static const String otherId = 'other';
+
+  /// 「其他视频」按父文件夹分组：`other|<文件夹路径>`。
+  static const String otherPrefix = 'other|';
+
+  static String otherIdOf(String folder) => '$otherPrefix$folder';
+
+  /// 从 other 分组 id 里取父文件夹名；路径分隔兼容 Windows / POSIX。
+  static String otherTitleOf(String id) {
+    if (id == otherId) return tr(AppL10n.tvOther);
+    final String raw = id.startsWith(otherPrefix)
+        ? id.substring(otherPrefix.length)
+        : '';
+    final List<String> parts = raw
+        .split(RegExp(r'[\\/]'))
+        .where((String part) => part.isNotEmpty)
+        .toList();
+    return parts.isEmpty ? tr(AppL10n.tvOther) : parts.last;
+  }
 
   final String id;
   final String title;
@@ -101,8 +89,8 @@ class TVGroup {
   /// 只能靠 id 把标题拼回来，否则文件会无处安放。标题里带 `|` 也切得回来
   /// （第一个 `|` 之前是类别，最后一个之后是季，中间全都是标题）。
   static TVGroup? fromId(String id) {
-    if (id == otherId) {
-      return TVGroup(id: id, title: tr(AppL10n.tvOther), kind: TVKind.other);
+    if (id == otherId || id.startsWith(otherPrefix)) {
+      return TVGroup(id: id, title: otherTitleOf(id), kind: TVKind.other);
     }
     final int first = id.indexOf('|');
     final int last = id.lastIndexOf('|');
@@ -125,7 +113,8 @@ class TVGroup {
             : title,
       TVKind.movie => year == null ? title : '$title ($year)',
       TVKind.anime => title,
-      TVKind.other => tr(AppL10n.tvOther),
+      // 解析不出片名时拿父文件夹名当标题，不再统称「其他视频」。
+      TVKind.other => title.isEmpty ? tr(AppL10n.tvOther) : title,
     };
   }
 }

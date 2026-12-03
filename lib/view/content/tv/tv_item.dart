@@ -40,8 +40,7 @@ class TvItem extends ConsumerWidget {
         : content;
     return GestureDetector(
       // 只接右键：左键交给拖动 / 点选那套手势，别在这里抢。
-      onSecondaryTapDown: (TapDownDetails details) =>
-          onSecondaryTap(details.globalPosition),
+      onSecondaryTapDown: (details) => onSecondaryTap(details.globalPosition),
       child: item,
     );
   }

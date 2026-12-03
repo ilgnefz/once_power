@@ -41,6 +41,16 @@ class AppText {
       'https://nominatim.openstreetmap.org/reverse';
   static const String userAgent =
       'OncePower/1.0 (https://github.com/ilgnefz/once_power)';
+  // TMDB（影视资料）：按片名搜剧集 / 电影，返回片名、年份、简介、海报。
+  // Key 在账户设置的 API 页面申请，用 v3 的 `api_key` 查询参数。
+  static const String tmdbHost = 'api.themoviedb.org';
+  static const String tmdbSearchTvPath = '/3/search/tv';
+  static const String tmdbSearchMoviePath = '/3/search/movie';
+
+  /// 剧集季详情：`/3/tv/{id}/season/{n}`，每集的标题 / 播出日期在这里。
+  static const String tmdbTvPath = '/3/tv';
+  static const String tmdbPosterUrl = 'https://image.tmdb.org/t/p/w92';
+  static const String tmdbKeyUrl = 'https://www.themoviedb.org/settings/api';
   static const String licenseUrl =
       'https://github.com/ilgnefz/once_power?tab=GPL-3.0-1-ov-file';
 }

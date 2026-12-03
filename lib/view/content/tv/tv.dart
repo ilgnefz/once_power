@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/context_menu.dart';
 import 'package:once_power/core/tv_reorder.dart';
+import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/provider/controller.dart';
 import 'package:once_power/provider/file.dart';
@@ -14,12 +15,6 @@ import 'package:once_power/view/content/empty.dart';
 import 'package:once_power/view/content/tv/tv_folder.dart';
 import 'package:once_power/view/content/tv/tv_item.dart';
 import 'package:once_power/view/content/tv/tv_rename_dialog.dart';
-
-/// 分组标题行的高度，也是拖分组时的行高。
-///
-/// 和 `AppNumber.widgetHeight` 对齐：`TvFolderHeader` 不再自己写死高度，撑满
-/// 这个值，标题条上下就不会多出一条缝。
-const double _groupHeaderHeight = AppNumber.widgetHeight;
 
 /// 影视模式的内容区：视频按「剧集 / 番剧 / 电影 / 其他」分组摆开。
 ///
@@ -51,7 +46,7 @@ class TVContent extends ConsumerWidget {
       // 那样高度无界会退化成一次性构建的 Column，上千条视频会卡。
       child: DragExpansionList(
         controller: controller,
-        padding: const EdgeInsets.only(
+        padding: const .only(
           right: AppNumber.padding,
           bottom: AppNumber.padding,
         ),
@@ -70,11 +65,9 @@ class TVContent extends ConsumerWidget {
   DragExpansionStyle _style(BuildContext context, bool isGrid) {
     return DragExpansionStyle(
       radius: AppNumber.radius,
-      folderHeight: _groupHeaderHeight,
+      folderHeight: AppNumber.widgetHeight,
       fileHeight: AppNumber.topHeight,
-      viewMode: isGrid
-          ? DragExpansionViewMode.grid
-          : DragExpansionViewMode.list,
+      viewMode: isGrid ? .grid : .list,
       gridMaxCellWidth: AppNumber.gridCellWidth,
       gridMainAxisExtent: AppNumber.gridCellWidth * 6 / 5,
       gridMainAxisSpacing: AppNumber.spaceSmall,
@@ -85,17 +78,12 @@ class TVContent extends ConsumerWidget {
       // 默认文件占位是全透明的，拖起来像「没让位」；给一块空白底：不叠
       // 主题色，就是条目让开后露出来的那一片（亮色纯白、暗色取 surface），
       // 既看得出「这里空了一格」，又不会被误认成选中态。
-      placeholderBuilder: (BuildContext context) {
-        final ThemeData theme = Theme.of(context);
-        return Container(
-          decoration: BoxDecoration(
-            color: theme.brightness == Brightness.light
-                ? Colors.white
-                : theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(AppNumber.radius),
-          ),
-        );
-      },
+      placeholderBuilder: (context) => Container(
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          borderRadius: .circular(AppNumber.radius),
+        ),
+      ),
       // 条目自带左右内边距，缩进交给它自己，组件别再往里挤。
       indent: 0,
       // 标题条要满宽（一条底色块），左右留白由 `TvFolderHeader` 自己管：
@@ -119,37 +107,42 @@ class TVContent extends ConsumerWidget {
       id: group.id,
       // 一进来就摊开：用户是来核对「分对了没有」的，全折起来等于没分。
       initiallyExpanded: true,
-      builder: (BuildContext context) => TvFolderHeader(
+      builder: (context) => TvFolderHeader(
         group: group,
         onRename: () => showTvRenameDialog(
           context,
           group,
-          (String name) =>
-              ref.read(tvGroupLayoutProvider.notifier).rename(group.id, name),
+          (String name, TVKind kind) => ref
+              .read(tvGroupLayoutProvider.notifier)
+              .update(
+                group.id,
+                name,
+                kind,
+                TVGroup.fromId(group.id)?.kind ?? group.kind,
+              ),
         ),
       ),
       files: <DragExpansionFile>[
         for (final TVEpisode episode in group.episodes)
           DragExpansionFile(
             id: episode.file.id,
-            builder:
-                (BuildContext context, DragExpansionFileSelection selection) {
-                  final int? index = indexById[episode.file.id];
-                  return TvItem(
-                    file: episode.file,
-                    selection: selection,
-                    isGrid: isGrid,
-                    onSecondaryTap: index == null
-                        ? (Offset _) {}
-                        : (Offset position) => showRightContextMenu(
-                            context,
-                            ref,
-                            position,
-                            index,
-                            files,
-                          ),
-                  );
-                },
+            builder: (context, selection) {
+              final int? index = indexById[episode.file.id];
+              return TvItem(
+                file: episode.file,
+                selection: selection,
+                isGrid: isGrid,
+                onSecondaryTap: index == null
+                    ? (Offset _) {}
+                    : (Offset position) => showRightContextMenu(
+                        context,
+                        ref,
+                        position,
+                        index,
+                        files,
+                      ),
+              );
+            },
           ),
       ],
     );

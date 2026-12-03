@@ -16,6 +16,7 @@ import 'package:once_power/provider/value.dart';
 import 'advance.dart';
 import 'csv.dart';
 import 'normal.dart';
+import 'tv.dart';
 
 /// 重算新名称。扫描结束、参数变化、切换功能页之后都要跑一次。
 void updateName(WidgetRef ref) =>
@@ -28,6 +29,12 @@ void updateNameBy(ProviderContainer container) {
   // 否则后续参数变化会把 CSV 重算结果覆盖成普通规则的结果。
   if (container.read(cSVDataProvider).isNotEmpty) {
     cSVUpdateNameBy(container);
+    return;
+  }
+  // 影视模式有自己的一套取名规则（剧名 + 集数 + 集名 / 电影名 + 年份），
+  // 不走下面的替换 / 保留 / 高级规则。
+  if (container.read(isTVModeProvider)) {
+    tvUpdateNameBy(container);
     return;
   }
   switch (container.read(currentModeProvider)) {

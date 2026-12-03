@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/widget/base/icon.dart';
 
@@ -27,13 +28,14 @@ class TvFolderHeader extends StatelessWidget {
     // 条往里推，条内的图标 / 文字相对棕色边还是贴着的。
     return Container(
       padding: const .symmetric(horizontal: 6.0),
-      decoration: BoxDecoration(
-        // color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppNumber.radius),
-      ),
+      decoration: BoxDecoration(borderRadius: .circular(AppNumber.radius)),
       child: Row(
         children: <Widget>[
-          Icon(_kindIcon(group.kind), size: 18, color: scheme.onSurfaceVariant),
+          BaseIcon(
+            svg: group.kind.icon,
+            size: 20.0,
+            color: scheme.onSurfaceVariant,
+          ),
           const SizedBox(width: AppNumber.spaceMedium),
           Expanded(
             child: Text(
@@ -46,7 +48,7 @@ class TvFolderHeader extends StatelessWidget {
           // 不加 tooltip：图标本身已经够明确，悬停提示会挡住下面那一行。
           ClickIcon(
             icon: Icons.edit_outlined,
-            iconSize: 18,
+            iconSize: 18.0,
             size: 24.0,
             onPressed: onRename,
           ),
@@ -56,11 +58,3 @@ class TvFolderHeader extends StatelessWidget {
     );
   }
 }
-
-/// 分组图标：一眼分出这是剧、番、电影还是没认出来的。
-IconData _kindIcon(TVKind kind) => switch (kind) {
-  TVKind.series => Icons.live_tv_rounded,
-  TVKind.anime => Icons.animation,
-  TVKind.movie => Icons.movie_creation_outlined,
-  TVKind.other => Icons.video_file_outlined,
-};
