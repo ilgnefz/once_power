@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_dropdown/flutter_dropdown.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/tv_info.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/widget/action/input.dart';
@@ -92,6 +93,7 @@ class _TVKeyViewState extends State<TVKeyView> {
     final ThemeData theme = Theme.of(context);
     return SettingCard(
       title: context.tr(AppL10n.tvInfoTitle),
+      spacing: 0.0,
       children: [
         SettingMenu<TVInfoSource>.dropdown(
           label: context.tr(AppL10n.tvInfoSource),
@@ -102,6 +104,7 @@ class _TVKeyViewState extends State<TVKeyView> {
           }).toList(),
           onChanged: _onSourceChanged,
         ),
+        const SizedBox(height: AppNumber.spaceMedium),
         SettingMenu(
           label: context.tr(AppL10n.tvInfoKeyLabel),
           action: SizedBox(
@@ -122,13 +125,14 @@ class _TVKeyViewState extends State<TVKeyView> {
             ),
           ),
         ),
+        const SizedBox(height: AppNumber.spaceMedium),
         // OMDb 只返回英文，语言偏好对它无效：与其给个填了也不生效的框，
         // 不如直接说明。
         if (_source.supportsLanguage)
           SettingMenu(
             label: context.tr(AppL10n.tvInfoLanguage),
             action: SizedBox(
-              width: 320.0,
+              width: 120.0,
               child: EasyInput(
                 value: _language,
                 hintText: context.tr(AppL10n.tvInfoLanguageHint),
@@ -143,6 +147,7 @@ class _TVKeyViewState extends State<TVKeyView> {
             fontSize: 13,
             color: theme.hintColor,
           ),
+        const SizedBox(height: AppNumber.spaceMedium),
         BaseText(
           context.tr(AppL10n.tvInfoDesc),
           maxLines: null,

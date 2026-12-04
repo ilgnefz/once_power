@@ -16,6 +16,7 @@ import 'package:once_power/provider/address.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/dialog.dart';
+import 'package:once_power/widget/base/frosted_dialog.dart';
 import 'package:once_power/widget/base/icon.dart';
 import 'package:once_power/widget/base/text.dart';
 import 'package:once_power/widget/setting/card.dart';
@@ -161,6 +162,7 @@ class _MapKeyViewState extends ConsumerState<MapKeyView> {
     final ThemeData theme = Theme.of(context);
     return SettingCard(
       title: context.tr(AppL10n.apiKey),
+      spacing: 0.0,
       children: [
         SettingMenu<MapService>.dropdown(
           label: context.tr(AppL10n.mapProvider),
@@ -171,6 +173,7 @@ class _MapKeyViewState extends ConsumerState<MapKeyView> {
           }).toList(),
           onChanged: _onServiceChanged,
         ),
+        const SizedBox(height: AppNumber.spaceMedium),
         if (service.requiresKey)
           SettingMenu(
             label: context.tr(AppL10n.mapKeyLabel),
@@ -200,6 +203,7 @@ class _MapKeyViewState extends ConsumerState<MapKeyView> {
             fontSize: 13,
             color: theme.hintColor,
           ),
+        const SizedBox(height: AppNumber.spaceMedium),
         BaseText(
           context.tr(AppL10n.mapDesc),
           maxLines: null,
@@ -207,7 +211,7 @@ class _MapKeyViewState extends ConsumerState<MapKeyView> {
           color: theme.hintColor,
         ),
         Row(
-          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisAlignment: .end,
           spacing: AppNumber.space,
           children: [
             if (service.keyUrl != null)
@@ -246,7 +250,7 @@ Future<bool> showKeyMissingTip(
   required String title,
   required String body,
 }) async {
-  final bool? go = await showDialog<bool>(
+  final bool? go = await showFrostedCompactDialog<bool>(
     context: context,
     builder: (BuildContext _) => _KeyMissingTipDialog(title: title, body: body),
   );

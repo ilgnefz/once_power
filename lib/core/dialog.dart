@@ -17,10 +17,14 @@ import 'package:once_power/view/content/group/rule.dart';
 import 'package:once_power/view/content/top/filter_detail.dart';
 import 'package:once_power/view/bottom/export_file.dart';
 import 'package:once_power/view/content/top/rule_filter.dart';
+import 'package:once_power/view/setting/log_preview.dart';
 import 'package:once_power/view/setting/setting.dart';
+import 'package:once_power/widget/base/frosted_dialog.dart';
+
+import 'log.dart';
 
 void showAdvanceView(BuildContext context, PresetAction action) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => AdvanceActionDialog(action),
   );
@@ -28,7 +32,7 @@ void showAdvanceView(BuildContext context, PresetAction action) {
 
 /// 编辑一条已有菜单：按它的类型打开对应弹窗，确认后原地更新。
 void showAdvanceEditView(BuildContext context, AdvanceMenuModel menu) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => AdvanceActionDialog(switch (menu) {
       AdvanceMenuDelete() => PresetAction.delete,
@@ -40,35 +44,35 @@ void showAdvanceEditView(BuildContext context, AdvanceMenuModel menu) {
 
 /// 保存当前指令为预设；传 [preset] 则是重命名它。
 void showPresetSaveView(BuildContext context, [AdvancePreset? preset]) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => SavePresetView(preset: preset),
   );
 }
 
 void showPresetImportView(BuildContext context) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => const PresetImportView(),
   );
 }
 
 void showPresetExportView(BuildContext context) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => const PresetExportView(),
   );
 }
 
 void showOrganizeGroupView(BuildContext context) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => OrganizeGroupDialog(),
   );
 }
 
 void showOrganizeTypeView(BuildContext context) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => OrganizeTypeDialog(),
   );
@@ -76,7 +80,7 @@ void showOrganizeTypeView(BuildContext context) {
 
 /// 编辑组：给 [ids] 这批条目选 / 新建一个组。
 void showGroupEditView(BuildContext context, List<String> ids) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => EditGroupDialog(ids: ids),
   );
@@ -84,7 +88,7 @@ void showGroupEditView(BuildContext context, List<String> ids) {
 
 /// 条件分组：按字段条件给已勾选的文件设组。
 void showRuleGroupView(BuildContext context, FileInfo file) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => RuleGroupDialog(file: file),
   );
@@ -92,7 +96,7 @@ void showRuleGroupView(BuildContext context, FileInfo file) {
 
 /// 自动分组（按日期）：弹窗把选项带回来，调用方再动手分组。
 Future<DateGroupInfo?> showAutoGroupView(BuildContext context) =>
-    showDialog<DateGroupInfo>(
+    showFrostedDialog<DateGroupInfo>(
       context: context,
       builder: (BuildContext _) => const AutoGroupDialog(),
     );
@@ -118,7 +122,7 @@ void showPreviewView(BuildContext context, String path) {
 
 /// 按扩展名 / 按文件夹筛选的面板。
 void showFilterDetailView(BuildContext context, {bool isFolder = false}) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => FilterDetailDialog(isFolder: isFolder),
   );
@@ -126,15 +130,18 @@ void showFilterDetailView(BuildContext context, {bool isFolder = false}) {
 
 /// 条件过滤：按字段规则移除 / 勾选 / 取消勾选。
 void showFilterRuleView(BuildContext context) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => const FilterRuleDialog(),
   );
 }
 
 /// 设置弹窗。[tab] 指定打开时落在哪一页，不传就是第一页。
+///
+/// 本文件里的弹窗统一走 [showFrostedDialog]（磨砂背景 + 缩放上浮），小确认框
+/// 用 [showFrostedCompactDialog] 的轻参数。
 void showSettingView(BuildContext context, {SettingType? tab}) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => SettingView(tab: tab),
   );
@@ -142,8 +149,21 @@ void showSettingView(BuildContext context, {SettingType? tab}) {
 
 /// 导出文件名：文件名输入 + CSV/TXT + 带扩展名。
 void showExportMenu(BuildContext context) {
-  showDialog(
+  showFrostedDialog(
     context: context,
     builder: (BuildContext _) => const ExportFileView(),
+  );
+}
+
+void showLogPreview(
+  BuildContext context,
+  List<RenameLog> logs,
+  RenameLog selected, {
+  required void Function(RenameLog log) onRestore,
+}) {
+  showFrostedDialog<void>(
+    context: context,
+    builder: (_) =>
+        LogPreviewDialog(logs: logs, initial: selected, onRestore: onRestore),
   );
 }

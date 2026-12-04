@@ -5,6 +5,7 @@ import 'package:once_power/constant/number.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/dialog.dart';
+import 'package:once_power/widget/base/frosted_dialog.dart';
 import 'package:once_power/widget/base/text.dart';
 
 /// 点分组行尾的搜索图标：自己填个片名重查一次。
@@ -16,7 +17,7 @@ Future<void> showTvSearchDialog(
   BuildContext context,
   TVGroup group,
   void Function(String title) onSearch,
-) => showDialog<void>(
+) => showFrostedCompactDialog<void>(
   context: context,
   builder: (BuildContext dialogContext) => _TvSearchDialog(
     title: dialogContext.tr(AppL10n.tvSearchTitle),

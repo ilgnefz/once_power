@@ -2,12 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/view/setting/general.dart';
-import 'package:once_power/view/setting/key.dart';
+import 'package:once_power/view/setting/map.dart';
 import 'package:once_power/view/setting/log.dart';
 import 'package:once_power/view/setting/other.dart';
 import 'package:once_power/view/setting/rule.dart';
 import 'package:once_power/view/setting/shortcut.dart';
-import 'package:once_power/view/setting/tv_key.dart';
+import 'package:once_power/view/setting/tv.dart';
 import 'package:once_power/view/setting/appearance.dart';
 
 enum ThemeType { light, dark, system }

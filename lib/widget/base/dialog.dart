@@ -15,6 +15,18 @@ class const BaseDialog({
   @override
   Widget build(BuildContext context) {
     ThemeData theme = Theme.of(context);
+    final Color card = theme.scaffoldBackgroundColor;
+    // 按卡片自己的亮度判断，而不是 theme.brightness：项目允许自定义背景，
+    // 「暗色主题 + 浅色底」时跟着主题走会画出过重的深色投影。
+    final bool dark =
+        ThemeData.estimateBrightnessForColor(card) == Brightness.dark;
+    final BorderRadius radius = .circular(AppNumber.radius);
+    // 卡片和页面背景是同一个颜色（都是 scaffoldBackgroundColor），背景再一模糊
+    // 两者就完全糊在一起了。阴影负责「浮起来」，1px 描边负责在阴影很淡的
+    // 极端配色下也留一条边界。
+    final Color edge = dark
+        ? Colors.white.withValues(alpha: 0.12)
+        : Colors.black.withValues(alpha: 0.06);
     return UnconstrainedBox(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -26,12 +38,34 @@ class const BaseDialog({
           minWidth: minWidth ?? width,
           maxWidth: maxWidth ?? width,
         ).normalize(),
-        child: Material(
-          borderRadius: .circular(AppNumber.radius),
-          color: theme.scaffoldBackgroundColor,
-          child: ClipRRect(
-            borderRadius: .circular(AppNumber.radius),
-            child: child,
+        child: DecoratedBox(
+          // 两层阴影：小半径贴边出「厚度」，大半径铺开做「高度」。
+          // 不用 Material.elevation —— 它画的是 M3 那套偏硬的多层投影，
+          // 在浅色页面上一眼能看出边缘有台阶。
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? 0.45 : 0.13),
+                blurRadius: 30,
+                spreadRadius: 2,
+                offset: const Offset(0, 10),
+              ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? 0.30 : 0.06),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Material(
+            // 有 shape 时不能再传 borderRadius（Material 里二者互斥）。
+            shape: RoundedRectangleBorder(
+              borderRadius: radius,
+              side: BorderSide(color: edge),
+            ),
+            color: theme.scaffoldBackgroundColor,
+            child: ClipRRect(borderRadius: radius, child: child),
           ),
         ),
       ),

@@ -7,6 +7,7 @@ import 'package:once_power/core/tv_mix.dart';
 import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/dialog.dart';
+import 'package:once_power/widget/base/frosted_dialog.dart';
 import 'package:once_power/widget/base/text.dart';
 import 'package:once_power/widget/setting/menu.dart';
 
@@ -18,7 +19,7 @@ Future<void> showTvSplitDialog(
   BuildContext context,
   TVMixHint hint,
   void Function(String title, int perSeason, TVKind kind) onConfirm,
-) => showDialog<void>(
+) => showFrostedCompactDialog<void>(
   context: context,
   builder: (_) => _TvSplitDialog(hint: hint, onConfirm: onConfirm),
 );
@@ -112,7 +113,7 @@ class _TvSplitDialogState extends State<_TvSplitDialog> {
           SettingMenu<TVKind>.dropdown(
             label: context.tr(AppL10n.tvKind),
             value: _kind,
-            width: 160,
+            width: 168,
             items: TVKind.values.map((TVKind kind) {
               return TextDropdownItem<TVKind>(kind, label: kind.label);
             }).toList(),

@@ -238,10 +238,9 @@ class _FolderRow extends ConsumerWidget {
             ),
           ),
           ClickIcon(
-            tip: context.tr(AppL10n.filterCopy),
             icon: Icons.content_copy_rounded,
-            iconSize: 14,
-            size: 24,
+            iconSize: 16.0,
+            size: 24.0,
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: folder));
               // 复制本身不会失败，但 await 之后要确认还挂在树上再发通知。

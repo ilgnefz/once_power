@@ -13,7 +13,7 @@ import 'package:once_power/enmu/tv_info.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/provider/tv.dart';
 import 'package:once_power/provider/tv_info.dart';
-import 'package:once_power/view/setting/key.dart';
+import 'package:once_power/view/setting/map.dart';
 import 'package:once_power/widget/base/button.dart';
 
 /// 侧边栏的「获取」按钮：每个认得出片名的分组各查一次。

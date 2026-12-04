@@ -7,6 +7,7 @@ import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/dialog.dart';
+import 'package:once_power/widget/base/frosted_dialog.dart';
 import 'package:once_power/widget/base/text.dart';
 import 'package:once_power/widget/setting/menu.dart';
 
@@ -51,7 +52,7 @@ Future<void> _showTvNameDialog(
   required TVKind initialKind,
   required bool requireName,
   required void Function(String name, TVKind kind) onSave,
-}) => showDialog<void>(
+}) => showFrostedCompactDialog<void>(
   context: context,
   builder: (BuildContext dialogContext) => _TvNameDialog(
     title: dialogContext.tr(titleKey),

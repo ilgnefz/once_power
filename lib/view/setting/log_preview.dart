@@ -18,21 +18,10 @@ import 'package:once_power/widget/base/text.dart';
 ///
 /// 标题就是日志名称 —— 它本身就是那个下拉框的触发器，点开可以跳到别的日志，
 /// 不用关掉再点一次。底部的「恢复」和列表里的恢复是同一套逻辑，从外面传进来。
-void showLogPreview(
-  BuildContext context,
-  List<RenameLog> logs,
-  RenameLog selected, {
-  required void Function(RenameLog log) onRestore,
-}) {
-  showDialog<void>(
-    context: context,
-    builder: (BuildContext _) =>
-        _LogPreviewDialog(logs: logs, initial: selected, onRestore: onRestore),
-  );
-}
 
-class _LogPreviewDialog extends StatefulWidget {
-  const _LogPreviewDialog({
+class LogPreviewDialog extends StatefulWidget {
+  const LogPreviewDialog({
+    super.key,
     required this.logs,
     required this.initial,
     required this.onRestore,
@@ -43,17 +32,16 @@ class _LogPreviewDialog extends StatefulWidget {
   final void Function(RenameLog log) onRestore;
 
   @override
-  State<_LogPreviewDialog> createState() => _LogPreviewDialogState();
+  State<LogPreviewDialog> createState() => _LogPreviewDialogState();
 }
 
-class _LogPreviewDialogState extends State<_LogPreviewDialog> {
+class _LogPreviewDialogState extends State<LogPreviewDialog> {
   /// 时间定宽，两条路径各吃一半剩余宽度。
-  static const Map<int, TableColumnWidth> _columns =
-      <int, TableColumnWidth>{
-        0: FixedColumnWidth(160),
-        1: FlexColumnWidth(),
-        2: FlexColumnWidth(),
-      };
+  static const Map<int, TableColumnWidth> _columns = <int, TableColumnWidth>{
+    0: FixedColumnWidth(160),
+    1: FlexColumnWidth(),
+    2: FlexColumnWidth(),
+  };
 
   static const EdgeInsets _padHead = EdgeInsets.only(
     left: AppNumber.padding,
@@ -102,7 +90,7 @@ class _LogPreviewDialogState extends State<_LogPreviewDialog> {
     final Color line = context.tableLine;
     // 预览要看完整路径，比设置页的弹窗宽一截；窗口被拖窄时跟着收，别溢出。
     final double width = math.min(
-      860.0,
+      MediaQuery.sizeOf(context).width * .8,
       MediaQuery.sizeOf(context).width - 80.0,
     );
     return BaseDialog(
@@ -222,11 +210,7 @@ class _LogPreviewDialogState extends State<_LogPreviewDialog> {
         TableRow(
           children: [
             _cell(
-              BaseText(
-                context.tr(AppL10n.logTime),
-                fontSize: 13,
-                color: color,
-              ),
+              BaseText(context.tr(AppL10n.logTime), fontSize: 13, color: color),
               padding: _padHead,
             ),
             _cell(

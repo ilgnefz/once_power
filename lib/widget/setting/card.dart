@@ -5,6 +5,7 @@ import 'package:once_power/widget/base/text.dart';
 class const SettingCard({
   super.key,
   required final String title,
+  final double? spacing,
   required final List<Widget> children,
 }) extends StatelessWidget {
   @override
@@ -14,7 +15,7 @@ class const SettingCard({
       child: Column(
         mainAxisSize: .min,
         crossAxisAlignment: .start,
-        spacing: AppNumber.spaceMedium,
+        spacing: spacing ?? AppNumber.spaceMedium,
         children: [
           BaseText(title, style: Theme.of(context).textTheme.titleMedium),
           ...children,
