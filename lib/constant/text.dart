@@ -16,7 +16,7 @@ class AppText {
   // 高德控制台的 Key 管理页：申请 / 查看「Web 服务」类型的 Key。
   static const String amapKeyUrl = 'https://console.amap.com/dev/key/app';
   // 腾讯位置服务的逆地址解析：location=纬度,经度（和高德反着来），
-  // 海外坐标也走这一个接口，见 core/address.dart。
+  // 海外坐标也走这一个接口，见 network/address_url.dart。
   static const String tencentGeocoderUrl =
       'https://apis.map.qq.com/ws/geocoder/v1';
   static const String tencentKeyUrl =
@@ -51,6 +51,12 @@ class AppText {
   static const String tmdbTvPath = '/3/tv';
   static const String tmdbPosterUrl = 'https://image.tmdb.org/t/p/w92';
   static const String tmdbKeyUrl = 'https://www.themoviedb.org/settings/api';
+
+  // OMDb（影视资料）：按片名搜（`s=`）或用 IMDb id 查详情（`i=`），Key 走
+  // `apikey` 查询参数。免费 key 1000 次/天，季集列表（`Season=`）免费可用，
+  // 只有海报 API 需要 Patreon。
+  static const String omdbHost = 'www.omdbapi.com';
+  static const String omdbKeyUrl = 'https://www.omdbapi.com/apikey.aspx';
   static const String licenseUrl =
       'https://github.com/ilgnefz/once_power?tab=GPL-3.0-1-ov-file';
 }

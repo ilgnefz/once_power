@@ -65,6 +65,9 @@ void reorderTv(WidgetRef ref, List<DragExpansionFolder> next) {
           moved: moved,
           kept: kept,
           renamed: prev.renamed,
+          // 手动指定过的类型要一起带过去，否则拖一下分组，之前把「其他视频」
+          // 改成剧集 / 电影的结果就没了。
+          kinds: prev.kinds,
         ),
       );
 

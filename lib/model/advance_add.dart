@@ -1,38 +1,26 @@
 part of 'advance.dart';
 
 /// 「添加」菜单：在名字里插入一段内容。
-class AdvanceMenuAdd extends AdvanceMenuModel {
-  const AdvanceMenuAdd({
-    required super.id,
-    required super.checked,
-    required super.group,
-    required this.mode,
-    required this.value,
-    required this.date,
-    required this.meta,
-    required this.index,
-    required this.randomLength,
-    required this.randomValue,
-    required this.position,
-    required this.positionIndex,
-  });
-
-  final AddMode mode;
+class const AdvanceMenuAdd({
+  required super.id,
+  required super.checked,
+  required super.group,
+  required final AddMode mode,
 
   /// [AddMode.enter] 时插入的固定文本。
-  final String value;
-  final AdvanceDate date;
-  final AdvanceMetaData meta;
-  final AdvanceIndex index;
-  final int randomLength;
+  required final String value,
+  required final AdvanceDate date,
+  required final AdvanceMetaData meta,
+  required final AdvanceIndex index,
+  required final int randomLength,
 
   /// 随机字符的来源：`a-z` / `A-Z` / `0-9` 这类区间，或自定义字符本身。
-  final List<String> randomValue;
-  final AddPosition position;
+  required final List<String> randomValue,
+  required final AddPosition position,
 
   /// 从名字的哪一端数第几个字符处插入（1 起）。
-  final int positionIndex;
-
+  required final int positionIndex,
+}) extends AdvanceMenuModel {
   @override
   AdvanceType get type => AdvanceType.add;
 
@@ -97,25 +85,16 @@ class AdvanceMenuAdd extends AdvanceMenuModel {
 }
 
 /// 日期片段的拼装方式。
-class AdvanceDate {
-  const AdvanceDate({
-    this.type = DateType.created,
-    this.dateStyle = DateStyle.none,
-    this.weekdayStyle = WeekdayStyle.hidden,
-    this.timeStyle = TimeStyle.hidden,
-    this.dateSeparate = DateSeparate.none,
-    this.separate = '',
-  });
-
-  final DateType type;
-  final DateStyle dateStyle;
-  final WeekdayStyle weekdayStyle;
-  final TimeStyle timeStyle;
-  final DateSeparate dateSeparate;
+class const AdvanceDate({
+  final DateType type = DateType.created,
+  final DateStyle dateStyle = DateStyle.none,
+  final WeekdayStyle weekdayStyle = WeekdayStyle.hidden,
+  final TimeStyle timeStyle = TimeStyle.hidden,
+  final DateSeparate dateSeparate = DateSeparate.none,
 
   /// [DateSeparate.custom] 时用的分隔符。
-  final String separate;
-
+  final String separate = '',
+}) {
   AdvanceDate copyWith({
     DateType? type,
     DateStyle? dateStyle,
@@ -152,17 +131,11 @@ class AdvanceDate {
 }
 
 /// 音视频元数据：只对带标签的文件有值，其余的取到空串。
-class AdvanceMetaData {
-  const AdvanceMetaData({
-    this.type = MetaDataType.title,
-    this.prefix = '',
-    this.suffix = '',
-  });
-
-  final MetaDataType type;
-  final String prefix;
-  final String suffix;
-
+class const AdvanceMetaData({
+  final MetaDataType type = MetaDataType.title,
+  final String prefix = '',
+  final String suffix = '',
+}) {
   AdvanceMetaData copyWith({
     MetaDataType? type,
     String? prefix,
@@ -188,26 +161,18 @@ class AdvanceMetaData {
 }
 
 /// 序号：起点、步长、位数，以及「按什么分别计数」。
-class AdvanceIndex {
-  const AdvanceIndex({
-    this.width = 1,
-    this.start = 0,
-    this.step = 1,
-    this.rule = IndexRule.none,
-    this.dateType = DateType.created,
-  });
-
+class const AdvanceIndex({
   /// 补零后的位数（UI 上的「位数」）。
-  final int width;
-  final int start;
-  final int step;
+  final int width = 1,
+  final int start = 0,
+  final int step = 1,
 
   /// 分组还是全局递增；非 [IndexRule.none] 时每组各从 [start] 数起。
-  final IndexRule rule;
+  final IndexRule rule = IndexRule.none,
 
   /// [IndexRule.date] 用哪个时间分组。
-  final DateType dateType;
-
+  final DateType dateType = DateType.created,
+}) {
   AdvanceIndex copyWith({
     int? width,
     int? start,

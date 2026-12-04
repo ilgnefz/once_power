@@ -37,7 +37,8 @@ Future<void> _saveGroups(List<String> groups) =>
 
 /// 「全部」是保留字：文件上的组名用它表示「不分组」，菜单里它表示「不限组」，
 /// 真让用户拿它当组名，这两层含义就混了。
-bool isReservedGroup(String name) => name == advanceAllGroup || name == '全部';
+bool isReservedGroup(String name) =>
+    name.toLowerCase() == advanceAllGroup || name == '全部';
 
 /// 把新组名并进存档。已经有就什么都不做。
 Future<void> saveGroupName(String name) async {
@@ -249,11 +250,11 @@ String _boundary(String value, CompareOperator operator) {
 
 /// UI 的分类枚举和 Rust 侧是两套类型，变体名一一对应，按名字翻译。
 String typeName(FileType type) => switch (type) {
-  FileType.image => ui.FileType.image.label,
-  FileType.video => ui.FileType.video.label,
-  FileType.audio => ui.FileType.audio.label,
-  FileType.document => ui.FileType.document.label,
-  FileType.archive => ui.FileType.archive.label,
-  FileType.folder => ui.FileType.folder.label,
-  FileType.other => ui.FileType.other.label,
+  FileType.image => FileType.image.label,
+  FileType.video => FileType.video.label,
+  FileType.audio => FileType.audio.label,
+  FileType.document => FileType.document.label,
+  FileType.archive => FileType.archive.label,
+  FileType.folder => FileType.folder.label,
+  FileType.other => FileType.other.label,
 };

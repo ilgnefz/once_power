@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:once_power/core/id.dart';
 import 'package:once_power/model/advance.dart';
+import 'package:once_power/src/rust/api/simple.dart';
 
 /// 预设的分享格式。
 ///

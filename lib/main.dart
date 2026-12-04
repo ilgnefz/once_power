@@ -32,6 +32,10 @@ import 'service/notification.dart';
 // TODO: 高级模式关闭透明度使用主题色高亮
 // TODO: 高级模式左侧右键菜单
 // TODO: 不同功能显示不同右键菜单
+// TODO: 右键菜单分类
+// TODO: TV mode选中再次点击不会取消状态
+// TODO: 整理模式更新文件夹
+// TODO: 提示只有剧集电影番剧可以自动匹配
 
 Future<void> main(List<String> args) async {
   await AppConfig.init(args);

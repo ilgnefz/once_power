@@ -2,8 +2,8 @@ import 'package:once_power/enmu/add.dart';
 import 'package:once_power/enmu/advance.dart';
 import 'package:once_power/enmu/date.dart';
 import 'package:once_power/enmu/delete.dart';
-import 'package:once_power/enmu/file.dart';
 import 'package:once_power/enmu/replace.dart';
+import 'package:once_power/src/rust/api/model.dart';
 
 // sealed 要求子类在同一个库内，所以三个子模型是 part 而不是独立库。
 part 'advance_add.dart';
@@ -14,17 +14,11 @@ part 'advance_replace.dart';
 const String advanceAllGroup = 'all';
 
 /// 一组菜单 + 名称。预设就是「把当前这串菜单存起来，下次一键套用」。
-class AdvancePreset {
-  const AdvancePreset({
-    required this.id,
-    required this.name,
-    required this.menus,
-  });
-
-  final String id;
-  final String name;
-  final List<AdvanceMenuModel> menus;
-
+class const AdvancePreset({
+  required final String id,
+  required final String name,
+  required final List<AdvanceMenuModel> menus,
+}) {
   AdvancePreset copyWith({
     String? id,
     String? name,
@@ -58,19 +52,13 @@ class AdvancePreset {
 /// 旧版用非 final 字段 + `dynamic value`，靠运行时强转区分删除 / 添加 / 替换；
 /// 这里改成 sealed：`switch` 能穷尽检查，`value` 的类型也交给了子类
 /// （删除 / 添加是字符串，替换是「匹配 + 修改」两项）。
-sealed class AdvanceMenuModel {
-  const AdvanceMenuModel({
-    required this.id,
-    required this.checked,
-    required this.group,
-  });
-
-  final String id;
-  final bool checked;
+sealed class const AdvanceMenuModel({
+  required final String id,
+  required final bool checked,
 
   /// 只对同组文件生效；[advanceAllGroup] 表示不限制。
-  final String group;
-
+  required final String group,
+}) {
   AdvanceType get type;
 
   bool matchesGroup(String fileGroup) =>
@@ -95,21 +83,13 @@ sealed class AdvanceMenuModel {
 }
 
 /// 「删 / 替换第几个匹配」的附加条件：删除和替换共用。
-class AdvanceMatch {
-  const AdvanceMatch({
-    this.content = MatchContent.number,
-    this.contentIndex = 1,
-    this.position = MatchPosition.self,
-    this.frontIndex = 1,
-    this.behindIndex = 1,
-  });
-
-  final MatchContent content;
-  final int contentIndex;
-  final MatchPosition position;
-  final int frontIndex;
-  final int behindIndex;
-
+class const AdvanceMatch({
+  final MatchContent content = MatchContent.number,
+  final int contentIndex = 1,
+  final MatchPosition position = MatchPosition.self,
+  final int frontIndex = 1,
+  final int behindIndex = 1,
+}) {
   AdvanceMatch copyWith({
     MatchContent? content,
     int? contentIndex,

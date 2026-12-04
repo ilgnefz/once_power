@@ -6,7 +6,7 @@ use rexif::ExifTag;
 use crate::api::{
     av::parse_capture,
     gps,
-    log::write_error,
+    log::{append_log, LogLevel},
     model::{PhotoMetaInfo, VisualInfo},
 };
 
@@ -40,7 +40,10 @@ pub fn read_image_cover(path: &str, max_width: u32) -> Vec<u8> {
     match build_cover(path, max_width.max(1)) {
         Ok(bytes) => bytes,
         Err(why) => {
-            write_error(&format!("Failed to build cover for {}: {why}", path));
+            append_log(
+                LogLevel::Error,
+                format!("Failed to build cover for {}: {why}", path),
+            );
             Vec::new()
         }
     }
@@ -63,9 +66,8 @@ fn build_cover(path: &str, max_width: u32) -> anyhow::Result<Vec<u8>> {
 
     let image = if image.width() > max_width {
         // 按比例算高，避免 resize 时把长图压扁。
-        let height = (u64::from(image.height()) * u64::from(max_width)
-            / u64::from(image.width()))
-        .max(1) as u32;
+        let height = (u64::from(image.height()) * u64::from(max_width) / u64::from(image.width()))
+            .max(1) as u32;
         image.resize(max_width, height, image::imageops::FilterType::Triangle)
     } else {
         image
@@ -84,7 +86,10 @@ fn read_image_size(p: &str) -> VisualInfo {
             visual.width = size.width as u32;
             visual.height = size.height as u32;
         }
-        Err(why) => write_error(&format!("Error getting dimensions for {}: {:?}", p, why)),
+        Err(why) => append_log(
+            LogLevel::Error,
+            format!("Error getting dimensions for {}: {:?}", p, why),
+        ),
     }
     visual
 }
@@ -139,10 +144,10 @@ pub fn read_photo_meta(p: &str) -> (Option<VisualInfo>, PhotoMetaInfo) {
                     info.gcj_latitude = Some(gcj02.latitude);
                     info.gcj_longitude = Some(gcj02.longitude);
                 }
-                None => write_error(&format!(
-                    "Invalid GPS coordinates in {}: lat={}, lon={}",
-                    p, lat, lon
-                )),
+                None => append_log(
+                    LogLevel::Error,
+                    format!("Invalid GPS coordinates in {}: lat={}, lon={}", p, lat, lon),
+                ),
             }
         }
     }

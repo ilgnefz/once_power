@@ -23,8 +23,11 @@ class TVInfoState {
     this.loading = false,
     this.fetched = false,
     this.error,
+    this.detailError,
     this.items = const <TVInfo>[],
     this.selected = 0,
+    this.fallback,
+    this.query,
   });
 
   final bool loading;
@@ -33,10 +36,25 @@ class TVInfoState {
   final bool fetched;
 
   final String? error;
+
+  /// 候选有了、但每集标题没取到时的原因（HTTP 404 / 超时 / 限流）。
+  ///
+  /// 和 [error] 分开：候选还在、还能选，只是新名字里少了每集标题。不显示出来
+  /// 的话用户只看到「怎么没集名」，完全无从下手。
+  final String? detailError;
   final List<TVInfo> items;
 
   /// 选中的是第几条，默认 0 = 第一条（来源的相关度排序已经把最可能的放前面）。
   final int selected;
+
+  /// 电影原名没结果、拆掉尾号重试时的说明；列表据此提示用户自己挑第几部。
+  final ({String original, String title, int part})? fallback;
+
+  /// 这一批候选是用什么词搜出来的——只有用户手动搜过才有值。
+  ///
+  /// 自动查询走的是分组解析出来的片名，界面上不用再提示一遍；手动搜过之后
+  /// 候选和组名对不上，得让用户知道现在看的是「按 xx 搜」的结果。
+  final String? query;
 
   /// 此刻选中的那一条；没查 / 没结果 / 下标越界都是 null。
   TVInfo? get current =>
@@ -52,6 +70,9 @@ class TVInfoState {
 class TvInfoGroups extends _$TvInfoGroups {
   /// 同一个「来源|语言|类型|id|季」的详情只补一次，避免连点几下重复请求。
   final Set<String> _detailInFlight = <String>{};
+
+  /// 缓存里的详情是「有资料但没集名」的，已经补过一次就别再来回请求。
+  final Set<String> _detailRetried = <String>{};
 
   @override
   Map<String, TVInfoState> build() {
@@ -77,7 +98,7 @@ class TvInfoGroups extends _$TvInfoGroups {
     if (targets.isEmpty) return;
 
     final String? key = tvInfoKey();
-    final TVInfoLanguage language = currentTVInfoLanguage();
+    final String language = currentTVInfoLanguage();
     final Map<String, List<TVInfo>> cached = <String, List<TVInfo>>{};
 
     for (final TVGroup group in targets) {
@@ -114,7 +135,14 @@ class TvInfoGroups extends _$TvInfoGroups {
       );
       if (result.isOk) {
         await writeTVInfoCache(group, result.items, language: language);
-        _write(group.id, TVInfoState(fetched: true, items: result.items));
+        _write(
+          group.id,
+          TVInfoState(
+            fetched: true,
+            items: result.items,
+            fallback: result.fallback,
+          ),
+        );
         if (result.items.isNotEmpty) {
           await _ensureDetail(group, result.items.first);
         }
@@ -137,6 +165,8 @@ class TvInfoGroups extends _$TvInfoGroups {
         error: current.error,
         items: current.items,
         selected: index,
+        fallback: current.fallback,
+        query: current.query,
       ),
     );
     // 换选中的是一部剧时，顺手把它的季详情补进缓存。用当前分组而不是从 id
@@ -149,48 +179,168 @@ class TvInfoGroups extends _$TvInfoGroups {
     if (ref.read(isTVModeProvider)) updateNameBy(ref.container);
   }
 
-  /// 选中的候选没有详情缓存时才补一次请求；电影不发请求。
-  Future<void> _ensureDetail(TVGroup group, TVInfo candidate) async {
-    final TmdbMedia? media = group.kind.tmdbMedia;
-    if (media == null) return;
-    final TVInfoLanguage lang = currentTVInfoLanguage();
-    if (readTVInfoDetail(
-          candidate.id,
-          group.kind,
-          group.season,
-          language: lang,
-        ) !=
-        null) {
+  /// 用户自己填词重搜这一组：候选整体换成这次的结果。
+  ///
+  /// 和 [fetchAll] 只差搜索词——它用分组解析出来的片名，这里用用户输入的。
+  /// 结果照常写进这个分组的缓存：用户既然指定了这个词，下次点「获取」就该
+  /// 继续看到这一份，而不是被改回解析名再搜一遍。
+  ///
+  /// 失败时把上一轮的候选留着：搜错了字不该把已经挑好的结果抹掉。
+  Future<void> search(String groupId, String title) async {
+    final String query = title.trim();
+    if (query.isEmpty) return;
+    TVGroup? target;
+    for (final TVGroup group in ref.read(tvGroupsProvider)) {
+      if (group.id != groupId) continue;
+      target = group;
+      break;
+    }
+    final TVGroup? group = target;
+    if (group == null) return;
+
+    final TVInfoState prev = stateOf(groupId);
+    // 先标成查询中并保留旧候选：界面上立刻有反馈，不用等请求回来。
+    _write(
+      groupId,
+      TVInfoState(
+        loading: true,
+        fetched: true,
+        items: prev.items,
+        selected: prev.selected,
+        query: query,
+      ),
+    );
+
+    final String? key = tvInfoKey();
+    final String language = currentTVInfoLanguage();
+    if (key == null) {
+      _write(
+        groupId,
+        TVInfoState(
+          fetched: true,
+          error: 'NO_KEY',
+          items: prev.items,
+          selected: prev.selected,
+          query: query,
+        ),
+      );
       return;
     }
+
+    final TVInfoSearch result = await searchTVInfo(
+      group,
+      key: key,
+      language: language,
+      title: query,
+    );
+    if (result.isOk) {
+      await writeTVInfoCache(group, result.items, language: language);
+      _write(
+        groupId,
+        TVInfoState(
+          fetched: true,
+          items: result.items,
+          fallback: result.fallback,
+          query: query,
+        ),
+      );
+      if (result.items.isNotEmpty) {
+        await _ensureDetail(group, result.items.first);
+      }
+    } else {
+      _write(
+        groupId,
+        TVInfoState(
+          fetched: true,
+          error: result.error,
+          items: prev.items,
+          selected: prev.selected,
+          query: query,
+        ),
+      );
+    }
+    if (ref.read(isTVModeProvider)) updateNameBy(ref.container);
+  }
+
+  /// 选中的候选没有详情缓存时才补一次请求。
+  ///
+  /// 需不需要请求由各后端决定：TMDB 电影直接用候选、不发请求；OMDb 电影要
+  /// 多查一次才有简介。所以这里不替它们判断 Key，传下去让后端处理。
+  Future<void> _ensureDetail(TVGroup group, TVInfo candidate) async {
+    if (group.kind == TVKind.other) return;
+    final String lang = currentTVInfoLanguage();
     final String flightKey = tvInfoDetailCacheKey(
       candidate.id,
       group.kind,
       group.season,
       language: lang,
     );
+    final TVInfoDetail? cached = readTVInfoDetail(
+      candidate.id,
+      group.kind,
+      group.season,
+      language: lang,
+    );
+    // 缓存命中有两种：正常的直接返回；剧集却一条集名都没有的（早前的请求
+    // 拿到空季 / 老版本写下的），再补一次，补过就别再纠缠。
+    final bool missingEpisodes =
+        cached != null && cached.episodes.isEmpty && group.kind != TVKind.movie;
+    if (cached != null && !missingEpisodes) return;
+    if (missingEpisodes && _detailRetried.contains(flightKey)) return;
     if (_detailInFlight.contains(flightKey)) return;
-    final String? key = tvInfoKey();
-    if (media == TmdbMedia.tv && key == null) return;
 
     _detailInFlight.add(flightKey);
     try {
       final TVInfoDetailSearch result = await fetchTVInfoDetail(
         candidate,
-        media: media,
-        type: group.kind,
+        kind: group.kind,
         season: group.season,
-        key: key,
+        key: tvInfoKey(),
         language: lang,
       );
       if (result.isOk && result.detail != null) {
-        await writeTVInfoDetail(result.detail!, language: lang);
+        // 键按分组的季存：某季不存在时后端会退到第 1 季，详情里记的季和分组
+        // 季号就不是一回事了，按详情自己的季存会让读取端（用分组季）扑空。
+        await writeTVInfoDetail(
+          result.detail!,
+          season: group.season,
+          language: lang,
+        );
+        // 请求成功但这一季没有分集（校名成了电影、特别篇、或来源不给集名）：
+        // 也算没取到，否则用户只看到名字里缺集名却完全没有提示。
+        final bool noEpisodes =
+            result.detail!.episodes.isEmpty && group.kind != TVKind.movie;
+        _setDetailError(group.id, noEpisodes ? 'NO_EPISODES' : null);
         // 集名刚到，影视模式的新名字也要跟着刷新。
         if (ref.read(isTVModeProvider)) updateNameBy(ref.container);
+      } else {
+        // 候选还在、还能选，只是新名字里会少每集标题。把原因带给界面，
+        // 否则用户只看到「怎么没集名」。
+        _setDetailError(group.id, result.error ?? 'NO_DETAIL');
       }
     } finally {
       _detailInFlight.remove(flightKey);
+      if (missingEpisodes) _detailRetried.add(flightKey);
     }
+  }
+
+  /// 只改详情那一格错误，别把候选 / 选中项一起冲掉。
+  void _setDetailError(String groupId, String? error) {
+    final TVInfoState current = stateOf(groupId);
+    if (current.detailError == error) return;
+    _write(
+      groupId,
+      TVInfoState(
+        loading: current.loading,
+        fetched: current.fetched,
+        error: current.error,
+        detailError: error,
+        items: current.items,
+        selected: current.selected,
+        fallback: current.fallback,
+        query: current.query,
+      ),
+    );
   }
 
   /// 此刻选中项对应的完整资料（标题 / 类型 / 季 / 集 / 日期 / 年份）。

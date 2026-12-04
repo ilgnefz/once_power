@@ -231,9 +231,4 @@ extension AddPositionExtension on AddPosition {
         return tr(AppL10n.addPositionInterval);
     }
   }
-
-  bool get isBefore => this == AddPosition.front;
-  bool get isAfter => this == AddPosition.behind;
-  bool get isEnd => this == AddPosition.end;
-  bool get isInterval => this == AddPosition.interval;
 }

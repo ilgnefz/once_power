@@ -7,22 +7,16 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `ensure_log_dir`, `get_log_path`, `write_log_to_file`
+// These functions are ignored because they are not marked as `pub`: `cleanup`, `current_file`, `file_size`, `log_date_of`, `log_dir`, `resolve_log_dir`, `tag`, `write_entry`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `eq`, `fmt`
+// These functions are ignored (category: IgnoreBecauseExplicitAttribute): `install_panic_hook`
 
-/// 写入错误日志
-/// 调试模式：打印到控制台
-/// 发布模式：写入日志文件
-Future<void> writeError({required String message}) =>
-    RustLib.instance.api.crateApiLogWriteError(message: message);
+/// 写一条诊断日志。同步：调用返回时内容已经在文件里，崩溃前最后几条不会丢。
+///
+/// Dart 侧不要直接调这个，走 `core/app_log.dart` 那道门面（里面管着 Rust
+/// 起来之前的缓冲和测试用的假 sink）。
+void appendLog({required LogLevel level, required String message}) =>
+    RustLib.instance.api.crateApiLogAppendLog(level: level, message: message);
 
-/// 写入警告日志
-/// 调试模式：打印到控制台
-/// 发布模式：写入日志文件
-Future<void> writeWarning({required String message}) =>
-    RustLib.instance.api.crateApiLogWriteWarning(message: message);
-
-/// 写入信息日志
-/// 调试模式：打印到控制台
-/// 发布模式：写入日志文件
-Future<void> writeInfo({required String message}) =>
-    RustLib.instance.api.crateApiLogWriteInfo(message: message);
+/// 诊断日志的级别。桥接后 Dart 侧是 `LogLevel.debug` 这一组枚举值。
+enum LogLevel { debug, info, warning, error }

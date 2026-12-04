@@ -6,7 +6,7 @@ import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/dialog.dart';
 import 'package:once_power/enmu/add.dart';
 import 'package:once_power/enmu/app.dart';
-import 'package:once_power/view/setting/map_key_tip.dart';
+import 'package:once_power/view/setting/key.dart';
 import 'package:once_power/widget/action/dialog_item.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/dropdown.dart';

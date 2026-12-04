@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/thumbnail.dart';
+import 'package:once_power/core/update/update.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/switch.dart';
@@ -49,7 +50,11 @@ class ContentTop extends StatelessWidget {
                   }
                   return (
                     false,
-                    !hasChecked ? false : hasUnchecked ? null : true,
+                    !hasChecked
+                        ? false
+                        : hasUnchecked
+                        ? null
+                        : true,
                   );
                 }),
               );
@@ -60,9 +65,14 @@ class ContentTop extends StatelessWidget {
                 // tristate 循环顺序（false→true→null）跟业务语义对不上。
                 onChanged: isEmpty
                     ? null
-                    : (value) => ref
-                          .read(fileListProvider.notifier)
-                          .toggleAllChecked(checked != true),
+                    : (value) {
+                        ref
+                            .read(fileListProvider.notifier)
+                            .toggleAllChecked(checked != true);
+                        // 全选 / 全不选同样是「参不参与重命名」的开关，
+                        // 改完得重算，否则没勾选的那些还挂着上一轮的新名。
+                        requestUpdateName(ref);
+                      },
               );
             },
           ),

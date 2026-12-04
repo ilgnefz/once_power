@@ -13,5 +13,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 Future<AudioMetaInfo> readAudioMeta({required String p}) =>
     RustLib.instance.api.crateApiAvReadAudioMeta(p: p);
 
+/// `image_info()` 与 0.6.x 的返回类型一致（`HashMap<String, String>`），
+/// 但 1.x 会为每个实例起一条 8MB 栈的 worker 线程并重放整套 Perl 解释器，
+/// 批量扫描时必卡。锁在 0.6.1，见 Cargo.toml 注释。
 Future<(VisualInfo?, VideoMetaInfo)> readVideoMeta({required String p}) =>
     RustLib.instance.api.crateApiAvReadVideoMeta(p: p);

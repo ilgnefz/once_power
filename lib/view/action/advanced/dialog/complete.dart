@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:once_power/core/id.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/provider/advance.dart';
+import 'package:once_power/src/rust/api/simple.dart';
 
 /// 三个弹窗「确认」按钮共用的一段：把填好的内容写进菜单列表。
 ///

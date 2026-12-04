@@ -7,8 +7,9 @@ import 'package:once_power/enmu/tv.dart';
 /// 海报。季集列表要等用户选定之后再按 [id] 单独查，搜索接口不带。
 @immutable
 class const TVInfo({
-  /// 来源那边的 id：以后拿它查详情 / 季集。
-  required final int id,
+  /// 来源那边的 id：TMDB 是数字、OMDb 是 `tt...`，统一按字符串存，以后拿它
+  /// 查详情 / 季集。
+  required final String id,
 
   /// 翻译后的片名（跟着设置里的语言偏好走）。
   required final String title,
@@ -50,7 +51,8 @@ class const TVInfo({
   };
 
   factory TVInfo.fromJson(Map<String, dynamic> json) => TVInfo(
-    id: (json['id'] as num?)?.toInt() ?? 0,
+    // 旧缓存里 TMDB 的 id 是数字，统一转字符串；OMDb 本来就是 `tt...`。
+    id: (json['id'] ?? '').toString(),
     title: (json['title'] as String?) ?? '',
     originalTitle: json['originalTitle'] as String?,
     year: (json['year'] as num?)?.toInt(),
@@ -66,7 +68,7 @@ class const TVInfo({
 /// `/tv/{id}/season/{n}`。类型 / 季数来自文件分组，年份来自搜索候选。
 @immutable
 class const TVInfoDetail({
-  required final int id,
+  required final String id,
   required final String title,
   required final TVKind type,
   final int season = 0,
@@ -91,7 +93,7 @@ class const TVInfoDetail({
   };
 
   factory TVInfoDetail.fromJson(Map<String, dynamic> json) => TVInfoDetail(
-    id: (json['id'] as num?)?.toInt() ?? 0,
+    id: (json['id'] ?? '').toString(),
     title: (json['title'] as String?) ?? '',
     type: TVKind.values.asNameMap()[json['type']] ?? TVKind.other,
     season: (json['season'] as num?)?.toInt() ?? 0,

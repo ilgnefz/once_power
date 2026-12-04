@@ -5,6 +5,7 @@ import 'package:once_power/enmu/advance.dart';
 import 'package:once_power/enmu/delete.dart';
 import 'package:once_power/enmu/file.dart';
 import 'package:once_power/model/advance.dart';
+import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/widget/action/mode_switch.dart';
 
 import 'complete.dart';

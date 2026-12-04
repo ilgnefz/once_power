@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:once_power/core/tv.dart';
+import 'package:once_power/core/tv_mix.dart';
 import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/provider/file.dart';
@@ -97,7 +98,7 @@ class TvGroupLayout extends _$TvGroupLayout {
     if (name.trim().isEmpty) {
       names.remove(id);
     } else {
-      names[id] = name.trim();
+      names[id] = normalizeTVNameRule(name);
     }
     final Map<String, TVKind> kinds = <String, TVKind>{...state.kinds};
     if (kind == parsedKind) {
@@ -130,6 +131,44 @@ class TvGroupLayout extends _$TvGroupLayout {
       kinds: state.kinds,
     );
   }
+
+  /// 新建一个空分组：名字和类型由弹窗给，类型默认「其他」。
+  ///
+  /// [existing] 是当前已经在显示的分组 id，由调用方从 `tvGroupsProvider` 取
+  /// **传进来**。不在这里自己 read：`tvGroupsProvider` 本身就 watch 本
+  /// provider，从内部再读它会形成循环依赖，Riverpod 直接抛
+  /// `CircularDependencyError`。
+  ///
+  /// 返回新分组的 id；同名同季的组已经存在时返回 null，由调用方提示。
+  String? add(String name, TVKind kind, {required Iterable<String> existing}) {
+    final String? id = newTVGroupId(name, kind);
+    if (id == null) return null;
+    if (existing.contains(id) || state.kept.contains(id)) return null;
+    // 不动 `order`：保留的空组本来就接在有文件的组后面（见 `buildTVGroups`
+    // 里先收文件、再补 kept 的那一段），写进去反而会让新组排到最前面。
+    state = TVLayout(
+      order: state.order,
+      moved: state.moved,
+      kept: <String>[...state.kept, id],
+      renamed: state.renamed,
+      kinds: state.kinds,
+    );
+    return id;
+  }
+
+  /// 按每季 N 集拆分一组：只改这一组里文件的归属，其他组拖好的位置原样保留。
+  /// [moves] 由 [buildSeasonMoves] 算好。原组的文件被搬空后会自动消失，
+  /// 提示也跟着消失——不需要再清 `kept` / `renamed`。
+  void splitSeasons(Map<String, String> moves) {
+    if (moves.isEmpty) return;
+    state = TVLayout(
+      order: state.order,
+      moved: <String, String>{...state.moved, ...moves},
+      kept: state.kept,
+      renamed: state.renamed,
+      kinds: state.kinds,
+    );
+  }
 }
 
 /// 当前的分组结果：文件名解析 + 用户拖出来的顺序 / 改派 / 保留的空分组。
@@ -153,6 +192,21 @@ List<TVGroup> tvGroups(Ref ref) {
   );
 }
 
+/// 疑似「几季混放在一个文件夹里」的分组。
+///
+/// 只给分组标题栏加一个提示入口，不会自动改分组。用户确认拆分后写进
+/// `TVLayout.moved`，这个 provider 会跟着重算，原组消失后提示自然没了。
+@riverpod
+List<TVMixHint> tvMixHints(Ref ref) {
+  final List<TVGroup> groups = ref.watch(tvGroupsProvider);
+  final List<TVMixHint> hints = <TVMixHint>[];
+  for (final TVGroup group in groups) {
+    final TVMixHint? hint = detectMixedSeason(group);
+    if (hint != null) hints.add(hint);
+  }
+  return hints;
+}
+
 /// 某个分组**此刻**的显示名。
 ///
 /// 影视视图之外要用分组名（`TVAction` 里按名字去 TMDB 查资料、通知卡里报
@@ -161,11 +215,13 @@ List<TVGroup> tvGroups(Ref ref) {
 /// 过期了，查出来的还是旧名字。
 @riverpod
 String tvGroupName(Ref ref, String id) {
-  final String? renamed = ref.watch(tvGroupLayoutProvider).renamed[id];
-  if (renamed != null && renamed.trim().isNotEmpty) return renamed;
   for (final TVGroup group in ref.watch(tvGroupsProvider)) {
     if (group.id == id) return group.label;
   }
-  // 分组已经没了（文件被删光 / 换了批）：从 id 把标题拼回来，总比空串好。
-  return TVGroup.fromId(id)?.title ?? id;
+  // 分组已经没了（文件被删光 / 换了批）：从 id 或用户填过的规则拼回来。
+  final String? renamed = ref.watch(tvGroupLayoutProvider).renamed[id];
+  if (renamed != null && renamed.trim().isNotEmpty) {
+    return parseTVNameRule(renamed)?.title ?? renamed;
+  }
+  return TVGroup.fromId(id)?.label ?? id;
 }

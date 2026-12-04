@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'thumbnail.g.dart';
 
 /// 视频封面的字节，按文件 id 存。
 ///
@@ -13,12 +15,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// `FileInfo.visual.thumbnail` 仍然会写（生成队列靠它判断「这张已经出过了」），
 /// 只是不再由它触发重建。
-final videoThumbnailsProvider =
-    NotifierProvider<VideoThumbnails, Map<String, Uint8List>>(
-      VideoThumbnails.new,
-    );
-
-class VideoThumbnails extends Notifier<Map<String, Uint8List>> {
+///
+/// `keepAlive` 必须开：封面是按 id 攒的内存缓存，跟着 widget 生命周期销毁
+/// 的话，滚动出视野再滚回来就要从磁盘重新读一遍。
+@Riverpod(keepAlive: true)
+class VideoThumbnails extends _$VideoThumbnails {
   @override
   Map<String, Uint8List> build() => const <String, Uint8List>{};
 

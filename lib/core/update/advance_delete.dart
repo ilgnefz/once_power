@@ -1,5 +1,4 @@
 import 'package:once_power/enmu/delete.dart';
-import 'package:once_power/enmu/file.dart' as ui;
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/src/rust/api/model.dart';
 
@@ -37,24 +36,13 @@ String _deleteExtension(AdvanceMenuDelete menu, FileInfo file, String ext) {
     case DeleteExtensionType.all:
       return '';
     case DeleteExtensionType.type:
-      return _sameType(menu.fileType, file.fileType) ? '' : ext;
+      return menu.fileType == file.fileType ? '' : ext;
     case DeleteExtensionType.input:
       final String target = menu.extension.trim().replaceFirst('.', '');
       if (target.isEmpty) return ext;
       return ext.toLowerCase() == target.toLowerCase() ? '' : ext;
   }
 }
-
-/// UI 的分类枚举和 Rust 侧是两套类型，变体名一一对应，按名字翻译。
-bool _sameType(ui.FileType target, FileType actual) => switch (target) {
-  ui.FileType.document => actual == FileType.document,
-  ui.FileType.image => actual == FileType.image,
-  ui.FileType.video => actual == FileType.video,
-  ui.FileType.audio => actual == FileType.audio,
-  ui.FileType.archive => actual == FileType.archive,
-  ui.FileType.folder => actual == FileType.folder,
-  ui.FileType.other => actual == FileType.other,
-};
 
 /// 用户输入的正则可能是错的（少个括号之类）。一条菜单写错不该让整批文件
 /// 卡住，这里退回原文，让用户看到「没生效」再去改。

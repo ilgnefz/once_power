@@ -5,45 +5,25 @@ import 'package:once_power/enmu/app.dart';
 /// 外观设置快照：把主题页用到的偏好收在一个类里，只需 watch 一次。
 ///
 /// 写操作仍走各自 provider 的 notifier，这里只做只读聚合。
-class AppearanceSettings {
-  const AppearanceSettings({
-    required this.theme,
-    required this.lightSeed,
-    required this.darkSeed,
-    required this.lightBackground,
-    required this.darkBackground,
-    required this.lightComponentSurface,
-    required this.darkComponentSurface,
-    required this.lightContainerSurface,
-    required this.darkContainerSurface,
-    required this.lightIcon,
-    required this.darkIcon,
-    required this.lightOutline,
-    required this.darkOutline,
-    required this.lightSync,
-    required this.darkSync,
-    required this.lightTransparent,
-    required this.darkTransparent,
-  });
-
-  final ThemeType theme;
-  final int lightSeed;
-  final int darkSeed;
-  final int lightBackground;
-  final int darkBackground;
-  final int lightComponentSurface;
-  final int darkComponentSurface;
-  final int lightContainerSurface;
-  final int darkContainerSurface;
-  final int lightIcon;
-  final int darkIcon;
-  final int lightOutline;
-  final int darkOutline;
-  final bool lightSync;
-  final bool darkSync;
-  final bool lightTransparent;
-  final bool darkTransparent;
-
+class const AppearanceSettings({
+  required final ThemeType theme,
+  required final int lightSeed,
+  required final int darkSeed,
+  required final int lightBackground,
+  required final int darkBackground,
+  required final int lightComponentSurface,
+  required final int darkComponentSurface,
+  required final int lightContainerSurface,
+  required final int darkContainerSurface,
+  required final int lightIcon,
+  required final int darkIcon,
+  required final int lightOutline,
+  required final int darkOutline,
+  required final bool lightSync,
+  required final bool darkSync,
+  required final bool lightTransparent,
+  required final bool darkTransparent,
+}) {
   Color get lightSeedColor => Color(lightSeed);
   Color get darkSeedColor => Color(darkSeed);
   Color get lightBackgroundColor => Color(lightBackground);

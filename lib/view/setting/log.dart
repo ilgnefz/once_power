@@ -20,6 +20,7 @@ import 'package:once_power/widget/base/icon.dart';
 import 'package:once_power/widget/base/text.dart';
 import 'package:once_power/widget/base/tooltip.dart';
 import 'package:once_power/widget/setting/card.dart';
+import 'package:once_power/widget/setting/click_text.dart';
 import 'package:once_power/widget/setting/menu.dart';
 
 /// 设置 → 日志：开关 + 已经写下来的日志文件。
@@ -161,6 +162,17 @@ class _LogViewState extends ConsumerState<LogView> {
     if (!started) notice.close();
   }
 
+  /// 打开日志目录：列表里只有「操作记录」，诊断日志（`diag-*.log`）和升级前
+  /// 留在另一处目录的旧日志都得去文件管理器看，这里给个入口省得用户自己找。
+  ///
+  /// 用系统文件管理器打开而不是弹个 App 内的文件列表：用户多半是想把日志发给
+  /// 别人，或者自己翻一翻、拖出去，原生窗口才有复制/拖拽这些能力。
+  Future<void> _openDirectory() async {
+    final bool ok = await openLogDirectory();
+    if (!mounted || ok) return;
+    showErrorNotification(context.tr(AppL10n.logOpenFailed), '');
+  }
+
   @override
   Widget build(BuildContext context) {
     final Map<int, TableColumnWidth> columns = _columns(context);
@@ -174,6 +186,15 @@ class _LogViewState extends ConsumerState<LogView> {
             setState(() => save = value);
             unawaited(StorageService.setBool(AppKeys.saveLog, value));
           },
+        ),
+        // 路径不写在这一行上：绿色版在 exe 旁边、安装版在 LOCALAPPDATA，
+        // 一条完整路径会把右侧按钮挤出去；打开后资源管理器的地址栏里有。
+        SettingMenu(
+          label: context.tr(AppL10n.logDirectory),
+          action: EasyClickText(
+            label: context.tr(AppL10n.logOpenDirectory),
+            onPressed: () => unawaited(_openDirectory()),
+          ),
         ),
         _table(context, columns),
       ],

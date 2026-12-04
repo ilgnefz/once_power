@@ -5,6 +5,7 @@ import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/delete.dart';
 import 'package:once_power/enmu/file.dart';
+import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/widget/action/dialog_item.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/dropdown.dart';

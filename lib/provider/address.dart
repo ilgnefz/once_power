@@ -1,15 +1,18 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/core/address.dart';
 import 'package:once_power/core/update/update.dart';
 import 'package:once_power/enmu/add.dart';
 import 'package:once_power/enmu/map.dart';
 import 'package:once_power/model/advance.dart';
+import 'package:once_power/network/address.dart';
 import 'package:once_power/provider/advance.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/src/rust/api/model.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'address.g.dart';
 
 /// 坐标键（见 [coordinateKey]）→ 地址。
 typedef AddressMap = Map<String, String>;
@@ -28,10 +31,12 @@ typedef AddressMap = Map<String, String>;
 /// 重发一轮请求」比不查更糟。
 ///
 /// 状态里只放**当前服务商**的地址：换服务商时措辞会变，见 [switchService]。
-final NotifierProvider<AddressLookup, AddressMap> addressLookupProvider =
-    NotifierProvider<AddressLookup, AddressMap>(AddressLookup.new);
-
-class AddressLookup extends Notifier<AddressMap> {
+///
+/// `keepAlive` 必须开：队列、已排队集合、失败记录、当前语言都挂在 notifier
+/// 的实例字段上，autoDispose 一旦被销毁（最后一个悬浮提示关掉）就全丢，用户
+/// 再悬停一次又整轮重来，白烧额度。
+@Riverpod(keepAlive: true)
+class AddressLookup extends _$AddressLookup {
   /// 等待请求的坐标。UI 线程里排队，[reverseGeocode] 串行消费。
   final Queue<_Point> _pending = Queue<_Point>();
 

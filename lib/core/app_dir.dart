@@ -45,3 +45,28 @@ List<Directory> existingAppDataDirectories(String name) => <Directory>[
   for (final Directory dir in appDataCandidates(name))
     if (dir.existsSync()) dir,
 ];
+
+/// 用系统文件管理器打开一个目录，返回是否弹出成功。
+///
+/// 目录不存在时先建出来：日志目录在没写过任何日志之前是不存在的，用户一进来
+/// 就点「打开」，不该得到一个「路径不存在」的系统报错。
+///
+/// Windows 用 `explorer.exe`：它对目录的处理是「打开」，给文件才是定位；
+/// 而且它成功时也可能返回非 0 退出码，所以这里不看退出码，只看命令本身
+/// 有没有抛异常。
+Future<bool> openInFileManager(String path) async {
+  final Directory dir = Directory(path);
+  try {
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+    if (Platform.isWindows) {
+      await Process.run('explorer.exe', <String>[dir.path]);
+    } else if (Platform.isMacOS) {
+      await Process.run('open', <String>[dir.path]);
+    } else {
+      await Process.run('xdg-open', <String>[dir.path]);
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+}

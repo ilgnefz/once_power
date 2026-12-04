@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/dialog.dart';
-import 'package:once_power/model/actions.dart';
+import 'package:once_power/enmu/preset.dart';
 import 'package:once_power/widget/base/button.dart';
 
 import 'preset/preset.dart';

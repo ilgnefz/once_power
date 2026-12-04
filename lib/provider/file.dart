@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
 import 'package:once_power/core/collate.dart';
-import 'package:once_power/enmu/move.dart';
+import 'package:once_power/enmu/context_menu.dart';
 import 'package:once_power/enmu/sort.dart';
 import 'package:once_power/model/rename.dart';
 import 'package:once_power/src/rust/api/model.dart';
@@ -138,15 +138,13 @@ class FileList extends _$FileList {
     if (changed) state = next;
   }
 
-  void updateChecked(String id, bool value) => state = state.map((e) {
-    if (e.id == id) e.checked = value;
-    return e;
-  }).toList();
-
   /// 整批勾选 / 取消勾选：一次遍历、最多一次状态写入。
   ///
-  /// 逐条调 [updateChecked] 时每条都要复制整表并通知一次，批量勾选几千条
-  /// 就是几千次重建；这里没命中或本来就相等时干脆不发通知。
+  /// 逐条调时每条都要复制整表并通知一次，批量勾选几千条就是几千次重建；
+  /// 这里没命中或本来就相等时干脆不发通知。
+  ///
+  /// 改完记得重算新名（走 `core/select.dart` 的 `checkFiles`）：勾选状态是
+  /// 「参不参与重命名」的开关，只改状态的话新名会停在上一轮的结果上。
   void setChecked(Iterable<String> ids, bool value) {
     final Set<String> targets = ids.toSet();
     if (targets.isEmpty) return;

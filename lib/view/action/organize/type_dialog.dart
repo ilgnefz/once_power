@@ -7,6 +7,7 @@ import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/folder_picker.dart';
 import 'package:once_power/enmu/file.dart';
 import 'package:once_power/provider/organize.dart';
+import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/dialog.dart';
 import 'package:once_power/widget/base/text.dart';

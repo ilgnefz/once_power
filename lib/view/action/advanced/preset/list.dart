@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/dialog.dart';
-import 'package:once_power/core/id.dart';
 import 'package:once_power/core/notification.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/provider/advance.dart';
+import 'package:once_power/src/rust/api/simple.dart';
 import 'package:once_power/widget/base/text.dart';
 
 import 'item.dart';

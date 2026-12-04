@@ -1,9 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:once_power/constant/l10n.dart';
-
-/// 变体名和 Rust 侧 `FileType`（`src/rust/api/model.dart`）逐一对应，
-/// 这样 `name` 可以直接当键用 —— 文件上的类型是扫描时 Rust 判定的。
-enum FileType { image, video, audio, document, archive, folder, other }
+import 'package:once_power/src/rust/api/model.dart';
 
 extension FileClassifyExtension on FileType {
   String get label {

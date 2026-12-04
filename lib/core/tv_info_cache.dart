@@ -12,22 +12,21 @@ import 'package:once_power/service/storage.dart';
 /// 点「获取」先查这里，命中就不再发请求。缓存键把「来源 / 语言 / 分组 id」
 /// 都拼进去：分组 id 本身是 `类别|片名|季`，所以同剧第 1 季和第 2 季互不
 /// 覆盖；换语言重新查也是另一份（候选的片名是跟着语言走的）。
-String tvInfoCacheKey(
-  TVGroup group, {
-  TVInfoSource? source,
-  TVInfoLanguage? language,
-}) {
+String tvInfoCacheKey(TVGroup group, {TVInfoSource? source, String? language}) {
   final TVInfoSource target = source ?? currentTVInfoSource();
-  final TVInfoLanguage lang = language ?? currentTVInfoLanguage();
-  return '${target.name}:${lang.code}:${group.id}';
+  return '${target.name}:${_langOf(target, language)}:${group.id}';
 }
+
+/// 不支持语言的来源（OMDb）固定用一个占位，避免同一条数据按语言存好几份。
+String _langOf(TVInfoSource source, String? language) =>
+    source.supportsLanguage ? (language ?? currentTVInfoLanguage()) : '-';
 
 /// 有缓存就返回候选列表（可能是空的：查到了但确实没有结果也算命中）。
 /// 没缓存或存档坏了返回 null，让调用方去发请求。
 List<TVInfo>? readTVInfoCache(
   TVGroup group, {
   TVInfoSource? source,
-  TVInfoLanguage? language,
+  String? language,
 }) {
   final Object? raw = _readMap(
     AppKeys.tvInfoCache,
@@ -38,24 +37,21 @@ List<TVInfo>? readTVInfoCache(
     if (data is! Map<String, dynamic>) continue;
     final TVInfo item = TVInfo.fromJson(data);
     // 存档被手改坏时别把空片名塞进候选列表。
-    if (item.id == 0 || item.title.isEmpty) continue;
+    if (item.id.isEmpty || item.title.isEmpty) continue;
     items.add(item);
   }
   return items;
 }
 
 /// 只有失败的结果不缓存：Key 错了 / 超时了，下次点「获取」还得能重试。
-bool hasTVInfoCache(
-  TVGroup group, {
-  TVInfoSource? source,
-  TVInfoLanguage? language,
-}) => readTVInfoCache(group, source: source, language: language) != null;
+bool hasTVInfoCache(TVGroup group, {TVInfoSource? source, String? language}) =>
+    readTVInfoCache(group, source: source, language: language) != null;
 
 Future<void> writeTVInfoCache(
   TVGroup group,
   List<TVInfo> items, {
   TVInfoSource? source,
-  TVInfoLanguage? language,
+  String? language,
 }) async {
   final Map<String, dynamic> all = _readMap(AppKeys.tvInfoCache);
   all[tvInfoCacheKey(group, source: source, language: language)] = items
@@ -71,24 +67,23 @@ Future<void> writeTVInfoCache(
 /// 和分组标题无关：同一部剧被用户改过组名，或同剧不同季，该共用还是分开都
 /// 由这几个字段决定；第 1 季和第 2 季的每集标题当然不能混。
 String tvInfoDetailCacheKey(
-  int id,
+  String id,
   TVKind type,
   int season, {
   TVInfoSource? source,
-  TVInfoLanguage? language,
+  String? language,
 }) {
   final TVInfoSource target = source ?? currentTVInfoSource();
-  final TVInfoLanguage lang = language ?? currentTVInfoLanguage();
-  return '${target.name}:${lang.code}:${type.name}:$id:S$season';
+  return '${target.name}:${_langOf(target, language)}:${type.name}:$id:S$season';
 }
 
 /// 读详情缓存；没存过 / 存档坏了返回 null。
 TVInfoDetail? readTVInfoDetail(
-  int id,
+  String id,
   TVKind type,
   int season, {
   TVInfoSource? source,
-  TVInfoLanguage? language,
+  String? language,
 }) {
   final Object? raw = _readMap(
     AppKeys.tvInfoDetailCache,
@@ -101,14 +96,21 @@ TVInfoDetail? readTVInfoDetail(
 
 Future<void> writeTVInfoDetail(
   TVInfoDetail detail, {
+
+  /// 缓存键用的季号，默认取详情自己的。
+  ///
+  /// 分组季号（请求时用的那个）和详情里记的实际季可能不同：某季不存在时会
+  /// 退到第 1 季，详情记 1、键还得按分组的季存，不然 `detailOf` 按分组季读
+  /// 就永远读不到。
+  int? season,
   TVInfoSource? source,
-  TVInfoLanguage? language,
+  String? language,
 }) async {
   final Map<String, dynamic> all = _readMap(AppKeys.tvInfoDetailCache);
   all[tvInfoDetailCacheKey(
     detail.id,
     detail.type,
-    detail.season,
+    season ?? detail.season,
     source: source,
     language: language,
   )] = detail

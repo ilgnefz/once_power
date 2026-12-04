@@ -16,7 +16,11 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 /// （和视频封面失败写空字节的约定一致）。
 ///
 /// PSD 解码很吃内存（8000×8000 的合成图约 256MB RGBA），Dart 侧是串行调用，
-/// 这里不要被并发调。CMYK 的 PSD 解不了，会走到失败分支。
+/// 这里不要被并发调。
+///
+/// 只认 8 位 RGB / 灰度：`psd` crate 的取像素是按「每通道 1 字节」写的，
+/// CMYK（通道顺序不同）和 16/32 位（每样本多字节）硬解会出花图，不如直接
+/// 当失败返回空封面。
 Future<Uint8List> readImageCover({
   required String path,
   required int maxWidth,

@@ -8,24 +8,27 @@ part of 'tv_info.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// 每个分组查到的影视资料，跟着**这一批视频**活在内存里。
+/// 每个分组查到的影视资料和选中项，跟着**这一批视频**活在内存里。
 ///
-/// 不落盘：分组 id 是「类别|标题|季」拼的，存下来只会把上一批的片名套到
-/// 新拖进来的文件上。列表一清空就整份丢掉。
+/// 这里不存分组名 / 选中项：那些是这一批文件的状态，存下来只会把上一批的
+/// 片名套到新拖进来的文件上。持久化的只有查询候选和详情两份缓存（见
+/// [readTVInfoCache] / [readTVInfoDetail]），跟内存态分开。
 
 @ProviderFor(TvInfoGroups)
 final tvInfoGroupsProvider = TvInfoGroupsProvider._();
 
-/// 每个分组查到的影视资料，跟着**这一批视频**活在内存里。
+/// 每个分组查到的影视资料和选中项，跟着**这一批视频**活在内存里。
 ///
-/// 不落盘：分组 id 是「类别|标题|季」拼的，存下来只会把上一批的片名套到
-/// 新拖进来的文件上。列表一清空就整份丢掉。
+/// 这里不存分组名 / 选中项：那些是这一批文件的状态，存下来只会把上一批的
+/// 片名套到新拖进来的文件上。持久化的只有查询候选和详情两份缓存（见
+/// [readTVInfoCache] / [readTVInfoDetail]），跟内存态分开。
 final class TvInfoGroupsProvider
     extends $NotifierProvider<TvInfoGroups, Map<String, TVInfoState>> {
-  /// 每个分组查到的影视资料，跟着**这一批视频**活在内存里。
+  /// 每个分组查到的影视资料和选中项，跟着**这一批视频**活在内存里。
   ///
-  /// 不落盘：分组 id 是「类别|标题|季」拼的，存下来只会把上一批的片名套到
-  /// 新拖进来的文件上。列表一清空就整份丢掉。
+  /// 这里不存分组名 / 选中项：那些是这一批文件的状态，存下来只会把上一批的
+  /// 片名套到新拖进来的文件上。持久化的只有查询候选和详情两份缓存（见
+  /// [readTVInfoCache] / [readTVInfoDetail]），跟内存态分开。
   TvInfoGroupsProvider._()
     : super(
         from: null,
@@ -53,12 +56,13 @@ final class TvInfoGroupsProvider
   }
 }
 
-String _$tvInfoGroupsHash() => r'f867e61bdc62265716be9afc5898c1f0d1c38998';
+String _$tvInfoGroupsHash() => r'1ffcc58a45d63eb4b42c0d73c0287b72e0821b83';
 
-/// 每个分组查到的影视资料，跟着**这一批视频**活在内存里。
+/// 每个分组查到的影视资料和选中项，跟着**这一批视频**活在内存里。
 ///
-/// 不落盘：分组 id 是「类别|标题|季」拼的，存下来只会把上一批的片名套到
-/// 新拖进来的文件上。列表一清空就整份丢掉。
+/// 这里不存分组名 / 选中项：那些是这一批文件的状态，存下来只会把上一批的
+/// 片名套到新拖进来的文件上。持久化的只有查询候选和详情两份缓存（见
+/// [readTVInfoCache] / [readTVInfoDetail]），跟内存态分开。
 
 abstract class _$TvInfoGroups extends $Notifier<Map<String, TVInfoState>> {
   Map<String, TVInfoState> build();

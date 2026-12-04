@@ -107,6 +107,7 @@ class AppKeys {
   /// 影视详情缓存：`缓存键 -> 标题/类型/季/集/日期/年份` 的一个 JSON 对象。
   static const String tvInfoDetailCache = 'tvInfoDetailCache';
   static const String tmdbKey = 'tmdbKey';
+  static const String omdbKey = 'omdbKey';
   static const String viewMode = 'viewMode';
   /*---------- Group ----------*/
   static const String image = 'image';

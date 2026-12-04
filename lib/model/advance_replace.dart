@@ -1,43 +1,28 @@
 part of 'advance.dart';
 
 /// 「替换」菜单。`value` 固定是两项：`[匹配, 修改]`。
-class AdvanceMenuReplace extends AdvanceMenuModel {
-  const AdvanceMenuReplace({
-    required super.id,
-    required super.checked,
-    required super.group,
-    required this.mode,
-    required this.value,
-    required this.useRegex,
-    required this.matchExtension,
-    required this.start,
-    required this.length,
-    required this.match,
-    required this.fillPosition,
-    required this.convertType,
-    required this.swap,
-    required this.wordSpacing,
-  });
-
-  final ReplaceMode mode;
-  final List<String> value;
-  final bool useRegex;
+class const AdvanceMenuReplace({
+  required super.id,
+  required super.checked,
+  required super.group,
+  required final ReplaceMode mode,
+  required final List<String> value,
+  required final bool useRegex,
 
   /// 同一套规则也作用到后缀上。
-  final bool matchExtension;
+  required final bool matchExtension,
 
   /// [ReplaceMode.part]：从第几个字符开始（1 起）、替换几个。
-  final int start;
-  final int length;
-
-  final AdvanceMatch match;
-  final FillPosition fillPosition;
-  final ConvertType convertType;
-  final AdvanceSwap swap;
+  required final int start,
+  required final int length,
+  required final AdvanceMatch match,
+  required final FillPosition fillPosition,
+  required final ConvertType convertType,
+  required final AdvanceSwap swap,
 
   /// [ReplaceMode.inserter] 用什么把单词连起来。
-  final String wordSpacing;
-
+  required final String wordSpacing,
+}) extends AdvanceMenuModel {
   /// 匹配文本；越界当作空串。
   String get matchText => value.isNotEmpty ? value[0] : '';
 
@@ -113,23 +98,16 @@ class AdvanceMenuReplace extends AdvanceMenuModel {
 }
 
 /// 前后段互换（`SwapType.custom`）的配置。
-class AdvanceSwap {
-  const AdvanceSwap({
-    this.type = SwapType.reverse,
-    this.index = 1,
-    this.separator = '',
-    this.all = false,
-  });
-
-  final SwapType type;
+class const AdvanceSwap({
+  final SwapType type = SwapType.reverse,
 
   /// 以哪个分隔符为界，1 起。
-  final int index;
-  final String separator;
+  final int index = 1,
+  final String separator = '',
 
   /// 交换左右两半，而不是只换相邻两段。
-  final bool all;
-
+  final bool all = false,
+}) {
   AdvanceSwap copyWith({
     SwapType? type,
     int? index,

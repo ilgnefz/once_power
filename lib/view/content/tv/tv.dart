@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/context_menu.dart';
+import 'package:once_power/core/tv_mix.dart';
 import 'package:once_power/core/tv_reorder.dart';
 import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/tv.dart';
@@ -12,9 +13,10 @@ import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/provider/tv.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/empty.dart';
-import 'package:once_power/view/content/tv/tv_folder.dart';
+import 'package:once_power/view/content/tv/tv_group_header.dart';
 import 'package:once_power/view/content/tv/tv_item.dart';
 import 'package:once_power/view/content/tv/tv_rename_dialog.dart';
+import 'package:once_power/view/content/tv/tv_split_dialog.dart';
 
 /// 影视模式的内容区：视频按「剧集 / 番剧 / 电影 / 其他」分组摆开。
 ///
@@ -24,7 +26,7 @@ import 'package:once_power/view/content/tv/tv_rename_dialog.dart';
 ///
 /// 这里只做装配：分组是解析出来的（见 `buildTVGroups`）；条目内容、标题行、
 /// 改名弹窗、拖动结果落地各自在相邻的文件里（`tv_item.dart` /
-/// `tv_folder.dart` / `tv_rename_dialog.dart` / `core/tv_reorder.dart`）。
+/// `tv_group_header.dart` / `tv_rename_dialog.dart` / `core/tv_reorder.dart`）。
 class TVContent extends ConsumerWidget {
   const TVContent({super.key});
 
@@ -40,6 +42,11 @@ class TVContent extends ConsumerWidget {
     final Map<String, int> indexById = <String, int>{
       for (int i = 0; i < files.length; i++) files[i].id: i,
     };
+    // 疑似多季混放的组：只给这些组挂提示入口，不自动改分组。
+    final Map<String, TVMixHint> mixById = <String, TVMixHint>{
+      for (final TVMixHint hint in ref.watch(tvMixHintsProvider))
+        hint.groupId: hint,
+    };
     return Scrollbar(
       controller: controller,
       // 组件自己就是滚动列表（行级虚拟化），不要再套 SingleChildScrollView：
@@ -52,7 +59,7 @@ class TVContent extends ConsumerWidget {
         ),
         folders: <DragExpansionFolder>[
           for (final TVGroup group in groups)
-            _folder(ref, group, isGrid, indexById, files),
+            _folder(ref, group, mixById[group.id], isGrid, indexById, files),
         ],
         style: _style(context, isGrid),
         // 分组换顺序、组内换位置、跨组搬文件，全从这一个回调出去。
@@ -86,9 +93,11 @@ class TVContent extends ConsumerWidget {
       ),
       // 条目自带左右内边距，缩进交给它自己，组件别再往里挤。
       indent: 0,
-      // 标题条要满宽（一条底色块），左右留白由 `TvFolderHeader` 自己管：
-      // 这里的 padding 只会把整块头往里推，条内的图标 / 文字看不出变化。
-      folderPadding: .zero,
+      // 标题条要满宽（一条底色块），左右留白由 `TvGroupHeader` 自己管：
+      // 这里的左右 padding 会把整块底色一起往里推，看起来就是「头比条目窄
+      // 一截」。右侧只留这一点，是为了把展开箭头从条边挪进来：贴着边时
+      // 既难点，视觉上又像被裁掉了半个。
+      folderPadding: .only(right: 5.0),
     );
   }
 
@@ -99,6 +108,7 @@ class TVContent extends ConsumerWidget {
   DragExpansionFolder _folder(
     WidgetRef ref,
     TVGroup group,
+    TVMixHint? hint,
     bool isGrid,
     Map<String, int> indexById,
     List<FileInfo> files,
@@ -107,8 +117,26 @@ class TVContent extends ConsumerWidget {
       id: group.id,
       // 一进来就摊开：用户是来核对「分对了没有」的，全折起来等于没分。
       initiallyExpanded: true,
-      builder: (context) => TvFolderHeader(
+      builder: (context) => TvGroupHeader(
         group: group,
+        onSplit: hint == null
+            ? null
+            : () => showTvSplitDialog(context, hint, (
+                String title,
+                int perSeason,
+                TVKind kind,
+              ) {
+                ref
+                    .read(tvGroupLayoutProvider.notifier)
+                    .splitSeasons(
+                      buildSeasonMoves(
+                        group,
+                        title: title,
+                        perSeason: perSeason,
+                        kind: kind,
+                      ),
+                    );
+              }),
         onRename: () => showTvRenameDialog(
           context,
           group,

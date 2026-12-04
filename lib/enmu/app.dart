@@ -7,6 +7,7 @@ import 'package:once_power/view/setting/log.dart';
 import 'package:once_power/view/setting/other.dart';
 import 'package:once_power/view/setting/rule.dart';
 import 'package:once_power/view/setting/shortcut.dart';
+import 'package:once_power/view/setting/tv_key.dart';
 import 'package:once_power/view/setting/appearance.dart';
 
 enum ThemeType { light, dark, system }
@@ -23,6 +24,7 @@ extension ThemeTypeExtension on ThemeType {
     }
   }
 
+  /// TODO: 删除翻译
   // String get label {
   //   switch (this) {
   //     case ThemeType.light:
@@ -116,7 +118,7 @@ extension LanguageTypeExtension on LanguageType {
   bool get isChinese => this == LanguageType.chinese;
 }
 
-enum SettingType { rule, key, general, theme, log, shortcut, other }
+enum SettingType { rule, key, tvInfo, general, theme, log, shortcut, other }
 
 extension SettingTypeExtension on SettingType {
   String get label {
@@ -125,6 +127,8 @@ extension SettingTypeExtension on SettingType {
         return tr(AppL10n.rule);
       case SettingType.key:
         return tr(AppL10n.apiKey);
+      case SettingType.tvInfo:
+        return tr(AppL10n.tvInfoTitle);
       case SettingType.general:
         return tr(AppL10n.general);
       case SettingType.theme:
@@ -143,7 +147,9 @@ extension SettingTypeExtension on SettingType {
       case SettingType.rule:
         return const RuleView();
       case SettingType.key:
-        return const KeyView();
+        return const MapKeyView();
+      case SettingType.tvInfo:
+        return const TVKeyView();
       case SettingType.general:
         return const GeneralView();
       case SettingType.theme:

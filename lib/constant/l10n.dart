@@ -271,17 +271,41 @@ class AppL10n {
   static const String tvSeason = 'content.tvSeason';
   static const String tvRename = 'content.tvRename';
   static const String tvRenameHint = 'content.tvRenameHint';
+  static const String tvRenameSeasonHint = 'content.tvRenameSeasonHint';
   static const String tvKind = 'content.tvKind';
   static const String tvKindSeries = 'content.tvKindSeries';
   static const String tvKindAnime = 'content.tvKindAnime';
   static const String tvKindMovie = 'content.tvKindMovie';
   static const String tvKindOther = 'content.tvKindOther';
+  static const String tvMixHint = 'content.tvMixHint';
+  static const String tvSplitTitle = 'content.tvSplitTitle';
+  static const String tvSplitBody = 'content.tvSplitBody';
+  static const String tvSplitNameHint = 'content.tvSplitNameHint';
+  static const String tvSplitPerSeasonHint = 'content.tvSplitPerSeasonHint';
+  static const String tvSplitConfirm = 'content.tvSplitConfirm';
+  static const String tvSplitInvalid = 'content.tvSplitInvalid';
+  static const String tvSplitNameRequired = 'content.tvSplitNameRequired';
   static const String tvFetch = 'content.tvFetch';
   static const String tvFetching = 'content.tvFetching';
   static const String tvFetchHint = 'content.tvFetchHint';
   static const String tvNoResult = 'content.tvNoResult';
+  static const String tvSearchFallback = 'content.tvSearchFallback';
   static const String tvNeedKey = 'content.tvNeedKey';
   static const String tvNoVideo = 'content.tvNoVideo';
+  static const String tvEmptyTitle = 'content.tvEmptyTitle';
+  static const String tvEmptyBody = 'content.tvEmptyBody';
+  static const String tvAddGroup = 'content.tvAddGroup';
+  static const String tvAddGroupHint = 'content.tvAddGroupHint';
+  static const String tvGroupNameRequired = 'content.tvGroupNameRequired';
+  static const String tvGroupExists = 'content.tvGroupExists';
+  static const String tvSearchTitle = 'content.tvSearchTitle';
+  static const String tvSearchHint = 'content.tvSearchHint';
+  static const String tvSearchConfirm = 'content.tvSearchConfirm';
+  static const String tvSearchRequired = 'content.tvSearchRequired';
+  static const String tvSearchNote = 'content.tvSearchNote';
+  static const String tvSearchBy = 'content.tvSearchBy';
+  static const String tvDetailFailed = 'content.tvDetailFailed';
+  static const String tvNoEpisodeInfo = 'content.tvNoEpisodeInfo';
   static const String tvKeyMissing = 'content.tvKeyMissing';
   static const String loading = 'content.loading';
   static const String error = 'content.error';
@@ -430,7 +454,11 @@ class AppL10n {
   static const String tvInfoSource = 'setting.key.tvSource';
   static const String tvInfoKeyLabel = 'setting.key.tvKeyName';
   static const String tvKeyHint = 'setting.key.tvHint';
+  static const String tvKeyHintOmdb = 'setting.key.tvHintOmdb';
   static const String tvInfoLanguage = 'setting.key.tvLanguage';
+  static const String tvInfoLanguageHint = 'setting.key.tvLanguageHint';
+  static const String tvLanguageUnsupported =
+      'setting.key.tvLanguageUnsupported';
   static const String tvInfoDesc = 'setting.key.tvDesc';
   static const String tvSourceTmdb = 'setting.key.tmdbName';
 
@@ -479,6 +507,9 @@ class AppL10n {
   static const String logRestoreBusy = 'setting.log.restoreBusy';
   static const String logDeleteDone = 'setting.log.deleteDone';
   static const String logDeleteFailed = 'setting.log.deleteFailed';
+  static const String logDirectory = 'setting.log.directory';
+  static const String logOpenDirectory = 'setting.log.openDirectory';
+  static const String logOpenFailed = 'setting.log.openFailed';
 
   /* ---------- Setting Shortcut ---------- */
   static const String shortcut = 'setting.shortcut.label';

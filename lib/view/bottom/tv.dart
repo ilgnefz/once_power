@@ -21,6 +21,9 @@ class TvButton extends ConsumerWidget {
       onPressed: () {
         if (ref.read(isTVModeProvider)) {
           ref.read(isTVModeProvider.notifier).update(false);
+          // 退出影视：新名要按普通模式的规则重算一遍。不然列表上留着的还是
+          // 影视生成的名字，接着点重命名就按那套改了。
+          updateName(ref);
           return;
         }
         // CSV 改名 / 修改文件日期和影视模式互斥：切过来先把那两种关掉。
@@ -28,11 +31,11 @@ class TvButton extends ConsumerWidget {
         ref.read(isTVModeProvider.notifier).update(true);
         // 影视只处理视频，非视频留在列表里会被顺手改名 —— 一进来就清出去。
         // 收容器而不是直接用 ref：扫描收尾那边也要走同一个函数（scan.dart）。
-        final int removed = filterFilesForTV(
-          ProviderScope.containerOf(ref.context, listen: false),
-        );
-        // 移走了文件，分类序号会整体前移，重算一遍。
-        if (removed > 0) updateName(ref);
+        filterFilesForTV(ProviderScope.containerOf(ref.context, listen: false));
+        // 进来必须重算，而且不能只在移走了文件时重算：全是视频的批次一个都
+        // 不会被移走，那样就漏掉了 —— 普通模式（替换 / 保留规则）算出来的新名
+        // 会留在列表上，明明还没获取影视资料，名字已经被改过一遍。
+        updateName(ref);
       },
     );
   }

@@ -68,7 +68,7 @@ final class TvGroupLayoutProvider
   }
 }
 
-String _$tvGroupLayoutHash() => r'1ed58f0d6ab5e57e3d5715768f547686048b70f7';
+String _$tvGroupLayoutHash() => r'2996ae1e4ed2e9e414ba4a945abaacb0edb12f7f';
 
 /// 拖动 / 改名 / 保留空组的结果，跟着**这一批视频**走，只活在内存里。
 ///
@@ -151,7 +151,63 @@ final class TvGroupsProvider
   }
 }
 
-String _$tvGroupsHash() => r'0ccc825d52434020b8f54ee7ce3dd3df2a857bae';
+String _$tvGroupsHash() => r'dcf04eab817de4e8c5d12ce52fc781a8c006ed4c';
+
+/// 疑似「几季混放在一个文件夹里」的分组。
+///
+/// 只给分组标题栏加一个提示入口，不会自动改分组。用户确认拆分后写进
+/// `TVLayout.moved`，这个 provider 会跟着重算，原组消失后提示自然没了。
+
+@ProviderFor(tvMixHints)
+final tvMixHintsProvider = TvMixHintsProvider._();
+
+/// 疑似「几季混放在一个文件夹里」的分组。
+///
+/// 只给分组标题栏加一个提示入口，不会自动改分组。用户确认拆分后写进
+/// `TVLayout.moved`，这个 provider 会跟着重算，原组消失后提示自然没了。
+
+final class TvMixHintsProvider
+    extends
+        $FunctionalProvider<List<TVMixHint>, List<TVMixHint>, List<TVMixHint>>
+    with $Provider<List<TVMixHint>> {
+  /// 疑似「几季混放在一个文件夹里」的分组。
+  ///
+  /// 只给分组标题栏加一个提示入口，不会自动改分组。用户确认拆分后写进
+  /// `TVLayout.moved`，这个 provider 会跟着重算，原组消失后提示自然没了。
+  TvMixHintsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tvMixHintsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tvMixHintsHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<TVMixHint>> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  List<TVMixHint> create(Ref ref) {
+    return tvMixHints(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<TVMixHint> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<TVMixHint>>(value),
+    );
+  }
+}
+
+String _$tvMixHintsHash() => r'9f44bb533007b0353c20662319892dd2ca3116c0';
 
 /// 某个分组**此刻**的显示名。
 ///
@@ -230,7 +286,7 @@ final class TvGroupNameProvider
   }
 }
 
-String _$tvGroupNameHash() => r'fd2982f107fdd1393339f6f3a7e616c6a628183a';
+String _$tvGroupNameHash() => r'df07bd5b89e18381696af6810fda51b2d4cc4544';
 
 /// 某个分组**此刻**的显示名。
 ///

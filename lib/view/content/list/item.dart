@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/core/select.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/switch.dart';
@@ -66,9 +67,10 @@ class ContentListItem extends ConsumerWidget {
           children: [
             EasyCheckbox(
               checked: file.checked,
-              onChanged: (value) => ref
-                  .read(fileListProvider.notifier)
-                  .updateChecked(file.id, value!),
+              // 走 `checkFiles` 而不是 `updateChecked`：勾选状态是「参不参与
+              // 重命名」的开关，只改状态不重算，新名会停在上一轮的结果上 ——
+              // 取消勾选后列表还显示着新名，看起来像没生效。
+              onChanged: (value) => checkFiles(ref, <String>[file.id], value!),
             ),
             Expanded(flex: flexValues.$1, child: originalLabel),
             SizedBox(width: AppNumber.spaceMedium),

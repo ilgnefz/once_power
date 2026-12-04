@@ -4,6 +4,7 @@ use std::{
 };
 
 use trash;
+use uuid::Uuid;
 use zhconv::zhconv;
 
 #[flutter_rust_bridge::frb(sync)] // Synchronous mode for simplicity of the demo
@@ -11,10 +12,17 @@ pub fn greet(name: String) -> String {
     format!("Hello, {name}!")
 }
 
+#[flutter_rust_bridge::frb(sync)]
+pub fn generate_id() -> String {
+    Uuid::new_v4().to_string()
+}
+
 #[flutter_rust_bridge::frb(init)]
 pub fn init_app() {
     // Default utilities - feel free to customize
     flutter_rust_bridge::setup_default_user_utils();
+    // Rust 侧 panic 的调用栈 Dart 看不到，只有这里能落进日志文件。
+    crate::api::log::install_panic_hook();
 }
 
 /// 设置文件创建时间（Unix 秒）。

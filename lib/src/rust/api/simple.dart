@@ -12,6 +12,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 String greet({required String name}) =>
     RustLib.instance.api.crateApiSimpleGreet(name: name);
 
+String generateId() => RustLib.instance.api.crateApiSimpleGenerateId();
+
 /// 设置文件创建时间（Unix 秒）。
 ///
 /// 只有 Windows 和 macOS 提供了写创建时间的系统接口：Windows 用

@@ -4,6 +4,13 @@ import 'dart:io';
 import 'package:once_power/core/app_dir.dart';
 import 'package:path/path.dart' as p;
 
+/// 操作流水：可恢复的「旧路径 → 新路径」，**不是**诊断日志。
+///
+/// 诊断日志（异常 / 警告 / 崩溃栈）由 Rust 写，见 `rust/src/api/log.rs` 与
+/// Dart 侧的 `core/app_log.dart`。两者落在同一个 `logs` 目录里，靠前缀区分：
+/// `log_r*.log` / `log_o*.log` 是这里的操作记录，`diag-*.log` 是那边的诊断输出。
+/// [loadRenameLogs] 只认 `log_` 前缀，不会把诊断日志列进恢复列表。
+
 /// 一次操作的类型：重命名和整理写的是同一种「旧路径 → 新路径」，恢复也走同一套
 /// 逻辑，所以列表只有一张表。
 ///
@@ -112,6 +119,18 @@ Directory? logDirectory() {
 /// 两个都读：用户可能既有绿色版的旧日志，又在新位置装了正式版，只扫一处会
 /// 让另一批记录凭空消失。
 List<Directory> logDirectories() => existingAppDataDirectories('logs');
+
+/// 在系统文件管理器里打开日志目录，返回是否弹出成功。
+///
+/// 设置页只列得出「操作记录」；诊断日志（`diag-*.log`，由 Rust 写）和升级前
+/// 留在另一个目录里的旧日志都在同一个文件夹里，用户得能自己去看。
+/// 两个候选目录都写不进去时 [logDirectory] 返回 null，这里如实返回 false，
+/// 由调用方提示，不要静默 —— 点了没反应比报错更让人困惑。
+Future<bool> openLogDirectory() async {
+  final Directory? dir = logDirectory();
+  if (dir == null) return false;
+  return openInFileManager(dir.path);
+}
 
 /// 日志名字里的类型字母：`log_r…` / `log_o…`，没有就是重命名。
 final RegExp _nameAction = RegExp(r'^log_([a-z])?\d{14}');

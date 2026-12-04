@@ -25,14 +25,10 @@ void updateName(WidgetRef ref) =>
 /// 用 [ProviderContainer] 而不是 [WidgetRef]：防抖定时器里原 widget 可能
 /// 已经销毁，容器还活着。
 void updateNameBy(ProviderContainer container) {
-  // CSV 数据一旦载入，改名就只按映射表算（对齐旧版 update.dart 的首行判断）。
-  // 否则后续参数变化会把 CSV 重算结果覆盖成普通规则的结果。
   if (container.read(cSVDataProvider).isNotEmpty) {
     cSVUpdateNameBy(container);
     return;
   }
-  // 影视模式有自己的一套取名规则（剧名 + 集数 + 集名 / 电影名 + 年份），
-  // 不走下面的替换 / 保留 / 高级规则。
   if (container.read(isTVModeProvider)) {
     tvUpdateNameBy(container);
     return;
@@ -66,9 +62,7 @@ void requestUpdateName(WidgetRef ref) {
 
 /// 会影响重命名结果的全部参数。
 ///
-/// 旧版是在每个输入框 / 开关的回调里各自 `Debounce.run(() => 重算)`，
-/// 漏掉一个控件（比如只加了日期开关忘了日期位数）结果就不会刷新。
-/// 这里把参数汇总成一个值，UI 只 listen 一次，谁变了都能重算。
+/// 把参数汇总成一个值，UI 只 listen 一次，谁变了都能重算。
 typedef RenameParams = ({
   FunctionMode mode,
   // 排序决定分类序号的先后，所以它也算「影响结果的参数」。
@@ -99,10 +93,8 @@ typedef RenameParams = ({
   bool swapSuffix,
 });
 
-final Provider<RenameParams> renameParamsProvider = Provider<RenameParams>((
-  Ref ref,
-) {
-  return (
+final Provider<RenameParams> renameParamsProvider = Provider<RenameParams>(
+  (Ref ref) => (
     mode: ref.watch(currentModeProvider),
     sort: ref.watch(currentSortProvider),
     latinFirst: ref.watch(latinFirstProvider),
@@ -128,5 +120,5 @@ final Provider<RenameParams> renameParamsProvider = Provider<RenameParams>((
     suffixDigits: ref.watch(suffixDigitsProvider),
     suffixStart: ref.watch(suffixStartProvider),
     swapSuffix: ref.watch(isSwapSuffixProvider),
-  );
-});
+  ),
+);

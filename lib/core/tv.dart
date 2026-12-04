@@ -177,17 +177,47 @@ List<TVGroup> buildTVGroups(
   if (members.isEmpty) return const <TVGroup>[];
   return <TVGroup>[
     for (final String id in _groupOrder(members.keys.toList(), meta, order))
-      TVGroup(
-        id: id,
-        title: meta[id]!.title,
-        kind: kinds[id] ?? meta[id]!.kind,
-        season: meta[id]!.season,
-        year: meta[id]!.year,
-        episodes: List<TVEpisode>.unmodifiable(members[id]!),
-        // 用户改过的名字走 customLabel，label 就直接用它、不再拼季 / 年份。
-        customLabel: renamed[id],
+      _applyNameRule(
+        TVGroup(
+          id: id,
+          title: meta[id]!.title,
+          kind: kinds[id] ?? meta[id]!.kind,
+          season: meta[id]!.season,
+          year: meta[id]!.year,
+          episodes: List<TVEpisode>.unmodifiable(members[id]!),
+        ),
+        renamed[id],
       ),
   ];
+}
+
+/// 把用户在编辑弹窗里填的统一写法 `剧名 S3` 拆进标题和季数：
+/// 搜索用干净的剧名，详情按 S 后面的季数取，显示仍交回 [TVGroup.label]
+/// 按界面语言拼成「第 3 季」。没写季标记的名字维持原来的自定义显示行为。
+TVGroup _applyNameRule(TVGroup group, String? rule) {
+  final String? value = rule?.trim();
+  if (value == null || value.isEmpty) return group;
+  final ({String title, int season})? parsed = parseTVNameRule(value);
+  if (parsed == null) {
+    return TVGroup(
+      id: group.id,
+      title: group.title,
+      kind: group.kind,
+      season: group.season,
+      year: group.year,
+      episodes: group.episodes,
+      customLabel: value,
+    );
+  }
+  return TVGroup(
+    id: group.id,
+    title: parsed.title,
+    kind: group.kind,
+    season: parsed.season,
+    year: group.year,
+    episodes: group.episodes,
+    nameRule: value,
+  );
 }
 
 /// 解析结果本身的元信息，只在没有别的来源时兜底用。
