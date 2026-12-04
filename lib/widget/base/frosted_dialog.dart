@@ -42,11 +42,6 @@ Future<T?> showFrostedDialog<T>({
   double scaleBegin = 0.88,
   double slideBegin = 0.035,
 }) {
-  final ThemeData theme = Theme.of(context);
-  // 亮色盖白、暗色盖黑：反过来的话暗色主题会整体发亮，弹窗反而更刺眼。
-  final Color veil = theme.brightness == Brightness.dark
-      ? Colors.black
-      : Colors.white;
   return Navigator.of(context, rootNavigator: true).push<T>(
     PageRouteBuilder<T>(
       // 非 opaque：下层页面要继续绘制，BackdropFilter 才采得到东西。
@@ -78,6 +73,17 @@ Future<T?> showFrostedDialog<T>({
                     child: AnimatedBuilder(
                       animation: curve,
                       builder: (BuildContext context, Widget? _) {
+                        // 在 builder 里读主题，而不是打开弹窗时读一次存进闭包：
+                        // 设置里切主题后 MyApp 重建，这里会跟着 rebuild；存进
+                        // 闭包的话蒙版永远是打开那一刻的颜色，切到深色还是白蒙版。
+                        // 按背景实际亮度判断（同 BaseDialog 的阴影）：项目允许
+                        // 自定义「暗色主题 + 浅色底」，跟着 brightness 走会反。
+                        final Color surface = Theme.of(context)
+                            .scaffoldBackgroundColor;
+                        final bool dark =
+                            ThemeData.estimateBrightnessForColor(surface) ==
+                            Brightness.dark;
+                        final Color veil = dark ? Colors.black : Colors.white;
                         final double t = curve.value;
                         return ClipRect(
                           child: BackdropFilter(

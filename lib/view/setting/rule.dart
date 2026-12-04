@@ -41,6 +41,7 @@ class _RuleViewState extends ConsumerState<RuleView> {
   /// swapLabel 不放这里——它要驱动 action 区，状态统一由 isSwapLabelProvider 持有。
   static const List<String> _storageKeys = [
     AppKeys.addSelf,
+    AppKeys.addFirst,
     AppKeys.cancelRename,
     AppKeys.autoRename,
   ];
@@ -133,6 +134,7 @@ class _RuleViewState extends ConsumerState<RuleView> {
       title: context.tr(AppL10n.rule),
       children: [
         _storageToggle(AppKeys.addSelf, AppL10n.addSelf),
+        _storageToggle(AppKeys.addFirst, AppL10n.addFirst),
         _providerToggle(
           AppL10n.swapLabel,
           ref.watch(isSwapLabelProvider),

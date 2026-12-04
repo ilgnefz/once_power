@@ -426,6 +426,7 @@
     "rule": {
       "label": "规则",
       "self": "添加子文件夹时添加文件夹本身",
+      "addFirst": "新文件排在前面",
       "swapLabel": "交换新旧名称位置",
       "hiddenUnit": "隐藏单位",
       "ellipsis": "在文本中间省略",

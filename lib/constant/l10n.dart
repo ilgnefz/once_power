@@ -411,6 +411,7 @@ class AppL10n {
 
   /* ---------- Setting ---------- */
   static const String rule = 'setting.rule.label';
+  static const String addFirst = 'setting.rule.addFirst';
   static const String addSelf = 'setting.rule.self';
   static const String swapLabel = 'setting.rule.swapLabel';
   static const String hiddenUnit = 'setting.rule.hiddenUnit';

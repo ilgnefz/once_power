@@ -33,7 +33,7 @@ import 'service/notification.dart';
 // TODO: 右键菜单分类
 // TODO: TV mode选中再次点击不会取消状态
 // TODO: 整理模式更新文件夹
-// TODO: 提示只有剧集电影番剧可以自动匹配
+// TODO: 切换主题时弹窗背景色没更新
 
 Future<void> main(List<String> args) async {
   await AppConfig.init(args);

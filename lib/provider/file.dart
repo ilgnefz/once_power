@@ -26,18 +26,16 @@ class FileList extends _$FileList {
 
   void addAll(List<FileInfo> value) => state = [...state, ...value];
 
+  /// 整批插到 [index]：扫描边读边追加时，新文件要作为**一组**排到旧文件前面，
+  /// 每批都插 0 会让后到的批次反过来顶到前面，所以用游标 index 保住批间顺序。
+  void insertAt(int index, List<FileInfo> files) {
+    if (files.isEmpty) return;
+    final int at = index.clamp(0, state.length);
+    state = <FileInfo>[...state.take(at), ...files, ...state.skip(at)];
+  }
+
   void remove(FileInfo value) =>
       state = state.where((element) => element != value).toList();
-
-  // void insertAt(int index, List<FileInfo> files) {
-  //   if (index == 0) {
-  //     state = [...files, ...state];
-  //   } else if (index == state.length) {
-  //     state = [...state, ...files];
-  //   } else {
-  //     state = [...state.take(index), ...files, ...state.skip(index)];
-  //   }
-  // }
 
   void reorder(List<int> oldIndices, List<int> newIndices) =>
       state = applyMultiReorder(state, oldIndices, newIndices);

@@ -426,6 +426,7 @@
     "rule": {
       "label": "Rule",
       "self": "Add the folder itself when adding its subfolder",
+      "addFirst": "Put new files first",
       "swapLabel": "Swap new and old name positions",
       "hiddenUnit": "Hidden unit",
       "ellipsis": "Ellipsis in the middle",

@@ -6,11 +6,13 @@ import 'package:once_power/core/file.dart';
 import 'package:once_power/core/notification.dart';
 import 'package:once_power/core/select.dart';
 import 'package:once_power/core/thumbnail.dart';
+import 'package:once_power/constant/key.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/elapsed.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
+import 'package:once_power/service/storage.dart';
 import 'package:once_power/src/rust/api/file.dart' as rust;
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -79,6 +81,11 @@ class Scan extends _$Scan {
   /// 「恢复完成」再弹「读取中 / 读取完成」。合并成一张：读取卡片收尾时带上这行。
   String? _note;
 
+  /// 新文件插在列表前面时，下一批该插到第几条之前。
+  /// 只在 [start] 时读一次开关：扫描途中改设置不影响这一批，免得前后两段
+  /// 分别插到两头，顺序乱掉。
+  int _insertAt = 0;
+
   @override
   ScanState build() {
     ref.onDispose(() {
@@ -101,6 +108,7 @@ class Scan extends _$Scan {
     _flush = null;
     _cancelled = false;
     _note = note;
+    _insertAt = StorageService.getBoolDefault(AppKeys.addFirst) ? 0 : -1;
     state = ScanState(running: true, added: added, total: paths.length);
     // 用时交给 elapsedProvider：重命名也用同一个表，底部只有一个「用时」。
     // 凭据留给 _finish —— 边扫描边改名时，这里不能把重命名的表停掉。
@@ -229,7 +237,15 @@ class Scan extends _$Scan {
     // 第一批之后的条目要等到 onDone 才会出现。
     _flush = null;
     if (_buffer.isEmpty) return;
-    ref.read(fileListProvider.notifier).addAll(List<FileInfo>.of(_buffer));
+    final List<FileInfo> batch = List<FileInfo>.of(_buffer);
+    final FileList notifier = ref.read(fileListProvider.notifier);
+    if (_insertAt < 0) {
+      notifier.addAll(batch);
+    } else {
+      notifier.insertAt(_insertAt, batch);
+      // 下一批接在这一批后面，整批新文件才不会倒序。
+      _insertAt += batch.length;
+    }
     state = state.copyWith(done: state.done + _buffer.length);
     _buffer.clear();
     _syncNotice();
