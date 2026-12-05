@@ -41,7 +41,19 @@ class const ClickIcon({
   final void Function()? onPressed,
   final void Function()? onSecondaryTap,
   final void Function()? onLongPress,
-}) extends StatelessWidget {
+}) extends StatefulWidget {
+  @override
+  State<ClickIcon> createState() => _ClickIconState();
+}
+
+class _ClickIconState extends State<ClickIcon> {
+  bool _pressed = false;
+
+  void _updatePressed(bool value) {
+    if (!mounted || _pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget child = Material(
@@ -49,31 +61,53 @@ class const ClickIcon({
       child: Ink(
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(24)),
         child: InkWell(
-          onTap: onPressed,
-          onSecondaryTap: onSecondaryTap,
-          onLongPress: onLongPress,
+          onTap: widget.onPressed,
+          onSecondaryTap: widget.onSecondaryTap,
+          onLongPress: () {
+            _updatePressed(false);
+            widget.onLongPress?.call();
+          },
+          onTapDown: widget.onPressed != null || widget.onLongPress != null
+              ? (_) => _updatePressed(true)
+              : null,
+          onTapUp: (_) => _updatePressed(false),
+          onTapCancel: () => _updatePressed(false),
+          onSecondaryTapDown: widget.onSecondaryTap != null
+              ? (_) => _updatePressed(true)
+              : null,
+          onSecondaryTapUp: (_) => _updatePressed(false),
+          onSecondaryTapCancel: () => _updatePressed(false),
           mouseCursor: SystemMouseCursors.click,
           borderRadius: BorderRadius.circular(28),
           highlightColor: Colors.transparent,
           splashColor: Colors.transparent,
-          child: Container(
-            width: size ?? 28,
-            height: size ?? 28,
-            alignment: Alignment.center,
-            child: BaseIcon(
-              icon: icon,
-              svg: svg,
-              size: iconSize ?? (icon == null ? 18 : 20),
-              color: color ?? Theme.of(context).iconTheme.color,
-              shadows: shadows,
+          child: AnimatedScale(
+            scale: _pressed ? 0.84 : 1,
+            duration: Duration(milliseconds: _pressed ? 60 : 240),
+            curve: _pressed ? Curves.easeOut : Curves.easeOutBack,
+            child: Container(
+              width: widget.size ?? 28,
+              height: widget.size ?? 28,
+              alignment: Alignment.center,
+              child: BaseIcon(
+                icon: widget.icon,
+                svg: widget.svg,
+                size: widget.iconSize ?? (widget.icon == null ? 18 : 20),
+                color: widget.color ?? Theme.of(context).iconTheme.color,
+                shadows: widget.shadows,
+              ),
             ),
           ),
         ),
       ),
     );
 
-    return tip == null
+    return widget.tip == null
         ? child
-        : EasyTooltip(tip: tip, placement: placement, child: child);
+        : EasyTooltip(
+            tip: widget.tip,
+            placement: widget.placement,
+            child: child,
+          );
   }
 }

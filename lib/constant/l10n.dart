@@ -307,6 +307,12 @@ class AppL10n {
   static const String tvDetailFailed = 'content.tvDetailFailed';
   static const String tvNoEpisodeInfo = 'content.tvNoEpisodeInfo';
   static const String tvKeyMissing = 'content.tvKeyMissing';
+  static const String previewCaptureFrame = 'content.previewCaptureFrame';
+  static const String previewCoverUpdated = 'content.previewCoverUpdated';
+  static const String previewCoverUpdatedBody =
+      'content.previewCoverUpdatedBody';
+  static const String previewCoverFailed = 'content.previewCoverFailed';
+  static const String previewCoverFailedBody = 'content.previewCoverFailedBody';
   static const String loading = 'content.loading';
   static const String error = 'content.error';
   static const String sortDefault = 'content.sort.default';
@@ -412,6 +418,7 @@ class AppL10n {
   /* ---------- Setting ---------- */
   static const String rule = 'setting.rule.label';
   static const String addFirst = 'setting.rule.addFirst';
+  static const String keepLnk = 'setting.rule.keepLnk';
   static const String addSelf = 'setting.rule.self';
   static const String swapLabel = 'setting.rule.swapLabel';
   static const String hiddenUnit = 'setting.rule.hiddenUnit';

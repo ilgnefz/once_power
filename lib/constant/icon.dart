@@ -38,6 +38,7 @@ class AppIcons {
   static const String regex = '${basePath}regex.svg';
   static const String ruler = '${basePath}ruler.svg';
   static const String save = '${basePath}save.svg';
+  static const String screenshot = '${basePath}screenshot.svg';
   static const String shortcutMenu = '${basePath}shortcut-menu.svg';
   static const String sizeAscending = '${basePath}size-ascending.svg';
   static const String sizeDescending = '${basePath}size-descending.svg';

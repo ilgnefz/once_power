@@ -3,6 +3,9 @@ class AppKeys {
 
   /// 新扫描到的文件排在列表前面（默认 false = 排在后面）。
   static const String addFirst = 'addFirst';
+
+  /// 是否把 .lnk 快捷方式也纳入扫描（默认 false = 继续过滤）。
+  static const String keepLnk = 'keepLnk';
   static const String addSelf = 'addSelf';
   static const String addSubfolder = 'addSubfolder';
   // 地图服务商（高德 / 腾讯 / 谷歌 / OpenCage / Geoapify…）与各自的 Key，

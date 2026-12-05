@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/constant/extension.dart';
+import 'package:once_power/constant/key.dart';
 import 'package:once_power/provider/scan.dart';
+import 'package:once_power/service/storage.dart';
 import 'package:once_power/src/rust/api/file.dart' as rust;
 import 'package:once_power/src/rust/api/model.dart';
 
@@ -22,8 +24,9 @@ const int scanChunkSize = 16;
 /// 代价只是 50 次「单条 par_iter」，相对整个扫描可以忽略。
 const int scanFineCount = 50;
 
-/// 拖入 / 选择之后的统一入口：先滤掉 ini、lnk 这类不参与扫描的后缀，
-/// 再交给 [scanProvider] 起任务（UI 只看 provider 的状态）。
+/// 拖入 / 选择之后的统一入口：先滤掉 ini、以及（除非用户开了
+/// [AppKeys.keepLnk]）lnk 这类不参与扫描的后缀，再交给 [scanProvider] 起任务
+/// （UI 只看 provider 的状态）。
 ///
 /// [added] 是用户添加的条目数（一个文件夹算 1 个），不传就按过滤后的条数算。
 /// [note] 是附加在读取成功卡片后面的一行（日志恢复用它报告跳过了几个文件）。
@@ -35,7 +38,10 @@ bool getFileInfo(
   int? added,
   String? note,
 }) {
-  final List<String> effective = filterPaths(paths);
+  final List<String> effective = filterPaths(
+    paths,
+    keepLnk: StorageService.getBoolDefault(AppKeys.keepLnk),
+  );
   if (effective.isEmpty) return false;
   ref
       .read(scanProvider.notifier)
@@ -62,10 +68,18 @@ String extOf(String path) {
 
 /// 黑名单在 Dart 侧就滤掉，省一次 FFI 和一次 metadata()。
 /// 相对顺序保持不变 —— 列表顺序就是用户拖入的顺序。
-List<String> filterPaths(List<String> paths) => <String>[
-  for (final String path in paths)
-    if (!AppExtension.filter.contains(extOf(path))) path,
-];
+///
+/// [keepLnk] 为真时，lnk 从黑名单里放行；ini 始终过滤。
+List<String> filterPaths(List<String> paths, {bool keepLnk = false}) {
+  final List<String> result = <String>[];
+  for (final String path in paths) {
+    final String ext = extOf(path);
+    if (!AppExtension.filter.contains(ext) || (keepLnk && ext == 'lnk')) {
+      result.add(path);
+    }
+  }
+  return result;
+}
 
 /// 建 Rust 扫描流。`rules` 是当次快照：改分类只影响之后新添加的文件。
 ///

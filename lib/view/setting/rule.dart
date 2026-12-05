@@ -42,6 +42,7 @@ class _RuleViewState extends ConsumerState<RuleView> {
   static const List<String> _storageKeys = [
     AppKeys.addSelf,
     AppKeys.addFirst,
+    AppKeys.keepLnk,
     AppKeys.cancelRename,
     AppKeys.autoRename,
   ];
@@ -135,6 +136,7 @@ class _RuleViewState extends ConsumerState<RuleView> {
       children: [
         _storageToggle(AppKeys.addSelf, AppL10n.addSelf),
         _storageToggle(AppKeys.addFirst, AppL10n.addFirst),
+        _storageToggle(AppKeys.keepLnk, AppL10n.keepLnk),
         _providerToggle(
           AppL10n.swapLabel,
           ref.watch(isSwapLabelProvider),

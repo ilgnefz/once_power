@@ -12,6 +12,9 @@ import 'package:once_power/provider/thumbnail.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/src/rust/api/image.dart';
 import 'package:once_power/src/rust/api/model.dart';
+
+import 'video_session.dart';
+
 import 'package:video_player/video_player.dart';
 
 /// 封面统一压缩到的宽度（网格格宽的 2~3 倍，够清晰又省内存）。
@@ -139,6 +142,7 @@ Future<void> _generateVideo(
       const Duration(seconds: 10),
       onTimeout: () => throw StateError('initialize timeout'),
     );
+    trackVideoPlayer(playerIdOf(controller));
     if (generation != _generation) return;
 
     await controller.setVolume(0);
@@ -162,38 +166,8 @@ Future<void> _generateVideo(
     }
     await controller.pause();
 
-    final videoInfo = controller.getMediaInfo()?.video;
-    if (videoInfo == null || videoInfo.isEmpty) {
-      _write(container, file.id, Uint8List(0), generation);
-      return;
-    }
-    final stream = videoInfo.first;
-    final int width = stream.codec.width;
-    final int height = stream.codec.height;
-    if (width <= 0 || height <= 0) {
-      _write(container, file.id, Uint8List(0), generation);
-      return;
-    }
-    // 手机竖拍：像素是横的、方向存在 rotation 元数据里，snapshot 拿到的
-    // 是未旋转的原始帧，必须先转正再缩放，否则竖屏封面是横的。
-    final int rotation = stream.rotation;
-    // snapshot 依赖渲染线程回帧，卡住时 Future 永远不完成，必须自己兜底。
-    final Uint8List? snapshot = await controller.snapshot().timeout(
-      _stepTimeout,
-      onTimeout: () => null,
-    );
+    final Uint8List encoded = await captureVideoFrame(controller);
     if (generation != _generation) return;
-    if (snapshot == null || snapshot.isEmpty) {
-      _write(container, file.id, Uint8List(0), generation);
-      return;
-    }
-
-    final Uint8List encoded = await _encodeInIsolate(
-      snapshot,
-      width,
-      height,
-      rotation,
-    );
     _write(container, file.id, encoded, generation);
   } catch (_) {
     _write(container, file.id, Uint8List(0), generation);
@@ -204,12 +178,38 @@ Future<void> _generateVideo(
     // 「每个条目」累加的，5 个槽位一轮就多出上百毫秒。
     final VideoPlayerController? toDispose = controller;
     if (toDispose != null) {
+      untrackVideoPlayer(playerIdOf(toDispose));
       await Future<void>.delayed(const Duration(milliseconds: 20));
       try {
         toDispose.dispose();
       } catch (_) {}
     }
   }
+}
+
+/// 把播放器当前显示的帧截成封面字节（JPEG，宽度不超过 [_thumbnailWidth]）。
+///
+/// 后台抽帧和预览里的「截取当前帧」共用这一条路径：snapshot 拿原始 RGBA，
+/// 按视频的 rotation 转正再压缩。手机竖拍的 rotation 存在元数据里，不转的话
+/// 封面是横的。snapshot 依赖渲染线程回帧，卡住时用 [_stepTimeout] 兜底。
+Future<Uint8List> captureVideoFrame(VideoPlayerController controller) async {
+  final videoInfo = controller.getMediaInfo()?.video;
+  if (videoInfo == null || videoInfo.isEmpty) {
+    throw StateError('no video stream');
+  }
+  final stream = videoInfo.first;
+  final int width = stream.codec.width;
+  final int height = stream.codec.height;
+  if (width <= 0 || height <= 0) throw StateError('invalid video size');
+
+  final Uint8List? snapshot = await controller.snapshot().timeout(
+    _stepTimeout,
+    onTimeout: () => null,
+  );
+  if (snapshot == null || snapshot.isEmpty) {
+    throw StateError('snapshot failed');
+  }
+  return _encodeInIsolate(snapshot, width, height, stream.rotation);
 }
 
 /// 把播放位置挪到设置的那一秒。
@@ -237,8 +237,14 @@ void _write(
   int generation,
 ) {
   if (generation != _generation) return;
-  // 先落字段（不通知），再通知那一格：整表重建每出一张就来一次，几百个视频
-  // 会把界面刷成幻灯片。
+  writeVideoCover(container, id, bytes);
+}
+
+/// 把封面写进文件字段和按 id 缓存的 provider。
+///
+/// 先落字段（不通知），再通知那一格：整表重建每出一张就来一次，几百个视频
+/// 会把界面刷成幻灯片。预览里手动截帧也走这里。
+void writeVideoCover(ProviderContainer container, String id, Uint8List bytes) {
   container.read(fileListProvider.notifier).updateThumbnail(id, bytes);
   container.read(videoThumbnailsProvider.notifier).put(id, bytes);
 }

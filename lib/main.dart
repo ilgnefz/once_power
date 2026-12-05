@@ -14,16 +14,13 @@ import 'provider/value.dart';
 import 'service/notification.dart';
 
 // TODO: 使用系统字体
-// TODO: 视频可以截取某个帧作为封面（自动检测是否是同一个封面）
 // TODO: 任务完成检测是否在前台来决定是否发送系统通知
 // TODO: 设置界面显示所有记录和清理记录功能
 // TODO: 实时监测和修改上传的txt和csv文件
-// TODO:设置新增文件在前面还是后面
 // TODO:预览音频和电子书
 // TODO:灰色文字主题
 // TODO:添加自定义打开时选择功能的选项
 // TODO: 统计重命名文件个数和次数
-// TODO: 让用户自己决定是否扫描lnk文件
 // TODO: 保留模式匹配和修改同时输入有bug
 // TODO: 正则捕获组的功能
 // TODO: 日期命名格式
@@ -31,9 +28,7 @@ import 'service/notification.dart';
 // TODO: 高级模式左侧右键菜单
 // TODO: 不同功能显示不同右键菜单
 // TODO: 右键菜单分类
-// TODO: TV mode选中再次点击不会取消状态
 // TODO: 整理模式更新文件夹
-// TODO: 切换主题时弹窗背景色没更新
 
 Future<void> main(List<String> args) async {
   await AppConfig.init(args);

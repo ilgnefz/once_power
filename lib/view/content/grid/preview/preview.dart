@@ -51,7 +51,7 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
   /// AnimatedSwitcher 才认得出换了内容。
   Widget _preview(FileInfo file) {
     if (file.fileType == FileType.video) {
-      return PreviewVideo(key: ValueKey(file.id), file: file.path);
+      return PreviewVideo(key: ValueKey(file.id), id: file.id, file: file.path);
     }
     if (file.isSvg) {
       return PreviewSvg(key: ValueKey(file.id), file: file.path);

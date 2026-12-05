@@ -49,7 +49,7 @@ class VideoProgressBar extends StatelessWidget {
               height: height,
               // 两端圆头：整条一起裁，省得进度色和底色各自再算圆角。
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(height / 2),
+                borderRadius: .circular(2),
                 child: Stack(
                   children: [
                     const Positioned.fill(

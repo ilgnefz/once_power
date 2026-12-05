@@ -3,7 +3,8 @@ import 'package:once_power/src/rust/api/model.dart';
 /// 后缀 → 文件类型的分类表。
 ///
 /// 两处用途：
-/// - [filter]：扫描目录时的黑名单，命中的文件不加入列表（Dart 侧筛，别传给 Rust）。
+/// - [filter]：扫描目录时的默认黑名单，命中的文件不加入列表（Dart 侧筛，别传给 Rust）；
+///   lnk 可由设置里的「不过滤快捷方式」开关放行。
 /// - [rules]：喂给 Rust 的 `get_file_info`，它拿这张表做一次哈希查询得出类型；
 ///   扩展名在 Rust 里已经 `to_lowercase()`，这里不用再处理大小写。
 ///
