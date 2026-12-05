@@ -507,6 +507,10 @@
     },
     "log": {
       "label": "日志",
+      "statFiles": "共处理文件 {count} 个",
+      "statRename": "重命名文件 {count} 个",
+      "statOrganize": "整理文件 {count} 个",
+      "statDate": "修改日期 {count} 个",
       "save": "保存日志",
       "empty": "暂无日志。\n开启上方开关后，重命名会在日志目录里留下记录；点上面的「打开」可以直接查看",
       "time": "时间",

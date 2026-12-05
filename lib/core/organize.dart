@@ -10,6 +10,7 @@ import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/core/log.dart';
 import 'package:once_power/core/notification.dart';
 import 'package:once_power/core/select.dart';
+import 'package:once_power/core/stats.dart';
 import 'package:once_power/core/update/normal.dart' show dateOf;
 import 'package:once_power/enmu/date.dart';
 import 'package:once_power/enmu/organize.dart';
@@ -127,6 +128,13 @@ Future<void> organize(WidgetRef ref) async {
     _running = false;
     timer.stop(token);
     notifier.applyMoved(moved);
+    // 统计只算真正搬走的：目标建不出来 / 搬失败的那几条还在原地。
+    unawaited(
+      AppStats.record(StatAction.organize, <String>[
+        for (final FileInfo file in files)
+          if (moved.containsKey(file.id)) file.path,
+      ]),
+    );
   }
 
   finishOrganizeNotification(

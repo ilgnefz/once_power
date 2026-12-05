@@ -498,6 +498,11 @@ class AppL10n {
 
   /* ---------- Setting Log ---------- */
   static const String log = 'setting.log.label';
+  // 卡片最上面的累计统计，{count} 是数字。
+  static const String logStatFiles = 'setting.log.statFiles';
+  static const String logStatRename = 'setting.log.statRename';
+  static const String logStatOrganize = 'setting.log.statOrganize';
+  static const String logStatDate = 'setting.log.statDate';
   static const String saveLog = 'setting.log.save';
   static const String logEmpty = 'setting.log.empty';
   static const String logTime = 'setting.log.time';

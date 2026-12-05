@@ -9,6 +9,7 @@ import 'package:once_power/constant/key.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/core/log.dart';
 import 'package:once_power/core/notification.dart';
+import 'package:once_power/core/stats.dart';
 import 'package:once_power/core/update/normal.dart' show sanitizeName;
 import 'package:once_power/core/update/update.dart';
 import 'package:once_power/model/notification.dart';
@@ -144,6 +145,16 @@ Future<void> rename(WidgetRef ref, {bool isUndo = false}) async {
     _running = false;
     timer.stop(token);
     notifier.applyRenamed(done);
+    // 统计只算成功的那些：失败 / 跳过的没换过名字，不该算进「重命名」。
+    // 撤销不算 —— 那是把名字放回去，不是用户在这一页点的应用。
+    if (!isUndo) {
+      unawaited(
+        AppStats.record(StatAction.rename, <String>[
+          for (final FileInfo file in files)
+            if (done.containsKey(file.id)) file.path,
+        ]),
+      );
+    }
     // 没落地的那几条临时路径要清掉，不然状态里留着已经不存在的路径。
     notifier.clearTempPaths(<String>[
       for (final String id in temps.keys)

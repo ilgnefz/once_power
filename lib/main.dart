@@ -13,17 +13,9 @@ import 'model/appearance.dart';
 import 'provider/value.dart';
 import 'service/notification.dart';
 
-// TODO: 使用系统字体
 // TODO: 任务完成检测是否在前台来决定是否发送系统通知
-// TODO: 设置界面显示所有记录和清理记录功能
 // TODO: 实时监测和修改上传的txt和csv文件
 // TODO: 预览音频和电子书
-// TODO: 灰色文字主题
-// TODO: 统计重命名文件个数和次数
-// TODO: 保留模式匹配和修改同时输入有bug
-// TODO: 高级模式左侧右键菜单
-// TODO: 不同功能显示不同右键菜单
-// TODO: 右键菜单分类
 // TODO: 自定义影视名称
 
 Future<void> main(List<String> args) async {

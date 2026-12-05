@@ -14,6 +14,7 @@ import 'package:once_power/core/dialog.dart';
 import 'package:once_power/core/file.dart' show getFileInfo;
 import 'package:once_power/core/log.dart';
 import 'package:once_power/core/notification.dart';
+import 'package:once_power/core/stats.dart';
 import 'package:once_power/provider/scan.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/widget/base/icon.dart';
@@ -176,9 +177,11 @@ class _LogViewState extends ConsumerState<LogView> {
   @override
   Widget build(BuildContext context) {
     final Map<int, TableColumnWidth> columns = _columns(context);
+    final Widget? stats = _stats(context);
     return SettingCard(
       title: context.tr(AppL10n.log),
       children: [
+        ?stats,
         SettingMenu.toggle(
           label: context.tr(AppL10n.saveLog),
           value: save,
@@ -197,6 +200,34 @@ class _LogViewState extends ConsumerState<LogView> {
           ),
         ),
         _table(context, columns),
+      ],
+    );
+  }
+
+  /// 卡片最上面的累计统计：共处理 / 重命名 / 整理 / 修改日期。
+  ///
+  /// 哪个数字是 0 就不显示哪个，全 0 时整行都不出现 —— 刚装上的软件不该顶着
+  /// 四个「0 个」。数字来自 [AppStats]，按路径去重的那份存在软件目录，这里只读
+  /// 缓存，不碰磁盘。
+  Widget? _stats(BuildContext context) {
+    final List<(String, int)> rows = <(String, int)>[
+      (AppL10n.logStatFiles, AppStats.files),
+      (AppL10n.logStatRename, AppStats.count(StatAction.rename)),
+      (AppL10n.logStatOrganize, AppStats.count(StatAction.organize)),
+      (AppL10n.logStatDate, AppStats.count(StatAction.date)),
+    ].where(((String, int) row) => row.$2 > 0).toList();
+    if (rows.isEmpty) return null;
+    final Color color = Theme.of(context).hintColor;
+    return Wrap(
+      spacing: AppNumber.space,
+      runSpacing: AppNumber.spaceSmall,
+      children: [
+        for (final (String key, int value) in rows)
+          BaseText(
+            context.tr(key, namedArgs: <String, String>{'count': '$value'}),
+            fontSize: 12,
+            color: color,
+          ),
       ],
     );
   }

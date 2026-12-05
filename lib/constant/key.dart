@@ -94,6 +94,11 @@ class AppKeys {
   static const String sendNotification = 'sendNotification';
   static const String size = 'size';
   static const String sort = 'sort';
+  // 使用统计：共处理过的不同文件数（按路径去重），以及三类操作各处理了多少个。
+  static const String statFiles = 'statFiles';
+  static const String statRename = 'statRename';
+  static const String statOrganize = 'statOrganize';
+  static const String statDate = 'statDate';
   static const String suffix = 'suffix';
   static const String suffixDigits = 'suffixDigits';
   static const String suffixStart = 'suffixStart';

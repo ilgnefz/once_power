@@ -507,6 +507,10 @@
     },
     "log": {
       "label": "Log",
+      "statFiles": "Processed {count} files",
+      "statRename": "Renamed {count} files",
+      "statOrganize": "Organized {count} files",
+      "statDate": "Changed the date of {count} files",
       "save": "Save the log",
       "empty": "No logs yet. \nTurn on the switch above and renames will be recorded in the log folder; click Open above to see it",
       "time": "Time",

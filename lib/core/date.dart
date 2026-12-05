@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
     show PlatformInt64;
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/core/notification.dart';
+import 'package:once_power/core/stats.dart';
 import 'package:once_power/enmu/date.dart';
 import 'package:once_power/model/date.dart';
 import 'package:once_power/model/file.dart';
@@ -49,7 +51,12 @@ Future<void> updateDate(WidgetRef ref) async {
     for (final FileInfo file in files) {
       final DateTime now = DateTime.now();
       if (!_exists(file)) {
-        failures.add(RenameFailure(original: file.path, message: tr(AppL10n.dialogFileNotExist)));
+        failures.add(
+          RenameFailure(
+            original: file.path,
+            message: tr(AppL10n.dialogFileNotExist),
+          ),
+        );
         done++;
         continue;
       }
@@ -85,7 +92,9 @@ Future<void> updateDate(WidgetRef ref) async {
           onError: onError,
         ),
       );
-      if (next.created != null || next.modified != null || next.accessed != null) {
+      if (next.created != null ||
+          next.modified != null ||
+          next.accessed != null) {
         dates[file.id] = next;
       }
       done++;
@@ -93,6 +102,13 @@ Future<void> updateDate(WidgetRef ref) async {
     }
     if (dates.isNotEmpty) {
       ref.read(fileListProvider.notifier).applyDates(dates);
+      // 只有真写了时间的才算「修改日期」：文件不存在、三项都没改的那几条不算。
+      unawaited(
+        AppStats.record(StatAction.date, <String>[
+          for (final FileInfo file in files)
+            if (dates.containsKey(file.id)) file.path,
+        ]),
+      );
     }
     finishDateModifyNotification(
       handle,
@@ -149,11 +165,7 @@ int? _writeTime(
 }
 
 /// 把输入框里的日期合到文件原有时间上。抽出来纯函数化，便于对照旧版语义。
-DateTime? _finalDate(
-  String input,
-  DateProperty property,
-  DateTime original,
-) {
+DateTime? _finalDate(String input, DateProperty property, DateTime original) {
   DateTime? parsed = DateTime.tryParse(input.trim());
   if (parsed == null) return null;
   final int interval = property.diffType == DateDiffType.add
