@@ -6,6 +6,7 @@ import 'package:once_power/enmu/date.dart';
 import 'package:once_power/enmu/match.dart';
 import 'package:once_power/enmu/organize.dart';
 import 'package:once_power/enmu/sort.dart';
+import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/provider/advance.dart';
 import 'package:once_power/provider/csv.dart';
@@ -13,6 +14,7 @@ import 'package:once_power/provider/input.dart';
 import 'package:once_power/provider/organize.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
+import 'package:once_power/provider/tv_rule.dart';
 import 'package:once_power/provider/value.dart';
 
 import 'advance.dart';
@@ -102,6 +104,12 @@ typedef RenameParams = ({
   DateType organizeDateType,
   OrganizeDate organizeDateShape,
   OrganizeDateSeparate organizeDateSeparate,
+  // 影视模式的命名模板：改了要按新模板重算一组视频的新名字。
+  String tvNameTemplate,
+  String movieNameTemplate,
+  // 季 / 集的写法（`1` / `S01` / `第一季` / `I`）：改名结果里就带着它们。
+  TVSeasonFormat seasonFormat,
+  TVNumberFormat episodeFormat,
 });
 
 final Provider<RenameParams> renameParamsProvider = Provider<RenameParams>(
@@ -138,5 +146,9 @@ final Provider<RenameParams> renameParamsProvider = Provider<RenameParams>(
     organizeDateType: ref.watch(organizeDateTypeProvider),
     organizeDateShape: ref.watch(organizeDateShapeProvider),
     organizeDateSeparate: ref.watch(organizeDateSeparatorProvider),
+    tvNameTemplate: ref.watch(tvNameTemplateProvider),
+    movieNameTemplate: ref.watch(movieNameTemplateProvider),
+    seasonFormat: ref.watch(seasonFormatProvider),
+    episodeFormat: ref.watch(episodeFormatProvider),
   ),
 );

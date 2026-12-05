@@ -246,6 +246,32 @@
         "second": "Sec"
       }
     },
+    "tv": {
+      "tab": {
+        "list": "List",
+        "rule": "Rules"
+      },
+      "rule": {
+        "tv": "Series / Anime",
+        "movie": "Movie",
+        "group": {
+          "info": "Info",
+          "episode": "Episode",
+          "file": "File"
+        },
+        "field": {
+          "title": "Title",
+          "originalTitle": "Original title",
+          "year": "Year",
+          "season": "Season",
+          "episode": "Episode",
+          "episodeTitle": "Episode title",
+          "fileName": "File name",
+          "width": "Width",
+          "height": "Height"
+        }
+      }
+    },
     "digit": "digits",
     "start": "start",
     "addFolder": "Add Folder",
@@ -442,7 +468,8 @@
       "autoRename": "Auto rename on duplicate",
       "autoRenameFormat": "Auto rename format",
       "latinFirst": "Latin names first",
-      "thumbnailTime": "Video cover capture time"
+      "thumbnailTime": "Video cover capture time",
+      "tvNumber": "Season / Episode"
     },
     "key": {
       "label": "Map key",
@@ -476,7 +503,7 @@
       "tvHint": "Paste your TMDB API key",
       "tvHintOmdb": "Paste your OMDb API key (8 characters, 1,000 free requests/day)",
       "tvLanguage": "Language",
-      "tvLanguageHint": "e.g. zh-CN, en-US, ja-JP (TMDB language-region code)",
+      "tvLanguageHint": "e.g. en-US",
       "tvLanguageUnsupported": "OMDb only returns English, so the language setting does not apply.",
       "tvDesc": "\"Fetch\" in the TV view looks up name, year and overview from the selected source. TMDB accepts a language-region code sent with every request (not limited to presets); OMDb only returns English and its search results have no overview or rating. The key stays on this device.",
       "tmdbName": "TMDB"

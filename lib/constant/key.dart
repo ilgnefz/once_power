@@ -117,6 +117,12 @@ class AppKeys {
 
   /// 影视详情缓存：`缓存键 -> 标题/类型/季/集/日期/年份` 的一个 JSON 对象。
   static const String tvInfoDetailCache = 'tvInfoDetailCache';
+  // 影视改名模板：剧集 / 番剧、电影各一份；空串 = 用默认写法。
+  static const String tvNameTemplate = 'tvNameTemplate';
+  static const String movieNameTemplate = 'movieNameTemplate';
+  // 季 / 集写进文件名时的样式（存枚举下标，见 enmu/tv.dart 的 TVNumberFormat）。
+  static const String seasonFormat = 'seasonFormat';
+  static const String episodeFormat = 'episodeFormat';
   static const String tmdbKey = 'tmdbKey';
   static const String omdbKey = 'omdbKey';
   static const String viewMode = 'viewMode';

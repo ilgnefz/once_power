@@ -243,6 +243,26 @@ class AppL10n {
   static const String dateUnitMinute = 'action.date.unit.minute';
   static const String dateUnitSecond = 'action.date.unit.second';
 
+  /* ---------- Action TV ---------- */
+  static const String tvTabList = 'action.tv.tab.list';
+  static const String tvTabRule = 'action.tv.tab.rule';
+  static const String tvRuleTv = 'action.tv.rule.tv';
+  static const String tvRuleMovie = 'action.tv.rule.movie';
+  static const String tvRuleGroupInfo = 'action.tv.rule.group.info';
+  static const String tvRuleGroupEpisode = 'action.tv.rule.group.episode';
+  static const String tvRuleGroupFile = 'action.tv.rule.group.file';
+  static const String tvRuleFieldTitle = 'action.tv.rule.field.title';
+  static const String tvRuleFieldOriginalTitle =
+      'action.tv.rule.field.originalTitle';
+  static const String tvRuleFieldYear = 'action.tv.rule.field.year';
+  static const String tvRuleFieldSeason = 'action.tv.rule.field.season';
+  static const String tvRuleFieldEpisode = 'action.tv.rule.field.episode';
+  static const String tvRuleFieldEpisodeTitle =
+      'action.tv.rule.field.episodeTitle';
+  static const String tvRuleFieldFileName = 'action.tv.rule.field.fileName';
+  static const String tvRuleFieldWidth = 'action.tv.rule.field.width';
+  static const String tvRuleFieldHeight = 'action.tv.rule.field.height';
+
   /* ---------- Action Common ---------- */
   static const String digit = 'action.digit';
   static const String start = 'action.start';
@@ -431,6 +451,7 @@ class AppL10n {
   static const String renameFormat = 'setting.rule.autoRenameFormat';
   static const String latinFirst = 'setting.rule.latinFirst';
   static const String thumbnailTime = 'setting.rule.thumbnailTime';
+  static const String ruleTvNumber = 'setting.rule.tvNumber';
 
   /* ---------- Setting Key ---------- */
   static const String apiKey = 'setting.key.label';

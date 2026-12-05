@@ -246,6 +246,32 @@
         "second": "秒"
       }
     },
+    "tv": {
+      "tab": {
+        "list": "列表",
+        "rule": "规则"
+      },
+      "rule": {
+        "tv": "剧集 / 番剧",
+        "movie": "电影",
+        "group": {
+          "info": "资料",
+          "episode": "集数",
+          "file": "文件"
+        },
+        "field": {
+          "title": "片名",
+          "originalTitle": "原名",
+          "year": "年份",
+          "season": "季",
+          "episode": "集",
+          "episodeTitle": "集标题",
+          "fileName": "文件名",
+          "width": "宽",
+          "height": "高"
+        }
+      }
+    },
     "digit": "位",
     "start": "开始",
     "addFolder": "添加文件夹",
@@ -442,7 +468,8 @@
       "autoRename": "同名时自动重命名",
       "autoRenameFormat": "自动重命名序列格式",
       "latinFirst": "英文名排在最前",
-      "thumbnailTime": "视频封面截取时间"
+      "thumbnailTime": "视频封面截取时间",
+      "tvNumber": "季集格式"
     },
     "key": {
       "label": "地图密钥",
@@ -476,7 +503,7 @@
       "tvHint": "粘贴 TMDB API Key",
       "tvHintOmdb": "粘贴 OMDb API Key（8 位，免费额度 1000 次/天）",
       "tvLanguage": "语言偏好",
-      "tvLanguageHint": "例如：zh-CN、en-US、ja-JP（TMDB 语言-地区代码）",
+      "tvLanguageHint": "例如：zh-CN",
       "tvLanguageUnsupported": "OMDb 只返回英文，语言偏好对它无效。",
       "tvDesc": "影视视图里点「获取」时，按片名到所选来源查片名、年份和简介。TMDB 可以用语言偏好指定返回语言（每次请求都带上，不局限于预设选项）；OMDb 只返回英文，且搜索候选不带简介和评分。Key 只存在本机。",
       "tmdbName": "TMDB"

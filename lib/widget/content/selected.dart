@@ -9,12 +9,23 @@ import 'package:once_power/widget/base/text.dart';
 ///
 /// - `index`：它在**点选顺序**里的位置（0 起）——画左上角角标；传 null 表示
 ///   不画角标（比如只选中一个时序号没有区分作用）。
+/// - `borderRadius`：底色自己的圆角。普通列表 / 网格由 `MultiSelectReorder`
+///   统一把条目裁成圆角，这里不用管；影视视图用的 `DragExpansionList` 不裁
+///   条目，底色得自己带圆角，否则是一条直角色块。
 /// - 组件只在条目被选中时调用它，所以这里不需要再判断「是否选中」。
 class SelectedItem extends StatelessWidget {
-  const SelectedItem({super.key, required this.index, required this.child});
+  const SelectedItem({
+    super.key,
+    required this.index,
+    required this.child,
+    this.borderRadius,
+  });
 
   /// 在点选顺序里的位置（0 起）；null 表示不画序号角标。
   final int? index;
+
+  /// 选中底色的圆角；null 为直角（网格格子铺满整个单元，圆角会切到缩略图）。
+  final BorderRadius? borderRadius;
 
   final Widget child;
 
@@ -25,9 +36,12 @@ class SelectedItem extends StatelessWidget {
       children: [
         // 底色画在内容**下方**，不会给文字 / 图标蒙色。
         Positioned.fill(
-          child: ColoredBox(
-            color: Theme.of(context).colorScheme.primaryContainer
-                .withValues(alpha: .4),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primaryContainer
+                  .withValues(alpha: .4),
+              borderRadius: borderRadius,
+            ),
           ),
         ),
         child,

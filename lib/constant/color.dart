@@ -57,8 +57,11 @@ class AppColors {
   static const Color containerSurface = Color(0xFFF1F1F1);
   static const Color darkContainerSurface = Color(0xFF36343B);
 
-  // EasyChip
-  static const Color easyChipText = Color(0xFFA8A8A8);
+  // EasyChip：标签字号小（12 / 13），文字色要比图标那档灰更深才看得清。
+  // 原来两者都是 #A8A8A8，在 #F1F1F1 的 chip 底上对比度只有 2.1:1，小字发虚；
+  // 换成 #616161 后是 5.5:1（AA 要求 4.5:1），仍比正文 #1D1D1F 浅一档。
+  // 深色那边 #CAC4D0 对 #36343B 约 7:1，不动。
+  static const Color easyChipText = Color(0xFF666666);
   static const Color darkEasyChipText = Color(0xFFCAC4D0);
 
   // Icon

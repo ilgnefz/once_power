@@ -56,7 +56,7 @@ final class TvInfoGroupsProvider
   }
 }
 
-String _$tvInfoGroupsHash() => r'1ffcc58a45d63eb4b42c0d73c0287b72e0821b83';
+String _$tvInfoGroupsHash() => r'514f9d9545a865760ab9de938d536aad685cbe64';
 
 /// 每个分组查到的影视资料和选中项，跟着**这一批视频**活在内存里。
 ///
@@ -182,4 +182,82 @@ final class SelectedTVInfoFamily extends $Family
 
   @override
   String toString() => r'selectedTVInfoProvider';
+}
+
+/// 影视资料的语言偏好（TMDB 的 `language`）。
+///
+/// 存储仍然是唯一真相，查询端照旧直接读 [currentTVInfoLanguage]；这个 provider
+/// 只是让设置页能被「别处改了这个值」通知到 —— 通用页切界面语言时会顺手改写
+/// 偏好（见 `view/setting/general.dart`），影视资料页得跟着显示新值，别还写着
+/// 旧的那个。
+
+@ProviderFor(TvInfoLanguage)
+final tvInfoLanguageProvider = TvInfoLanguageProvider._();
+
+/// 影视资料的语言偏好（TMDB 的 `language`）。
+///
+/// 存储仍然是唯一真相，查询端照旧直接读 [currentTVInfoLanguage]；这个 provider
+/// 只是让设置页能被「别处改了这个值」通知到 —— 通用页切界面语言时会顺手改写
+/// 偏好（见 `view/setting/general.dart`），影视资料页得跟着显示新值，别还写着
+/// 旧的那个。
+final class TvInfoLanguageProvider
+    extends $NotifierProvider<TvInfoLanguage, String> {
+  /// 影视资料的语言偏好（TMDB 的 `language`）。
+  ///
+  /// 存储仍然是唯一真相，查询端照旧直接读 [currentTVInfoLanguage]；这个 provider
+  /// 只是让设置页能被「别处改了这个值」通知到 —— 通用页切界面语言时会顺手改写
+  /// 偏好（见 `view/setting/general.dart`），影视资料页得跟着显示新值，别还写着
+  /// 旧的那个。
+  TvInfoLanguageProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tvInfoLanguageProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tvInfoLanguageHash();
+
+  @$internal
+  @override
+  TvInfoLanguage create() => TvInfoLanguage();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$tvInfoLanguageHash() => r'360aaa4bbc4a33511b6cc7aadae5352f6b7e024f';
+
+/// 影视资料的语言偏好（TMDB 的 `language`）。
+///
+/// 存储仍然是唯一真相，查询端照旧直接读 [currentTVInfoLanguage]；这个 provider
+/// 只是让设置页能被「别处改了这个值」通知到 —— 通用页切界面语言时会顺手改写
+/// 偏好（见 `view/setting/general.dart`），影视资料页得跟着显示新值，别还写着
+/// 旧的那个。
+
+abstract class _$TvInfoLanguage extends $Notifier<String> {
+  String build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<String, String>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String, String>,
+              String,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
 }

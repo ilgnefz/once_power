@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_dropdown/flutter_dropdown.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/tv_info.dart';
+import 'package:once_power/provider/tv_info.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/icon.dart';
@@ -19,16 +21,15 @@ import 'package:url_launcher/url_launcher.dart';
 ///
 /// 现在只有 TMDB 一家，下拉框照样摆着 —— 以后加豆瓣 / IMDb 时，
 /// [TVInfoSource] 里加一项、这里一行都不用改。
-class TVKeyView extends StatefulWidget {
+class TVKeyView extends ConsumerStatefulWidget {
   const TVKeyView({super.key});
 
   @override
-  State<TVKeyView> createState() => _TVKeyViewState();
+  ConsumerState<TVKeyView> createState() => _TVKeyViewState();
 }
 
-class _TVKeyViewState extends State<TVKeyView> {
+class _TVKeyViewState extends ConsumerState<TVKeyView> {
   late TVInfoSource _source = currentTVInfoSource();
-  late String _language = currentTVInfoLanguage();
 
   /// 每家各自的 Key，一次读全，切下拉框不用再碰存储。
   late final Map<TVInfoSource, String> _keys = <TVInfoSource, String>{
@@ -41,7 +42,6 @@ class _TVKeyViewState extends State<TVKeyView> {
 
   /// 每敲一个字符写一次盘太浪费，停手再存。
   Timer? _saveTimer;
-  Timer? _languageSaveTimer;
 
   String get _key => _keys[_source] ?? '';
 
@@ -61,7 +61,6 @@ class _TVKeyViewState extends State<TVKeyView> {
   void dispose() {
     // 改完立刻关掉设置页时，防抖还没到点，这里补存一次。
     _flush();
-    _flushLanguage();
     super.dispose();
   }
 
@@ -73,24 +72,12 @@ class _TVKeyViewState extends State<TVKeyView> {
     unawaited(saveTVInfoSource(value));
   }
 
-  void _onLanguageChanged(String value) {
-    setState(() => _language = value);
-    _languageSaveTimer?.cancel();
-    _languageSaveTimer = Timer(
-      const Duration(milliseconds: 400),
-      _flushLanguage,
-    );
-  }
-
-  void _flushLanguage() {
-    _languageSaveTimer?.cancel();
-    _languageSaveTimer = null;
-    unawaited(saveTVInfoLanguage(_language));
-  }
-
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    // 语言偏好走 provider：通用页切界面语言时会把它一起改写，这里跟着显示
+    // 新值，不用重新打开设置页才刷新。
+    final String language = ref.watch(tvInfoLanguageProvider);
     return SettingCard(
       title: context.tr(AppL10n.tvInfoTitle),
       spacing: 0.0,
@@ -132,11 +119,12 @@ class _TVKeyViewState extends State<TVKeyView> {
           SettingMenu(
             label: context.tr(AppL10n.tvInfoLanguage),
             action: SizedBox(
-              width: 120.0,
+              width: 144.0,
               child: EasyInput(
-                value: _language,
+                value: language,
                 hintText: context.tr(AppL10n.tvInfoLanguageHint),
-                onChanged: _onLanguageChanged,
+                onChanged: (String value) =>
+                    ref.read(tvInfoLanguageProvider.notifier).update(value),
               ),
             ),
           )

@@ -97,11 +97,19 @@ extension FunctionModeExtension on FunctionMode {
 }
 
 enum LanguageType {
-  english('English'),
-  chinese('中文');
+  english('English', 'en-US'),
+  chinese('中文', 'zh-CN');
 
   final String label;
-  const LanguageType(this.label);
+
+  /// 影视资料的语言偏好（TMDB 的 `language` 参数）。
+  ///
+  /// 切界面语言时把它一并写进设置（见 `view/setting/general.dart`）：中文界面
+  /// 查中文资料、英文界面查英文资料，不用再去「影视资料」页填一次。之后想改
+  /// 成别的语言（比如 `ja-JP`），在那一页手填即可。
+  final String tvInfoLanguage;
+
+  const LanguageType(this.label, this.tvInfoLanguage);
 }
 
 extension LanguageTypeExtension on LanguageType {

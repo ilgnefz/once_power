@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/config/theme/set.dart';
 
 /// 无 InkWell 反馈、hover 时文字变主题色的 TabBar。
 ///
 /// 指示器 / 动画 / 分割线 / labelPadding / overlay / splash 全部由
-/// `AppTabBarTheme` 提供，这里只做主题表达不了的两件事：
+/// `AppTabBarTheme` 提供，这里只做主题表达不了的三件事：
 /// 1. hover 变色：`_TabStyle` 解析 labelColor 时只传 `WidgetState.selected`，
 ///    不感知 hovered，所以主题里的 `labelColor` 无法区分鼠标悬停；
-/// 2. 单行省略：`Tab(text:)` 内置的是 `TextOverflow.fade`，英文长词会淡出。
+/// 2. 单行省略：`Tab(text:)` 内置的是 `TextOverflow.fade`，英文长词会淡出；
+/// 3. 指示条保持等长：主题里 inset 是绝对像素，页签一变宽指示条就被拉长，
+///    这里按页签宽度反算两侧留白（见 `AppTabBarTheme.indicatorLength`）。
 class const EasyTabBar({
   super.key,
   required final List<String> labels,
@@ -49,7 +52,7 @@ class _EasyTabBarState extends State<EasyTabBar> {
     final Color hoverColor =
         theme.tabBarTheme.labelStyle?.color ?? theme.colorScheme.primary;
 
-    return ValueListenableBuilder<int>(
+    final Widget bar = ValueListenableBuilder<int>(
       valueListenable: _hovered,
       builder: (BuildContext context, int hovered, Widget? child) => TabBar(
         controller: widget.controller,
@@ -71,6 +74,28 @@ class _EasyTabBarState extends State<EasyTabBar> {
             ),
         ],
       ),
+    );
+
+    // 指示条按「固定长度」画：TabBar 的页签是平分宽度的，宽了多少就把两侧
+    // 的留白算宽多少，四个页签（action）和两个页签（影视）下指示条一样长。
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        // 宽度无界时算不出页签宽度，退回主题里那个够短的默认值。
+        if (!constraints.hasBoundedWidth || widget.labels.isEmpty) return bar;
+        final double tabWidth = constraints.maxWidth / widget.labels.length;
+        final double raw = (tabWidth - AppTabBarTheme.indicatorLength) / 2;
+        // 页签比指示条还窄时别画到外面去。
+        final double inset = raw > 0 ? raw : 0;
+        return Theme(
+          data: theme.copyWith(
+            tabBarTheme: AppTabBarTheme.of(
+              theme.colorScheme,
+              indicatorInset: inset,
+            ),
+          ),
+          child: bar,
+        );
+      },
     );
   }
 }

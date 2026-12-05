@@ -1,6 +1,7 @@
 import 'package:flutter_drag_expansion/flutter_drag_expansion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/constant/number.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/grid/item.dart';
 import 'package:once_power/view/content/list/item.dart';
@@ -36,7 +37,16 @@ class TvItem extends ConsumerWidget {
         ? ContentGridItem(file: file)
         : ContentListItem(file: file);
     final Widget item = selection.selected
-        ? SelectedItem(index: selection.index, child: content)
+        ? SelectedItem(
+            index: selection.index,
+            // 普通视图由 `MultiSelectReorder` 把整条裁成圆角，这里没有那层：
+            // 列表要自己给底色圆角，否则选中就是一条直角色块。网格格子铺满
+            // 整个单元、裁圆角会切到缩略图，保持直角（和普通网格一致）。
+            borderRadius: isGrid
+                ? null
+                : BorderRadius.circular(AppNumber.radius),
+            child: content,
+          )
         : content;
     return GestureDetector(
       // 只接右键：左键交给拖动 / 点选那套手势，别在这里抢。

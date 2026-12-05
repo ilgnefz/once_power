@@ -9,12 +9,15 @@ import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/thumbnail.dart';
 import 'package:once_power/enmu/date.dart';
+import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
+import 'package:once_power/provider/tv_rule.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/action/number_input.dart';
 import 'package:once_power/widget/base/dropdown.dart';
+import 'package:once_power/widget/base/text.dart';
 import 'package:once_power/widget/setting/card.dart';
 import 'package:once_power/widget/setting/menu.dart';
 
@@ -129,6 +132,33 @@ class _RuleViewState extends ConsumerState<RuleView> {
     },
   );
 
+  /// 季 / 集的写法下拉：选项就是输出例子（`1` / `S01` / `第一季` / `I`），
+  /// 不写说明。
+  ///
+  /// 例子不跟着界面语言翻译 —— 它最终写进文件名，「英文界面下变成 Season 1」
+  /// 反而会让同一批文件换个语言改出两种名字。
+  Widget _formatDropdown<T extends Enum>({
+    required List<T> values,
+    required T value,
+    required String Function(T) labelOf,
+    required ValueChanged<T> onChanged,
+  }) => EasyTextDropdown<T>(
+    width: 84.0,
+    value: value,
+    items: <TextDropdownItem<T>>[
+      for (final T item in values)
+        TextDropdownItem<T>(item, label: labelOf(item)),
+    ],
+    onChanged: onChanged,
+  );
+
+  /// 下拉前面那一个字（季 / 集）：两个下拉长得一样，不点谁知道哪个是季。
+  Widget _formatCaption(String label) => BaseText(
+    context.tr(label),
+    fontSize: 12,
+    color: Theme.of(context).hintColor,
+  );
+
   @override
   Widget build(BuildContext context) {
     return SettingCard(
@@ -193,6 +223,34 @@ class _RuleViewState extends ConsumerState<RuleView> {
               max: maxThumbnailSecond,
               onChanged: _setThumbnailTime,
             ),
+          ),
+        ),
+        // 季 / 集写进文件名长什么样：两个下拉分别管季和集，改完立刻重算
+        // （`renameParamsProvider` 里带着这两个值）。
+        SettingMenu(
+          label: context.tr(AppL10n.ruleTvNumber),
+          action: Row(
+            spacing: AppNumber.spaceSmall,
+            children: [
+              _formatCaption(AppL10n.tvRuleFieldSeason),
+              _formatDropdown<TVSeasonFormat>(
+                values: TVSeasonFormat.values,
+                value: ref.watch(seasonFormatProvider),
+                labelOf: (TVSeasonFormat item) => item.example,
+                onChanged: (TVSeasonFormat value) =>
+                    ref.read(seasonFormatProvider.notifier).update(value),
+              ),
+              const SizedBox(width: AppNumber.spaceSmall),
+              _formatCaption(AppL10n.tvRuleFieldEpisode),
+              _formatDropdown<TVNumberFormat>(
+                values: TVNumberFormat.values,
+                value: ref.watch(episodeFormatProvider),
+                labelOf: (TVNumberFormat item) =>
+                    item.example(prefix: 'E', unit: '集'),
+                onChanged: (TVNumberFormat value) =>
+                    ref.read(episodeFormatProvider.notifier).update(value),
+              ),
+            ],
           ),
         ),
         _storageToggle(AppKeys.cancelRename, AppL10n.cancelRename),

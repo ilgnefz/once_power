@@ -9,6 +9,7 @@ import 'package:once_power/constant/key.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/address.dart';
+import 'package:once_power/provider/tv_info.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/widget/setting/card.dart';
 import 'package:once_power/widget/setting/menu.dart';
@@ -72,6 +73,12 @@ class _GeneralViewState extends ConsumerState<GeneralView> {
             context.setLocale(value.locale);
             int index = LanguageType.values.indexOf(value);
             unawaited(StorageService.setInt(AppKeys.language, index));
+            // 影视资料的语言偏好跟着界面语言走：中文界面查中文、英文界面查
+            // 英文。写进 provider 而不是直接落盘，影视资料页的输入框才会跟着
+            // 显示新值（设置弹窗里所有页是同时建好的，不会重新 initState）。
+            ref
+                .read(tvInfoLanguageProvider.notifier)
+                .update(value.tvInfoLanguage);
             // 腾讯返回的地址会跟着界面语言变：换成新语言那一层缓存，否则
             // 列表里还是上一种语言的地址。
             ref

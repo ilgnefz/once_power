@@ -370,3 +370,22 @@ class TvInfoGroups extends _$TvInfoGroups {
 @riverpod
 TVInfo? selectedTVInfo(Ref ref, String groupId) =>
     ref.watch(tvInfoGroupsProvider)[groupId]?.current;
+
+/// 影视资料的语言偏好（TMDB 的 `language`）。
+///
+/// 存储仍然是唯一真相，查询端照旧直接读 [currentTVInfoLanguage]；这个 provider
+/// 只是让设置页能被「别处改了这个值」通知到 —— 通用页切界面语言时会顺手改写
+/// 偏好（见 `view/setting/general.dart`），影视资料页得跟着显示新值，别还写着
+/// 旧的那个。
+@riverpod
+class TvInfoLanguage extends _$TvInfoLanguage {
+  @override
+  String build() => currentTVInfoLanguage();
+
+  void update(String value) {
+    if (state == value) return;
+    state = value;
+    // 落盘时自己会 trim；这里保留原样，免得输入到一半的空格被改掉、光标乱跳。
+    unawaited(saveTVInfoLanguage(value));
+  }
+}

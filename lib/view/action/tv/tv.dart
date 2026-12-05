@@ -6,33 +6,29 @@ import '../add.dart';
 import '../pick.dart';
 import 'add.dart';
 import 'fetch.dart';
-import 'list.dart';
+import 'tab.dart';
 
 class TVAction extends ConsumerWidget {
   const TVAction({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Padding(
-      padding: const .symmetric(vertical: AppNumber.spaceMedium),
+    return const Padding(
+      padding: .only(bottom: AppNumber.spaceMedium),
       child: Column(
         children: [
-          Expanded(child: const TVList()),
-          const SizedBox(height: AppNumber.spaceSmall),
+          // 和 ActionView 一样直接铺满，别套 Center：外面那层松约束会让
+          // TabBarView 的宽度跟着内容走。
+          Expanded(child: TVTab()),
+          SizedBox(height: AppNumber.spaceSmall),
           Padding(
-            padding: const .symmetric(horizontal: AppNumber.padding),
-            child: Row(
-              children: [
-                const TVAddButton(),
-                const Spacer(),
-                const FetchButton(),
-              ],
-            ),
+            padding: .symmetric(horizontal: AppNumber.padding),
+            child: Row(children: [TVAddButton(), Spacer(), FetchButton()]),
           ),
-          const SizedBox(height: AppNumber.spaceSmall),
-          const AddGroup(),
-          const SizedBox(height: AppNumber.spaceSmall),
-          const PickerGroup(),
+          SizedBox(height: AppNumber.spaceSmall),
+          AddGroup(),
+          SizedBox(height: AppNumber.spaceSmall),
+          PickerGroup(),
         ],
       ),
     );
