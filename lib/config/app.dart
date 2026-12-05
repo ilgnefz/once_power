@@ -1,6 +1,7 @@
 import 'package:fvp/fvp.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/config/language.dart';
+import 'package:once_power/constant/key.dart';
 import 'package:once_power/core/app_log.dart';
 import 'package:once_power/core/video_session.dart';
 import 'package:once_power/service/package.dart';
@@ -27,12 +28,25 @@ class AppConfig {
     await RustLib.init();
     AppLog.attach();
     await StorageService.init();
+    // 「保存」关着就当没记性：设置里的偏好留着，其余（上次的扫描目录、分组、
+    // 改名规则、整理目标、查询缓存）每次启动都从默认值开始。
+    await _resetUnlessSaved();
     await LanguageConfig.init();
     await PackageService.init();
     await WindowService.init();
     // 一条会话边界：出问题时能知道这份日志对应哪个版本、哪次启动。
     // 这次运行一切正常的话，退出时它会连整个文件一起被删掉（见 AppLog.finish）。
     AppLog.info('App start, version ${PackageService.getVersion()}');
+  }
+
+  /// 「保存」开 = 记住上次的工作状态；关（默认）就只留设置项。
+  ///
+  /// 旧版 `saveOrNo()` 是列一份要清的会话键，这里反过来列白名单（见
+  /// [AppKeys.settingKeys]）：存档里的会话键比设置项多得多，漏一个就等于
+  /// 把上次的东西带进下一次，白名单漏一个只是丢一项偏好。
+  static Future<void> _resetUnlessSaved() async {
+    if (StorageService.getBoolDefault(AppKeys.save)) return;
+    await StorageService.removeAllExcept(AppKeys.settingKeys);
   }
 
   /// Dart 侧的未捕获异常全部进诊断日志（真正写文件的是 Rust）。

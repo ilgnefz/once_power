@@ -134,4 +134,88 @@ class AppKeys {
   static const String folder = 'folder';
   static const String archive = 'archive';
   static const String other = 'other';
+
+  /*---------- 持久化白名单 ----------*/
+
+  /// 「设置」里能改的键：窗口、语言、外观、规则、日志、地图、影视资料。
+  ///
+  /// 底部「保存」关掉时，启动只留这些键，其余一律当上次的工作状态清掉 ——
+  /// 上次扫的目录、分组、改名规则、整理目标、查询缓存都不该带到下一次。
+  /// 反着列（白名单）而不是列一份会话键，是因为存档里的会话键比设置项多得多。
+  ///
+  /// **新增设置项时记得把键加进来**：漏了就变成「选项不记，下次启动又回到
+  /// 默认值」。只在影视面板 / 主界面里用的（模板、视图模式、排序）不算设置，
+  /// 按约定会被清掉。
+  static const Set<String> settingKeys = <String>{
+    // 保存开关本身：清掉就永远打不开了。
+    save,
+
+    /*----- 通用 -----*/
+    size,
+    position,
+    maximize,
+    autoRun,
+    contextMenu,
+    sendNotification,
+    language,
+
+    /*----- 外观 -----*/
+    theme,
+    lightColor,
+    darkColor,
+    lightBackgroundColor,
+    darkBackgroundColor,
+    lightComponentSurfaceColor,
+    darkComponentSurfaceColor,
+    lightContainerSurfaceColor,
+    darkContainerSurfaceColor,
+    lightIconColor,
+    darkIconColor,
+    lightOutlineColor,
+    darkOutlineColor,
+    isLightSync,
+    isDarkSync,
+    isLightTransparent,
+    isDarkTransparent,
+
+    /*----- 规则 -----*/
+    addSelf,
+    addFirst,
+    keepLnk,
+    swapLabel,
+    isHiddenUnit,
+    isEllipsisMiddle,
+    latinFirst,
+    ruleDate,
+    ruleDateSeparator,
+    thumbnailTime,
+    seasonFormat,
+    episodeFormat,
+    cancelRename,
+    autoRename,
+    autoRenamePrefix,
+    autoRenameNum,
+    autoRenameSuffix,
+
+    /*----- 日志：开关 + 累计统计（统计就显示在日志页顶部） -----*/
+    saveLog,
+    statFiles,
+    statRename,
+    statOrganize,
+    statDate,
+
+    /*----- 地图 -----*/
+    mapService,
+    amapKey,
+    tencentKey,
+    googleKey,
+    openCageKey,
+    geoapifyKey,
+
+    /*----- 影视资料 -----*/
+    tvInfoSource,
+    tmdbKey,
+    omdbKey,
+    tvLanguage,
+  };
 }

@@ -9,6 +9,23 @@ class StorageService {
 
   static Future<bool> clear() async => await _prefs.clear();
 
+  /// 只保留 [keep] 里的键，其余全删，返回删掉了几个。
+  ///
+  /// SharedPreferences 没有「批量删一批指定键」的接口，只能一个个 remove；
+  /// 先把要删的收成列表再删，别边遍历边改集合。
+  static Future<int> removeAllExcept(Set<String> keep) async {
+    final List<String> removable = _prefs
+        .getKeys()
+        .where((String key) {
+          return !keep.contains(key);
+        })
+        .toList(growable: false);
+    for (final String key in removable) {
+      await _prefs.remove(key);
+    }
+    return removable.length;
+  }
+
   static Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
   }
