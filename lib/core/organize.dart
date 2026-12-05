@@ -54,7 +54,19 @@ Future<void> organize(WidgetRef ref) async {
   }
 
   final Map<String, String> targets = <String, String>{};
-  final String? configError = _plan(ref, files, targets);
+  final String? configError = planOrganizeFolders(
+    ref.read(currentOrganizeProvider),
+    ref.read(targetFolderProvider),
+    ref.read(groupFoldersProvider),
+    ref.read(typeFoldersProvider),
+    (
+      type: ref.read(organizeDateTypeProvider),
+      shape: ref.read(organizeDateShapeProvider),
+      separate: ref.read(organizeDateSeparatorProvider),
+    ),
+    files,
+    targets,
+  );
   if (configError != null) {
     showOrganizeConfigNotification(configError);
     return;
@@ -137,12 +149,27 @@ Future<void> organize(WidgetRef ref) async {
   }
 }
 
-/// 算出「id → 目标文件夹」。配置不全时返回要显示的原因。
+/// 日期分类的三个设置。放在一个记录里传，免得 [planOrganizeFolders]
+/// 的位置参数越加越长；预览和实际整理读同一份 provider 值。
+typedef OrganizeDateOptions = ({
+  DateType type,
+  OrganizeDate shape,
+  OrganizeDateSeparate separate,
+});
+
+/// 算出「id → 目标文件夹」，供实际整理和列表预览共用。
 ///
 /// 目标等于文件现在所在文件夹的直接不进来：搬到原地等于白搬，还会因为
-/// 「目标已存在」给自己加个序号。
-String? _plan(
-  WidgetRef ref,
+/// 「目标已存在」给自己加个序号。配置不全时返回要显示的原因（预览不关心）。
+///
+/// 参数显式传入而不是读 provider：预览这边只有 [ProviderContainer]，而且
+/// 整理设置变化的触发由 `renameParamsProvider` 统一负责，这里保持纯函数。
+String? planOrganizeFolders(
+  OrganizeMode mode,
+  String targetFolder,
+  Map<String, String> groupFolders,
+  Map<String, String> typeFolders,
+  OrganizeDateOptions dateOptions,
   List<FileInfo> files,
   Map<String, String> targets,
 ) {
@@ -152,39 +179,37 @@ String? _plan(
     targets[file.id] = folder;
   }
 
-  switch (ref.read(currentOrganizeProvider)) {
+  switch (mode) {
     case OrganizeMode.normal:
-      final String folder = ref.read(targetFolderProvider);
-      if (folder.isEmpty) return tr(AppL10n.notifyOrganizeTargetEmpty);
+      if (targetFolder.isEmpty) return tr(AppL10n.notifyOrganizeTargetEmpty);
       for (final FileInfo file in files) {
-        put(file, folder);
+        put(file, targetFolder);
       }
     case OrganizeMode.group:
-      final Map<String, String> folders = ref.read(groupFoldersProvider);
-      if (folders.isEmpty) return tr(AppL10n.notifyOrganizeGroupEmpty);
+      if (groupFolders.isEmpty) return tr(AppL10n.notifyOrganizeGroupEmpty);
       for (final FileInfo file in files) {
         // 没设组的文件不知道去哪个文件夹，跳过而不是塞进第一个组的目录。
         if (file.group.isEmpty) continue;
-        put(file, folders[file.group] ?? '');
+        put(file, groupFolders[file.group] ?? '');
       }
     case OrganizeMode.type:
-      final Map<String, String> folders = ref.read(typeFoldersProvider);
-      if (folders.isEmpty) return tr(AppL10n.notifyOrganizeTypeEmpty);
+      if (typeFolders.isEmpty) return tr(AppL10n.notifyOrganizeTypeEmpty);
       for (final FileInfo file in files) {
-        put(file, folders[file.fileType.name] ?? '');
+        put(file, typeFolders[file.fileType.name] ?? '');
       }
     case OrganizeMode.top:
       for (final FileInfo file in files) {
         put(file, topFolderOf(file.path));
       }
     case OrganizeMode.date:
-      final String base = ref.read(targetFolderProvider);
       for (final FileInfo file in files) {
-        final String name = _dateFolder(file);
+        final String name = _dateFolder(file, dateOptions);
         // 目标文件夹没填就按文件自己所在的目录分日期，和旧版一致。
         put(
           file,
-          name.isEmpty ? '' : p.join(base.isEmpty ? file.folder : base, name),
+          name.isEmpty
+              ? ''
+              : p.join(targetFolder.isEmpty ? file.folder : targetFolder, name),
         );
       }
   }
@@ -249,32 +274,20 @@ String topFolderOf(String filePath) {
 ///
 /// 时间戳口径沿用 [dateOf]（exif 按 UTC，文件系统时间按本地），和重命名的
 /// `{日期}` 部分完全一致；拿不到日期就返回空串，这条文件跳过。
-String _dateFolder(FileInfo file) {
-  final DateType type = _pick(
-    DateType.values,
-    StorageService.getInt(AppKeys.organizeDateType) ?? 0,
-  );
-  final DateTime? date = dateOf(type, file);
+String _dateFolder(FileInfo file, OrganizeDateOptions options) {
+  final DateTime? date = dateOf(options.type, file);
   if (date == null) return '';
-  final OrganizeDate shape = _pick(
-    OrganizeDate.values,
-    StorageService.getInt(AppKeys.organizeDate) ?? 0,
-  );
-  final OrganizeDateSeparate separate = _pick(
-    OrganizeDateSeparate.values,
-    StorageService.getInt(AppKeys.organizeDateSeparate) ?? 0,
-  );
 
   final String y = date.year.toString().padLeft(4, '0');
   final String m = date.month.toString().padLeft(2, '0');
   final String d = date.day.toString().padLeft(2, '0');
-  final (List<String> parts, List<String> units) = switch (shape) {
+  final (List<String> parts, List<String> units) = switch (options.shape) {
     OrganizeDate.ymd => (<String>[y, m, d], <String>['年', '月', '日']),
     OrganizeDate.ym => (<String>[y, m], <String>['年', '月']),
     OrganizeDate.y => (<String>[y], <String>['年']),
     OrganizeDate.m => (<String>[m], <String>['月']),
   };
-  return switch (separate) {
+  return switch (options.separate) {
     OrganizeDateSeparate.none => parts.join(),
     // 「2026年11月29日」「2026 年 11 月 29 日」：单位跟着日期段走，不写死三段。
     OrganizeDateSeparate.chinese => <String>[
@@ -288,10 +301,6 @@ String _dateFolder(FileInfo file) {
     OrganizeDateSeparate.underline => parts.join('_'),
   };
 }
-
-/// 存档里的 index 可能越界（换过枚举顺序、存档来自旧版本），兜底到第一项。
-T _pick<T>(List<T> values, int index) =>
-    values[index >= 0 && index < values.length ? index : 0];
 
 /// 目标文件夹建不出来。单独一类：同一个目标后面几条不用再试。
 class _CreateFolderError implements Exception {

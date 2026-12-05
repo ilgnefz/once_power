@@ -8,6 +8,7 @@ class const BottomClickIcon({
   final IconData? icon,
   final String? svg,
   final bool selected = false,
+  final bool disabled = false,
   required final void Function() onPressed,
 }) extends StatelessWidget {
   @override
@@ -20,8 +21,13 @@ class const BottomClickIcon({
       svg: svg,
       size: 24,
       iconSize: 17,
-      color: selected ? theme.colorScheme.primary : theme.iconTheme.color,
-      onPressed: onPressed,
+      color: disabled
+          ? theme.disabledColor
+          : selected
+          ? theme.colorScheme.primary
+          : theme.iconTheme.color,
+      // 禁用时传 null：ClickIcon 会置灰、不响应点击也没有按下缩放。
+      onPressed: disabled ? null : onPressed,
     );
   }
 }

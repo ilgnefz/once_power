@@ -65,10 +65,18 @@ class _ActionViewState extends ConsumerState<ActionView>
     // 模式被别处改掉（快捷键、恢复上次选择）时，页签跟着走，别让两边再分叉。
     ref.listen(currentModeProvider, (_, FunctionMode mode) {
       if (_tab.index != mode.index) _tab.animateTo(mode.index);
+      // 整理模式禁用视图模式：网格显示不了文件夹列，切到整理页签时一律
+      // 退回列表。视图按钮也在这期间置灰（见 ViewButton）。
+      if (mode.isOrganize) {
+        if (ref.read(isViewModeProvider)) {
+          ref.read(isViewModeProvider.notifier).toggle();
+        }
+        return;
+      }
       // 切到非整理页签时，网格视图下移除 grid 显示不了的文件
       // （对齐旧版 action.dart 的 `index != 3` 判断）。挂在这里而不是
       // onTap：点页签、拖页签、快捷键三条路径都会改到这个 provider。
-      if (!mode.isOrganize && ref.read(isViewModeProvider)) {
+      if (ref.read(isViewModeProvider)) {
         filterFilesForGrid(
           ProviderScope.containerOf(ref.context, listen: false),
         );

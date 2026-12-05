@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/core/update/update.dart';
 import 'package:once_power/core/upload.dart';
+import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/scan.dart';
+import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/empty.dart';
@@ -45,7 +47,11 @@ class ContentView extends StatelessWidget {
                 scanProvider.select((ScanState s) => s.running),
               );
               final List<FileInfo> files = ref.watch(fileListProvider);
-              final bool isGrid = ref.watch(isViewModeProvider);
+              final bool isOrganize = ref.watch(
+                currentModeProvider.select((mode) => mode.isOrganize),
+              );
+              // 整理模式强制列表：网格没有文件夹列，看不到目标预览。
+              final bool isGrid = !isOrganize && ref.watch(isViewModeProvider);
               // 影视模式有自己的内容区，和列表 / 网格不是一套。
               final bool isTV = ref.watch(isTVModeProvider);
 

@@ -4,6 +4,7 @@ import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/select.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/file.dart';
+import 'package:once_power/provider/organize.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/provider/value.dart';
@@ -33,6 +34,13 @@ class ContentListItem extends ConsumerWidget {
     final bool isDateMode = ref.watch(isDateModeProvider);
     final bool isSwapLabel = ref.watch(isSwapLabelProvider);
     final (int, int) flexValues = ref.watch(splitValuesProvider);
+    // 整理模式：右列显示「点应用后要去的目标文件夹」。用 select 只订阅这条
+    // 文件的预览值，别的行变了不会连带重建这一行。
+    final String targetFolder = ref.watch(
+      organizePreviewProvider.select(
+        (Map<String, String> preview) => preview[file.id] ?? '',
+      ),
+    );
 
     final ThemeData theme = Theme.of(context);
     final TextStyle textStyle = theme.textTheme.labelLarge!.copyWith(
@@ -45,7 +53,13 @@ class ContentListItem extends ConsumerWidget {
     Widget newLabel = originalLabel;
     if (!isDateMode) {
       newLabel = isOrganize
-          ? EasyAdvanceText(file.folder, style: textStyle)
+          ? EasyAdvanceText(
+              // 没进预览表 = 这条文件不搬，显示当前文件夹。
+              targetFolder.isEmpty ? file.folder : targetFolder,
+              style: textStyle.copyWith(
+                color: targetFolder.isEmpty ? null : theme.colorScheme.primary,
+              ),
+            )
           : EasyAdvanceText(
               file.newName,
               style: textStyle.copyWith(

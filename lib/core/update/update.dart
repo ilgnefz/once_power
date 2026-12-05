@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/enmu/date.dart';
 import 'package:once_power/enmu/match.dart';
+import 'package:once_power/enmu/organize.dart';
 import 'package:once_power/enmu/sort.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/provider/advance.dart';
 import 'package:once_power/provider/csv.dart';
 import 'package:once_power/provider/input.dart';
+import 'package:once_power/provider/organize.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/provider/value.dart';
@@ -16,6 +18,7 @@ import 'package:once_power/provider/value.dart';
 import 'advance.dart';
 import 'csv.dart';
 import 'normal.dart';
+import 'organize.dart';
 import 'tv.dart';
 
 /// 重算新名称。扫描结束、参数变化、切换功能页之后都要跑一次。
@@ -39,8 +42,7 @@ void updateNameBy(ProviderContainer container) {
     case FunctionMode.advanced:
       advanceUpdateBy(container);
     case FunctionMode.organize:
-      // TODO: 整理模式的重命名还没接上。
-      break;
+      organizePreviewBy(container);
   }
 }
 
@@ -91,6 +93,15 @@ typedef RenameParams = ({
   int suffixDigits,
   int suffixStart,
   bool swapSuffix,
+  // 整理模式的文件夹配置：改了之后要重算「文件 → 目标文件夹」预览。
+  OrganizeMode organizeMode,
+  String targetFolder,
+  Map<String, String> groupFolders,
+  Map<String, String> typeFolders,
+  // 日期分类的三个设置：文件夹名由它们拼出来，改了同样要重算预览。
+  DateType organizeDateType,
+  OrganizeDate organizeDateShape,
+  OrganizeDateSeparate organizeDateSeparate,
 });
 
 final Provider<RenameParams> renameParamsProvider = Provider<RenameParams>(
@@ -120,5 +131,12 @@ final Provider<RenameParams> renameParamsProvider = Provider<RenameParams>(
     suffixDigits: ref.watch(suffixDigitsProvider),
     suffixStart: ref.watch(suffixStartProvider),
     swapSuffix: ref.watch(isSwapSuffixProvider),
+    organizeMode: ref.watch(currentOrganizeProvider),
+    targetFolder: ref.watch(targetFolderProvider),
+    groupFolders: ref.watch(groupFoldersProvider),
+    typeFolders: ref.watch(typeFoldersProvider),
+    organizeDateType: ref.watch(organizeDateTypeProvider),
+    organizeDateShape: ref.watch(organizeDateShapeProvider),
+    organizeDateSeparate: ref.watch(organizeDateSeparatorProvider),
   ),
 );
