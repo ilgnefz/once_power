@@ -19,10 +19,8 @@ import 'service/notification.dart';
 // TODO: 实时监测和修改上传的txt和csv文件
 // TODO:预览音频和电子书
 // TODO:灰色文字主题
-// TODO:添加自定义打开时选择功能的选项
 // TODO: 统计重命名文件个数和次数
 // TODO: 保留模式匹配和修改同时输入有bug
-// TODO: 正则捕获组的功能
 // TODO: 日期命名格式
 // TODO: 高级模式关闭透明度使用主题色高亮
 // TODO: 高级模式左侧右键菜单

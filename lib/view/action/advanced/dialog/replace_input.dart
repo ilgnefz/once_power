@@ -88,7 +88,11 @@ class ReplaceInputGroup extends StatelessWidget {
             onIconPressed: onExtensionPressed,
             child: EasyInput(
               hintText: context.tr(
-                format ? AppL10n.formatFillHint : AppL10n.modify,
+                format
+                    ? AppL10n.formatFillHint
+                    : regex
+                    ? AppL10n.regexReplaceHint
+                    : AppL10n.modify,
               ),
               value: modify,
               onChanged: onModifyChanged,

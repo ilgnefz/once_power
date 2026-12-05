@@ -130,7 +130,8 @@
         "wordHint": "Enter content to insert between words",
         "wordTip": "Separate words starting with capital letters",
         "formatLengthHint": "Enter name length",
-        "formatFillHint": "Enter padding content"
+        "formatFillHint": "Enter padding content",
+        "regexReplaceHint": "Replacement, prefix with : to use $1, $2 capture groups"
       },
       "directive": {
         "number": "No.<b>{index}</b>",

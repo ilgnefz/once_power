@@ -130,7 +130,8 @@
         "wordHint": "请输入单词间插入的内容",
         "wordTip": "大写字母开头识别为一个单词",
         "formatLengthHint": "请输入名称长度",
-        "formatFillHint": "请输入补全内容"
+        "formatFillHint": "请输入补全内容",
+        "regexReplaceHint": "替换内容，以 : 开头用 $1、$2 引用捕获组"
       },
       "directive": {
         "number": "第 <b>{index}</b> 个",

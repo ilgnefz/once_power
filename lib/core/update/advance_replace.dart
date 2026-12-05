@@ -37,15 +37,18 @@ String _replaceText(AdvanceMenuReplace menu, String name) {
 
 /// 正则替换。
 ///
-/// 修改文本里带 `$1` / `$2` 时按分组展开 —— Dart 的 `replaceAll` 不认识 `$1`，
-/// 只有 `replaceAllMapped` 能拿到分组。旧版要求用 `:` 前缀开启这个行为，
-/// 这里改成「有 `$` 就展开」，少一个隐式约定。
+/// 修改文本以 `:` 开头才按捕获组模板展开（`$1` / `$2`）；否则整段按字面替换。
+/// 用半角冒号当哨兵是因为 Windows 文件名不能包含它 —— 用户不可能想写入
+/// 一个带冒号的名字，所以不会和字面内容冲突；而 `$` 在文件名里合法，
+/// 若按「有 `$` 就展开」处理，想替换成字面 `$` 的用户就没法表达了。
+/// 全角 `：` 在文件名里合法，不当哨兵。
 String _replaceByRegex(String pattern, String modify, String name) {
   try {
     final RegExp reg = RegExp(pattern);
-    if (!modify.contains(r'$')) return name.replaceAll(reg, modify);
+    if (!modify.startsWith(':')) return name.replaceAll(reg, modify);
+    final String template = modify.substring(1);
     return name.replaceAllMapped(reg, (Match match) {
-      String result = modify;
+      String result = template;
       // 从大到小替换：先处理 $10 再处理 $1，否则 $10 会被拆成 $1 + "0"。
       for (int i = match.groupCount; i >= 1; i--) {
         result = result.replaceAll('\$$i', match.group(i) ?? '');

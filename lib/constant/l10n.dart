@@ -161,6 +161,8 @@ class AppL10n {
   static const String formatLengthHint =
       'action.advance.replace.formatLengthHint';
   static const String formatFillHint = 'action.advance.replace.formatFillHint';
+  static const String regexReplaceHint =
+      'action.advance.replace.regexReplaceHint';
   /* ---------- Action Advance Directive ---------- */
   // 菜单条目的一句话描述。`<b>…</b>` 里的片段用主题色，见 DirectiveSentence。
   static const String directiveNumber = 'action.advance.directive.number';
