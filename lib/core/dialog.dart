@@ -79,7 +79,7 @@ void showOrganizeTypeView(BuildContext context) {
 }
 
 /// 编辑组：给 [ids] 这批条目选 / 新建一个组。
-void showGroupEditView(BuildContext context, List<String> ids) {
+void showGroupEditView(BuildContext context, [List<String>? ids]) {
   showFrostedDialog(
     context: context,
     builder: (BuildContext _) => EditGroupDialog(ids: ids),

@@ -17,8 +17,8 @@ import 'service/notification.dart';
 // TODO: 任务完成检测是否在前台来决定是否发送系统通知
 // TODO: 设置界面显示所有记录和清理记录功能
 // TODO: 实时监测和修改上传的txt和csv文件
-// TODO:预览音频和电子书
-// TODO:灰色文字主题
+// TODO: 预览音频和电子书
+// TODO: 灰色文字主题
 // TODO: 统计重命名文件个数和次数
 // TODO: 保留模式匹配和修改同时输入有bug
 // TODO: 高级模式左侧右键菜单

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter_multi_select_reorder/flutter_multi_select_reorder.dart';
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/service/storage.dart';
@@ -52,10 +53,43 @@ class AdvanceMenuList extends _$AdvanceMenuList {
       if (m.id == id) m.copyWith(checked: !m.checked) else m,
   ]);
 
+  /// 批量切换：右键菜单里一次改多条，只落一次盘（[_save] 一次写完）。
+  void toggleMany(Iterable<String> ids) {
+    final Set<String> picked = ids.toSet();
+    if (picked.isEmpty) return;
+    _save(<AdvanceMenuModel>[
+      for (final AdvanceMenuModel m in state)
+        picked.contains(m.id) ? m.copyWith(checked: !m.checked) : m,
+    ]);
+  }
+
+  /// 批量移出菜单列表。
+  void removeMany(Iterable<String> ids) {
+    final Set<String> picked = ids.toSet();
+    if (picked.isEmpty) return;
+    _save(<AdvanceMenuModel>[
+      for (final AdvanceMenuModel m in state)
+        if (!picked.contains(m.id)) m,
+    ]);
+  }
+
   void setGroup(String id, String group) => _save(<AdvanceMenuModel>[
     for (final AdvanceMenuModel m in state)
       if (m.id == id) m.copyWith(group: group) else m,
   ]);
+
+  void setGroupMany(Iterable<String> ids, String group) {
+    final Set<String> picked = ids.toSet();
+    if (picked.isEmpty) return;
+    _save(<AdvanceMenuModel>[
+      for (final AdvanceMenuModel m in state)
+        picked.contains(m.id) ? m.copyWith(group: group) : m,
+    ]);
+  }
+
+  /// 拖动排序：`oldIndices` / `newIndices` 一一对应，算法和文件列表共用。
+  void reorder(List<int> oldIndices, List<int> newIndices) =>
+      _save(applyMultiReorder(state, oldIndices, newIndices));
 
   void setList(List<AdvanceMenuModel> menus) => _save(menus);
 
