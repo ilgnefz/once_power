@@ -9,10 +9,14 @@ import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/core/dialog.dart';
 import 'package:once_power/core/group.dart';
 import 'package:once_power/enmu/context_menu.dart';
+import 'package:once_power/enmu/date.dart';
 import 'package:once_power/enmu/rule.dart';
+import 'package:once_power/model/date.dart';
 import 'package:once_power/model/rule.dart';
 import 'package:once_power/provider/controller.dart';
+import 'package:once_power/provider/date.dart';
 import 'package:once_power/provider/input.dart';
+import 'package:once_power/provider/organize.dart';
 import 'package:once_power/service/context_menu.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:path/path.dart' as path;
@@ -61,17 +65,20 @@ Future<void> onSelectedFileMenu(
     case 'modify':
       ref.read(modifyProvider.notifier).update(file.name);
       break;
+    case 'path':
+      ref.read(targetFolderProvider.notifier).update(file.folder);
+      break;
     case 'allDate':
-      print('allDate ${file.name}');
+      fillFileDate(ref, file);
       break;
     case 'created':
-      print('created ${file.name}');
+      fillFileDate(ref, file, DateType.created);
       break;
     case 'modified':
-      print('modified ${file.name}');
+      fillFileDate(ref, file, DateType.modified);
       break;
     case 'accessed':
-      print('accessed ${file.name}');
+      fillFileDate(ref, file, DateType.accessed);
       break;
     case 'toFirst':
       moveFilesTo(ref, selectedFileIds(ref, file), MovePosition.first);
@@ -155,6 +162,31 @@ Future<void> autoGroup(WidgetRef ref, AutoGroupType type) async {
   if (info == null) return;
   autoGroupFiles(ref, type, date: info);
 }
+
+/// 右键「日期」子菜单：把这个文件自己的时间填进日期页的输入框。
+///
+/// [type] 为 null 表示三项全填。只改输入框的文本，不动三项的勾选开关 ——
+/// 勾选表示「应用时要不要改这一项」，交给用户在日期页决定。
+void fillFileDate(WidgetRef ref, FileInfo file, [DateType? type]) {
+  final DateProperty property = ref.read(fileDatePropertyProvider);
+  DateProperty next = property;
+  if (type == null || type == DateType.created) {
+    next = next.copyWith(createdDate: _dateText(file.created?.toInt()));
+  }
+  if (type == null || type == DateType.modified) {
+    next = next.copyWith(modifiedDate: _dateText(file.modified?.toInt()));
+  }
+  if (type == null || type == DateType.accessed) {
+    next = next.copyWith(accessedDate: _dateText(file.accessed?.toInt()));
+  }
+  ref.read(fileDatePropertyProvider.notifier).update(next);
+}
+
+/// 和输入框自己的格式保持一致（`DateTime.toString()`），取不到日期时填空串，
+/// 空串在应用时表示「不动这一项」。
+String _dateText(int? milliseconds) => milliseconds == null
+    ? ''
+    : DateTime.fromMillisecondsSinceEpoch(milliseconds).toString();
 
 Future<void> openFile(String filePath) async {
   try {

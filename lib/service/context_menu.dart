@@ -7,8 +7,11 @@ import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/group.dart';
 import 'package:once_power/core/select.dart';
+import 'package:once_power/enmu/app.dart';
 import 'package:once_power/enmu/rule.dart';
 import 'package:once_power/provider/list.dart';
+import 'package:once_power/provider/switch.dart';
+import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/src/rust/api/model.dart';
 
 class ContextMenuService {
@@ -41,20 +44,30 @@ class ContextMenuService {
     final bool hasStash = ref.read(stashListProvider).isNotEmpty;
     final List<String> groups = loadGroups();
     final List<String> selected = selectedFileIds(ref, file);
+    FunctionMode mode = ref.read(currentModeProvider);
+    bool isCSV = ref.read(isCSVModeProvider);
+    bool isTV = ref.read(isTVModeProvider);
+    bool isDate = ref.read(isDateModeProvider);
+    bool isExtra = isCSV || isTV || isDate;
     return <ContextMenuItem<String>>[
       ContextMenuItem<String>.header(file.name),
       ContextMenuItem<String>('open', label: tr(AppL10n.menuLocal)),
-      ContextMenuItem<String>('match', label: tr(AppL10n.menuMatch)),
-      ContextMenuItem<String>('modify', label: tr(AppL10n.menuModify)),
-      ContextMenuItem<String>.submenu(
-        tr(AppL10n.menuDate),
-        children: <ContextMenuItem<String>>[
-          ContextMenuItem<String>('allDate', label: tr(AppL10n.menuAll)),
-          ContextMenuItem<String>('created', label: tr(AppL10n.created)),
-          ContextMenuItem<String>('modified', label: tr(AppL10n.modified)),
-          ContextMenuItem<String>('accessed', label: tr(AppL10n.accessed)),
-        ],
-      ),
+      if ((mode.isReplace || mode.isKeep) && !isExtra)
+        ContextMenuItem<String>('match', label: tr(AppL10n.menuMatch)),
+      if ((mode.isReplace || mode.isKeep) && !isExtra)
+        ContextMenuItem<String>('modify', label: tr(AppL10n.menuModify)),
+      if (mode.isOrganize && !isExtra)
+        ContextMenuItem<String>('path', label: tr(AppL10n.menuPath)),
+      if (isDate)
+        ContextMenuItem<String>.submenu(
+          tr(AppL10n.menuDate),
+          children: <ContextMenuItem<String>>[
+            ContextMenuItem<String>('allDate', label: tr(AppL10n.menuAll)),
+            ContextMenuItem<String>('created', label: tr(AppL10n.created)),
+            ContextMenuItem<String>('modified', label: tr(AppL10n.modified)),
+            ContextMenuItem<String>('accessed', label: tr(AppL10n.accessed)),
+          ],
+        ),
       ContextMenuItem<String>.submenu(
         tr(AppL10n.menuMove),
         width: 96.0,
@@ -75,39 +88,40 @@ class ContextMenuService {
             ContextMenuItem<String>('toBehind', label: tr(AppL10n.menuBehind)),
           ],
         ),
-      ContextMenuItem<String>.submenu(
-        tr(AppL10n.menuGroup),
-        width: 120.0,
-        children: <ContextMenuItem<String>>[
-          ContextMenuItem<String>(
-            'editGroup',
-            label: tr(AppL10n.menuEdit),
-            color: primaryColor,
-          ),
-          ContextMenuItem<String>(
-            'conditionsGroup',
-            label: tr(AppL10n.menuRuleGroup),
-            color: primaryColor,
-          ),
-          ContextMenuItem<String>.submenu(
-            tr(AppL10n.menuAutoGroup),
-            color: primaryColor,
-            width: 96.0,
-            children: <ContextMenuItem<String>>[
-              for (final AutoGroupType type in AutoGroupType.values)
-                ContextMenuItem<String>(
-                  '$autoGroupPrefix${type.name}',
-                  label: type.label,
-                ),
-            ],
-          ),
-          // 已有组直接列出来，展开后是「设到 / 退出这个组」和「删除这个组」。
-          // 当前的组用主题色、其余用弱化色 —— 组多了之后光看名字分不出哪个
-          // 是这条文件现在所在的组。
-          for (final String group in groups)
-            _groupItem(ref, group, selected, primaryColor, mutedColor),
-        ],
-      ),
+      if ((mode.isAdvanced || mode.isOrganize) && !isExtra)
+        ContextMenuItem<String>.submenu(
+          tr(AppL10n.menuGroup),
+          width: 120.0,
+          children: <ContextMenuItem<String>>[
+            ContextMenuItem<String>(
+              'editGroup',
+              label: tr(AppL10n.menuEdit),
+              color: primaryColor,
+            ),
+            ContextMenuItem<String>(
+              'conditionsGroup',
+              label: tr(AppL10n.menuRuleGroup),
+              color: primaryColor,
+            ),
+            ContextMenuItem<String>.submenu(
+              tr(AppL10n.menuAutoGroup),
+              color: primaryColor,
+              width: 96.0,
+              children: <ContextMenuItem<String>>[
+                for (final AutoGroupType type in AutoGroupType.values)
+                  ContextMenuItem<String>(
+                    '$autoGroupPrefix${type.name}',
+                    label: type.label,
+                  ),
+              ],
+            ),
+            // 已有组直接列出来，展开后是「设到 / 退出这个组」和「删除这个组」。
+            // 当前的组用主题色、其余用弱化色 —— 组多了之后光看名字分不出哪个
+            // 是这条文件现在所在的组。
+            for (final String group in groups)
+              _groupItem(ref, group, selected, primaryColor, mutedColor),
+          ],
+        ),
       ContextMenuItem<String>.divider(),
       ContextMenuItem<String>(
         file.checked ? 'uncheck' : 'checked',

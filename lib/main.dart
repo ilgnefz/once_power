@@ -21,12 +21,10 @@ import 'service/notification.dart';
 // TODO:灰色文字主题
 // TODO: 统计重命名文件个数和次数
 // TODO: 保留模式匹配和修改同时输入有bug
-// TODO: 日期命名格式
-// TODO: 高级模式关闭透明度使用主题色高亮
 // TODO: 高级模式左侧右键菜单
 // TODO: 不同功能显示不同右键菜单
 // TODO: 右键菜单分类
-// TODO: 整理模式更新文件夹
+// TODO: 自定义影视名称
 
 Future<void> main(List<String> args) async {
   await AppConfig.init(args);
