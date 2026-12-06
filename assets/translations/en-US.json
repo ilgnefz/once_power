@@ -566,7 +566,7 @@
       "all": "Select all",
       "cancel": "Deselect all",
       "delete": "Delete selected",
-      "toggle": "Toggle selection",
+      "toggle": "Toggle check",
       "stash": "Stash files",
       "front": "Restore to front",
       "behind": "Restore to behind"

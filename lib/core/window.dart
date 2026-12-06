@@ -3,8 +3,12 @@ import 'dart:io';
 import 'package:once_power/core/address.dart';
 import 'package:once_power/core/app_log.dart';
 import 'package:once_power/core/video_session.dart';
-import 'package:window_manager/window_manager.dart';
 
+/// 退出前收尾。
+///
+/// 由关窗请求触发（见 `view/window.dart`）：新 API 下窗口的关闭会等监听回调
+/// 走完，所以这里的异步清理能写完；不再需要旧版那套 `setPreventClose` +
+/// `destroy`。`exit(0)` 放最后 —— 有托盘时关掉窗口不一定退出应用。
 Future<void> closeWindow() async {
   // 地址缓存是延迟写的：退出前补一次，别丢掉最后查到的几条。
   await flushAddressCache();
@@ -12,6 +16,5 @@ Future<void> closeWindow() async {
   // Dart 代码会执行；崩溃时走不到这里，出事那份会留下。
   await AppLog.finish();
   clearVideoPlayerSessions();
-  await windowManager.destroy();
   exit(0);
 }

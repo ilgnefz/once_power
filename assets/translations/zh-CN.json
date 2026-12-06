@@ -564,9 +564,9 @@
     "shortcut": {
       "label": "快捷键",
       "all": "全选",
-      "cancel": "取消选择",
+      "cancel": "取消选中",
       "delete": "删除选中",
-      "toggle": "切换选中",
+      "toggle": "切换勾选",
       "stash": "暂存文件",
       "front": "取出至前面",
       "behind": "取出至后面"

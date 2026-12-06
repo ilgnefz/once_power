@@ -47,7 +47,7 @@ dependencies:
   # file_picker: ^13.4.1
   # tray_manager: ^0.9.1
   # win32_registry: ^3.0.3
-  window_manager: ^0.5.2
+  window_manager: ^0.7.2
   # ----- UI ----- 
   # E:/Workspace/FlutterPackages 仓库地址 https://github.com/ilgnefz/FlutterPackages
   flutter_anchored_overlay:
@@ -76,7 +76,6 @@ dependencies:
   flutter_avif: ^3.1.0
   flutter_calendar:
     path: E:/Workspace/FlutterPackages/flutter_calendar
-  flutter_local_notifications: ^23.0.4
   flutter_notification:
     path: E:/Workspace/FlutterPackages/flutter_notification
   flutter_time_picker:

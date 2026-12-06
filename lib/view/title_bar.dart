@@ -3,8 +3,8 @@ import 'package:once_power/config/theme/title_bar.dart';
 import 'package:once_power/constant/icon.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/constant/text.dart';
+import 'package:once_power/service/window.dart';
 import 'package:once_power/widget/base/icon.dart';
-import 'package:window_manager/window_manager.dart';
 
 class TitleBarView extends StatefulWidget {
   const TitleBarView({super.key});
@@ -20,21 +20,24 @@ class _TitleBarViewState extends State<TitleBarView> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(Duration.zero, () async {
-      isMax = await windowManager.isMaximized();
-      setState(() {});
-    });
+    // 新版是同步读，不用再等一帧；窗口还没有就当没最大化。
+    isMax = WindowService.window?.isMaximized ?? false;
   }
 
-  void minimize() async => await windowManager.minimize();
+  void minimize() => WindowService.window?.minimize();
 
-  void maximizeOrUnmaximize() async {
-    isMax ? await windowManager.unmaximize() : await windowManager.maximize();
-    isMax = !isMax;
-    setState(() {});
+  void maximizeOrUnmaximize() {
+    final window = WindowService.window;
+    if (window == null) return;
+    if (isMax) {
+      window.unmaximize();
+    } else {
+      window.maximize();
+    }
+    setState(() => isMax = !isMax);
   }
 
-  void close() async => await windowManager.close();
+  void close() => WindowService.window?.close();
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +46,7 @@ class _TitleBarViewState extends State<TitleBarView> {
     final Color? color = titleBarTheme?.iconColor;
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onPanStart: (details) => windowManager.startDragging(),
+      onPanStart: (details) => WindowService.window?.startDragging(),
       onDoubleTap: maximizeOrUnmaximize,
       child: Container(
         width: double.infinity,

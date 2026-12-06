@@ -33,7 +33,7 @@ class AppConfig {
     await _resetUnlessSaved();
     await LanguageConfig.init();
     await PackageService.init();
-    await WindowService.init();
+    WindowService.init();
     // 一条会话边界：出问题时能知道这份日志对应哪个版本、哪次启动。
     // 这次运行一切正常的话，退出时它会连整个文件一起被删掉（见 AppLog.finish）。
     AppLog.info('App start, version ${PackageService.getVersion()}');
