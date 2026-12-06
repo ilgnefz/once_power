@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:once_power/core/tv_info_cache.dart';
+import 'package:once_power/core/tv/tv_info_cache.dart';
 import 'package:once_power/core/update/update.dart';
 import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/enmu/tv_info.dart';

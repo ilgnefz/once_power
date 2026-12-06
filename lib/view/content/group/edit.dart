@@ -88,12 +88,12 @@ class _EditGroupDialogState extends ConsumerState<EditGroupDialog> {
         Navigator.of(context).pop();
         return;
       }
-      showErrorNotification(context.tr(AppL10n.groupEmpty), '');
+      showGroupEmptyNotification();
       return;
     }
     // 「全部」在文件上表示不分组、在菜单里表示不限组，不能再当普通组名。
     if (isReservedGroup(name)) {
-      showErrorNotification(context.tr(AppL10n.groupReserved), '');
+      showGroupReservedNotification();
       return;
     }
     if (!groups.contains(name)) {

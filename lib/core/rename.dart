@@ -35,10 +35,7 @@ Future<void> rename(WidgetRef ref, {bool isUndo = false}) async {
   // 读取还没走完时列表只有一半：这时改名，先到的那些会改掉、后到的还是原名，
   // 等于改了一半，撤销记录也对不上后面的条目。等读完再说。
   if (ref.read(scanProvider).running) {
-    showInfoNotification(
-      tr(AppL10n.notifyReading),
-      tr(AppL10n.notifyRenameBusy),
-    );
+    showRenameBusyNotification();
     return;
   }
   // 容器先拿到手：await 之后原 widget 可能已经销毁，容器还活着。

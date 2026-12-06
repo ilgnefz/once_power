@@ -6,7 +6,7 @@ import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/filter.dart';
 import 'package:once_power/core/group.dart' show typeName;
-import 'package:once_power/core/notification.dart' show showInfoNotification;
+import 'package:once_power/core/notification.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/list.dart';
 import 'package:once_power/src/rust/api/model.dart';
@@ -245,7 +245,7 @@ class _FolderRow extends ConsumerWidget {
               await Clipboard.setData(ClipboardData(text: folder));
               // 复制本身不会失败，但 await 之后要确认还挂在树上再发通知。
               if (!context.mounted) return;
-              showInfoNotification(context.tr(AppL10n.filterCopy), folder);
+              showFilterCopyNotification(folder);
             },
           ),
         ],

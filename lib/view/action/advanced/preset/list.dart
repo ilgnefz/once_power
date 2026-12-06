@@ -79,13 +79,7 @@ class PresetList extends ConsumerWidget {
     ]);
     // 先写列表再记名字：标题读的就是这个值。
     ref.read(currentPresetNameProvider.notifier).update(preset.name);
-    showSuccessNotification(
-      context.tr(AppL10n.presetApplied, namedArgs: {'name': preset.name}),
-      context.tr(
-        AppL10n.presetTotal,
-        namedArgs: {'count': '${preset.menus.length}'},
-      ),
-    );
+    showPresetAppliedNotification(preset.name, menus: preset.menus.length);
   }
 
   /// 追加：复制一份接到当前菜单末尾，id 重新生成，免得和已有的撞。
@@ -96,12 +90,6 @@ class PresetList extends ConsumerWidget {
     ]);
     // 追加后是「原来那套 + 预设」，不再是预设本身。
     ref.read(currentPresetNameProvider.notifier).clear();
-    showSuccessNotification(
-      context.tr(
-        AppL10n.presetAppended,
-        namedArgs: {'count': '${preset.menus.length}'},
-      ),
-      preset.name,
-    );
+    showPresetAppendedNotification(preset.name, menus: preset.menus.length);
   }
 }

@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `cleanup`, `current_file`, `file_size`, `log_date_of`, `log_dir`, `resolve_log_dir`, `tag`, `write_entry`
+// These functions are ignored because they are not marked as `pub`: `cleanup`, `current_file`, `file_size`, `log_date_of`, `log_dir`, `migrate_legacy_names`, `resolve_log_dir`, `tag`, `write_entry`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `eq`, `fmt`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `install_panic_hook`
 

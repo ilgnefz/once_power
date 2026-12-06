@@ -6,14 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/core/dialog.dart';
 import 'package:once_power/core/notification.dart';
-import 'package:once_power/core/tv_info_cache.dart';
+import 'package:once_power/core/tv/tv_info_cache.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/enmu/tv_info.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/provider/tv.dart';
 import 'package:once_power/provider/tv_info.dart';
-import 'package:once_power/view/setting/map.dart';
+import 'package:once_power/view/setting/map/key_tip.dart';
 import 'package:once_power/widget/base/button.dart';
 
 /// 侧边栏的「获取」按钮：每个认得出片名的分组各查一次。
@@ -39,7 +39,7 @@ class FetchButton extends ConsumerWidget {
   void _fetch(BuildContext context, WidgetRef ref) {
     final List<TVGroup> groups = ref.read(tvGroupsProvider);
     if (groups.isEmpty) {
-      showInfoNotification(context.tr(AppL10n.tvNoVideo), '');
+      showTVEmptyNotification();
       return;
     }
     final List<TVGroup> targets = <TVGroup>[

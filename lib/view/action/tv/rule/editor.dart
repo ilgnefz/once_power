@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
-import 'package:once_power/core/tv_rule.dart';
+import 'package:once_power/core/tv/tv_rule.dart';
 import 'package:once_power/model/tv_rule.dart';
 import 'package:once_power/provider/tv_rule.dart';
 

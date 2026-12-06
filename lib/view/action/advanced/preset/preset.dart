@@ -56,10 +56,7 @@ class _PresetButtonState extends ConsumerState<PresetButton> {
                 label: context.tr(AppL10n.presetAdd),
                 onTap: () {
                   if (ref.read(advanceMenuListProvider).isEmpty) {
-                    showErrorNotification(
-                      context.tr(AppL10n.presetMenuEmpty),
-                      '',
-                    );
+                    showPresetMenuEmptyNotification();
                     return;
                   }
                   // 悬停气泡不会随对话框自动收起，先收掉，免得盖在对话框上。

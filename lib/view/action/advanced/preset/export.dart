@@ -124,10 +124,10 @@ class _PresetExportViewState extends ConsumerState<PresetExportView> {
   void _copy() {
     final String text = _text();
     if (text.isEmpty) {
-      showErrorNotification(context.tr(AppL10n.presetCopyEmpty), '');
+      showPresetCopyEmptyNotification();
       return;
     }
     Clipboard.setData(ClipboardData(text: text));
-    showSuccessNotification(context.tr(AppL10n.presetCopied), '');
+    showPresetCopiedNotification();
   }
 }

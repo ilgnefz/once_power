@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:once_power/core/tv_rule.dart';
+import 'package:once_power/core/tv/tv_rule.dart';
 import 'package:once_power/model/tv_rule.dart';
 import 'package:once_power/widget/action/tv_rule_chip.dart';
 

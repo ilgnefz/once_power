@@ -15,11 +15,13 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 void cancelScan() => RustLib.instance.api.crateApiFileCancelScan();
 
 /// Dart 侧签名：
+/// ```dart
 /// Stream<FileInfo> getFileInfo({
 ///   required List<String> paths,
-///   required List<ExtRule> rules,
+///   required List<ExtensionRule> rules,
 ///   required int chunkSize,
 /// })
+/// ```
 ///
 /// 顺序保证：批内 par_iter().collect() 按下标写回 → 单线程逐条 sink.add
 /// 进度：Dart 侧 done / paths.length，不需要额外进度事件

@@ -8,6 +8,37 @@ import 'package:once_power/model/notification.dart';
 import 'package:once_power/widget/base/icon.dart';
 import 'package:once_power/widget/base/text.dart';
 
+/// 全应用的通知出口。
+///
+/// 约定：
+/// * 只有这个文件直接碰 `NotificationCenter`，别处一律调下面按类分好的函数；
+/// * 文案全部写在这里，页面只传数量、文件名这类数据；
+/// * 时长一律从 [NotificationTime] 取 —— **要改停留时间只改那个类**；
+/// * 「进行中」用 `showXxxNotification` 拿一张不自动关的卡片，收尾用
+///   `finishXxxNotification` 就地改文案，不要另弹一条。
+
+/// 通知停留时长。
+///
+/// 全应用的时间旋钮都在这里，下面每个函数都只从这几个值里挑一个用。
+abstract final class NotificationTime {
+  /// 一句话就够：复制成功、还没有视频、没得改、没勾选……
+  static const Duration brief = Duration(seconds: 2);
+
+  /// 普通结果：读取完成、保存 / 删除 / 导入这类，最多两行。
+  static const Duration result = Duration(seconds: 3);
+
+  /// 要看一会儿的整句提示：忙碌拦截、CSV 格式说明、退出提示……
+  static const Duration notice = Duration(seconds: 5);
+
+  /// 出错：默认不自动关闭，等用户自己关。
+  static const Duration error = Duration(seconds: 9999);
+
+  /// 「进行中」：0 表示不自动关（卡片不建倒计时，也不画进度条）。
+  static const Duration loading = Duration.zero;
+}
+
+/* ------------------------------ 版式与底层 ------------------------------ */
+
 /// 通知正文：图标 + 彩色标题 + 说明。
 ///
 /// 三种语义（成功 / 失败 / 提示）以及「进行中」共用这一份版式，全应用的通知
@@ -51,46 +82,50 @@ Widget _content(
   );
 }
 
-void baseNotification(NotificationType type, String title, String message) {
-  NotificationCenter.custom(
+/// 三种语义的默认时长：成功 = 普通结果，失败 = 不自动关，提示 = 整句说明。
+Duration _defaultDuration(NotificationType type) {
+  switch (type) {
+    case NotificationType.success:
+      return NotificationTime.result;
+    case NotificationType.error:
+      return NotificationTime.error;
+    case NotificationType.info:
+      return NotificationTime.notice;
+  }
+}
+
+/// 弹一条通知。[duration] 不传就用该语义的默认时长。
+NotificationHandle _show(
+  NotificationType type,
+  String title,
+  String message, {
+  Duration? duration,
+  Object? id,
+  List<NotificationAction>? actions,
+}) {
+  return NotificationCenter.custom(
     _content(type, title, message),
-    duration: type.duration,
+    id: id,
+    duration: duration ?? _defaultDuration(type),
+    actions: actions,
   );
 }
 
-void showSuccessNotification(String title, String message) =>
-    baseNotification(NotificationType.success, title, message);
-
-void showErrorNotification(String title, String message) =>
-    baseNotification(NotificationType.error, title, message);
-
-void showInfoNotification(String title, String message) =>
-    baseNotification(NotificationType.info, title, message);
-
-/// 进行中：和三种提示同一套版式，左侧换成转圈，等 [updateNotification] /
-/// [updateLoadingNotification] 收尾。
+/// 进行中：和三种提示同一套版式，左侧换成转圈，等 [_update] 收尾。
 ///
 /// 时长用 0：卡片把「0 或负」当作不自动关闭（不建倒计时，也不画进度条）。
 /// 通知库的 `kind: loading` 虽然也是永不关闭，但它会额外画一个自己的转圈
 /// 图标，和正文里的图标重复。
-NotificationHandle showLoadingNotification(
-  String title,
-  String message, {
-  Object? id,
-}) {
+NotificationHandle _loading(String title, String message, {Object? id}) {
   return NotificationCenter.custom(
     _content(NotificationType.info, title, message, loading: true),
     id: id,
-    duration: Duration.zero,
+    duration: NotificationTime.loading,
   );
 }
 
 /// 只换进行中的文案，倒计时状态不变（还是「进行中」）。
-void updateLoadingNotification(
-  NotificationHandle handle,
-  String title,
-  String message,
-) {
+void _updateLoading(NotificationHandle handle, String title, String message) {
   handle.update(
     content: _content(NotificationType.info, title, message, loading: true),
   );
@@ -100,31 +135,24 @@ void updateLoadingNotification(
 ///
 /// [actions] 传空列表表示清掉进行中留下的按钮（比如「取消」）——不传则沿用
 /// 原来的按钮，成功卡片上还挂着「取消」就说不通了。
-void updateNotification(
+void _update(
   NotificationHandle handle,
   NotificationType type,
   String title,
   String message, {
   List<NotificationAction>? actions,
+  Duration? duration,
 }) {
   handle.update(
     content: _content(type, title, message),
-    duration: type.duration,
+    duration: duration ?? _defaultDuration(type),
     actions: actions,
   );
 }
 
-void showOpenErrorNotification(String message) {
-  showErrorNotification(tr(AppL10n.dialogOpenError), message);
-}
-
-void showStashErrorNotification() {
-  showErrorNotification(tr(AppL10n.stashError), tr(AppL10n.stashErrorInfo));
-}
-
 /* ------------------------------ 读取文件 ------------------------------ */
 
-/// 读取也固定用一个 id：上一次还没走完就被新一批顶掉时，卡片是就地改写，
+/// 读取固定用一个 id：上一次还没走完就被新一批顶掉时，卡片是就地改写，
 /// 不会在屏幕上叠出两行进度。
 const String _scanId = 'scan';
 
@@ -133,7 +161,7 @@ String _readCount(int count) => tr(
   namedArgs: <String, String>{'count': '$count'},
 );
 
-/// 开始读取：一张「进行中」卡片，带「取消」。
+/// 读取中：一张「进行中」卡片，带「取消」。
 ///
 /// 读取不像重命名那样有中间页 —— 文件是边读边往列表里追加的，进度和取消
 /// 都只能挂在卡片上。取消按钮 `closeOnTap: false`：点完卡片要留着，
@@ -152,7 +180,7 @@ NotificationHandle showScanNotification({
     loading: true,
   ),
   id: _scanId,
-  duration: Duration.zero,
+  duration: NotificationTime.loading,
   actions: onCancel == null
       ? null
       : <NotificationAction>[
@@ -196,7 +224,7 @@ void finishScanNotification(
   String? note,
 }) {
   if (error != null) {
-    updateNotification(
+    _update(
       handle,
       NotificationType.error,
       tr(AppL10n.notifyReadError),
@@ -206,13 +234,42 @@ void finishScanNotification(
     return;
   }
   final String count = _readCount(done);
-  updateNotification(
+  _update(
     handle,
     cancelled ? NotificationType.info : NotificationType.success,
     tr(cancelled ? AppL10n.notifyReadCancelled : AppL10n.notifyReadSuccess),
     note == null || cancelled ? count : '$count\n$note',
     // 读完了「取消」就没意义了，必须显式清掉：不传会沿用进行中那张的按钮。
     actions: const <NotificationAction>[],
+    duration: NotificationTime.brief,
+  );
+}
+
+/// 读取还没走完就点「应用」：先到的文件会改掉，后到的还是原名，
+/// 撤销记录也对不上后面的条目。
+void showRenameBusyNotification() {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.notifyReading),
+    tr(AppL10n.notifyRenameBusy),
+  );
+}
+
+/// 读取还没走完就点「整理」：这时列表只有一半，搬完会剩下一堆没动的。
+void showOrganizeBusyNotification() {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.notifyReading),
+    tr(AppL10n.notifyOrganizeBusy),
+  );
+}
+
+/// 读取还没走完就点「修改文件日期」，理由同上。
+void showDateBusyNotification() {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.notifyReading),
+    tr(AppL10n.notifyDateBusy),
   );
 }
 
@@ -224,19 +281,98 @@ void finishScanNotification(
 /// 接手这张卡 —— 屏幕上只有「正在恢复 → 读取中 → 读取完成」一条，不会先闪
 /// 一句「恢复完成」再叠一张读取卡片。
 NotificationHandle showRestoreNotification(String name) =>
-    showLoadingNotification(tr(AppL10n.logRestoring), name, id: _scanId);
+    _loading(tr(AppL10n.logRestoring), name, id: _scanId);
 
 /// 一个文件都没恢复成功（日志里的文件都删了，或者原名都被占）。
-void finishRestoreFailedNotification(NotificationHandle handle) =>
-    updateNotification(
+void finishRestoreFailedNotification(NotificationHandle handle) => _update(
+  handle,
+  NotificationType.error,
+  tr(AppL10n.logRestoreFailed),
+  tr(AppL10n.logRestoreMissing),
+  actions: const <NotificationAction>[],
+);
+
+/// 正在读取文件时不接日志恢复：恢复出来的文件要再读一遍才能进列表，
+/// 而读取同一时间只有一个，硬塞会被忽略。
+void showLogRestoreBusyNotification() {
+  _show(NotificationType.info, tr(AppL10n.logRestoreBusy), '');
+}
+
+/* ------------------------------ 重命名 / 撤销 ------------------------------ */
+
+/// 重命名通知固定用这个 id：连点两下 / 上一批还没收尾时不会叠出两张卡片。
+const String _renameId = 'rename';
+
+String _renameProgress(int done, int total) => tr(
+  AppL10n.notifyRenameProgress,
+  namedArgs: <String, String>{'count': '$done', 'total': '$total'},
+);
+
+/// 开始重命名（[isUndo] 为 true 时是撤销）：一张「进行中」卡片。
+NotificationHandle showRenameNotification({
+  required bool isUndo,
+  required int total,
+}) => _loading(
+  tr(isUndo ? AppL10n.notifyUndoing : AppL10n.notifyRenaming),
+  _renameProgress(0, total),
+  id: _renameId,
+);
+
+/// 推进度：`已处理 M / 总数`。
+void updateRenameProgress(
+  NotificationHandle handle, {
+  required bool isUndo,
+  required int done,
+  required int total,
+}) {
+  _updateLoading(
+    handle,
+    tr(isUndo ? AppL10n.notifyUndoing : AppL10n.notifyRenaming),
+    _renameProgress(done, total),
+  );
+}
+
+/// 收尾：全成功给成功提示，有失败给失败提示并带上第一条原因。
+void finishRenameNotification(
+  NotificationHandle handle, {
+  required bool isUndo,
+  required int total,
+  required List<RenameFailure> failures,
+}) {
+  if (failures.isEmpty) {
+    _update(
       handle,
-      NotificationType.error,
-      tr(AppL10n.logRestoreFailed),
-      tr(AppL10n.logRestoreMissing),
-      actions: const <NotificationAction>[],
+      NotificationType.success,
+      tr(isUndo ? AppL10n.notifyUndoSuccess : AppL10n.notifyRenameSuccess),
+      tr(
+        isUndo ? AppL10n.notifyUndoSuccessNum : AppL10n.notifyRenameSuccessNum,
+        namedArgs: <String, String>{'count': '$total'},
+      ),
     );
+    return;
+  }
+  final RenameFailure first = failures.first;
+  _update(
+    handle,
+    NotificationType.error,
+    tr(isUndo ? AppL10n.notifyUndoError : AppL10n.notifyRenameError),
+    // 具体原因只带第一条：通知是一张卡片，多几条就没地方看了。
+    '${tr(isUndo ? AppL10n.notifyUndoErrorNum : AppL10n.notifyRenameErrorNum, namedArgs: <String, String>{'total': '$total', 'count': '${failures.length}'})}\n${first.original}: ${first.message}',
+  );
+}
+
+/// 没得改 / 没得撤：一条蓝色提示。
+void showRenameNothingNotification({required bool isUndo}) {
+  _show(
+    NotificationType.info,
+    tr(isUndo ? AppL10n.notifyUndoNothing : AppL10n.notifyRenameNothing),
+    '',
+    duration: NotificationTime.brief,
+  );
+}
 
 /* ------------------------------ 整理文件 ------------------------------ */
+
 /// 整理也固定一个 id：连点两下「应用整理」时，卡片是就地改写。
 const String _organizeId = 'organize';
 
@@ -256,7 +392,7 @@ NotificationHandle showOrganizeNotification({required int total}) =>
         loading: true,
       ),
       id: _organizeId,
-      duration: Duration.zero,
+      duration: NotificationTime.loading,
     );
 
 void updateOrganizeProgress(
@@ -284,7 +420,7 @@ void finishOrganizeNotification(
   required List<RenameFailure> failures,
 }) {
   if (failures.isEmpty) {
-    updateNotification(
+    _update(
       handle,
       NotificationType.success,
       tr(AppL10n.notifyOrganizeSuccess),
@@ -296,7 +432,7 @@ void finishOrganizeNotification(
     return;
   }
   final RenameFailure first = failures.first;
-  updateNotification(
+  _update(
     handle,
     NotificationType.error,
     tr(AppL10n.notifyOrganizeError),
@@ -306,161 +442,57 @@ void finishOrganizeNotification(
 
 /// 配置不全（目标文件夹 / 组文件夹 / 类型文件夹为空）时的一条错误。
 void showOrganizeConfigNotification(String message) {
-  showErrorNotification(tr(AppL10n.notifyOrganizeError), message);
+  _show(NotificationType.error, tr(AppL10n.notifyOrganizeError), message);
 }
 
+/// 一个勾选的文件都没有。
 void showOrganizeNothingNotification() {
-  showInfoNotification(tr(AppL10n.notifyOrganizeNothing), '');
+  _show(
+    NotificationType.info,
+    tr(AppL10n.notifyOrganizeNothing),
+    '',
+    duration: NotificationTime.brief,
+  );
 }
 
 /* ------------------------------ 删除 ------------------------------ */
 
+/// 没勾选任何文件，删除按钮点了也没事可做。
+void showDeleteNothingCheckedNotification() {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.notifyDeleteNothingChecked),
+    '',
+    duration: NotificationTime.brief,
+  );
+}
+
+/// 勾选的文件夹里一个空文件夹都没有。
+void showDeleteNothingNotification() {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.notifyDeleteNothing),
+    '',
+    duration: NotificationTime.brief,
+  );
+}
+
 void showDeleteNotification(String message) {
-  showSuccessNotification(tr(AppL10n.notifyDeleteSuccess), message);
+  _show(NotificationType.success, tr(AppL10n.notifyDeleteSuccess), message);
 }
 
 void showDeleteErrorNotification(String message) {
-  showErrorNotification(tr(AppL10n.notifyDeleteError), message);
-}
-
-/* ------------------------------ 视图模式 ------------------------------ */
-
-/// 切到网格视图时移除了多少条 grid 显示不了的文件。
-///
-/// 一条都没移除就什么都不弹：用户只是切视图，没必要每次都报「移除 0 个」。
-void showFilterNotification(int count) {
-  if (count <= 0) return;
-  showSuccessNotification(
-    tr(AppL10n.notifyViewFilter),
-    tr(
-      AppL10n.notifyViewFilterNum,
-      namedArgs: <String, String>{'count': '$count'},
-    ),
-  );
-}
-
-/* ------------------------------ 影视模式 ------------------------------ */
-
-/// 进影视模式时移除了多少条非视频文件（影视只处理视频）。
-void showTVFilterNotification(int count) {
-  if (count <= 0) return;
-  showSuccessNotification(
-    tr(AppL10n.notifyTVFilter),
-    tr(AppL10n.notifyTVFilterNum, namedArgs: <String, String>{'count': '$count'}),
-  );
-}
-
-/// CSV 改名被「影视模式 / 修改文件日期」顶掉了。
-///
-/// 必须明说一句：映射表是用户上传的，清掉之前没有任何确认步骤，静默丢掉
-/// 会让人以为下次切回来还能接着用。
-void showCSVExitNotification() {
-  showInfoNotification(tr(AppL10n.notifyCSVExit), tr(AppL10n.notifyCSVExitInfo));
-}
-
-/* ------------------------------ 重命名 ------------------------------ */
-
-/// 重命名通知固定用这个 id：连点两下 / 上一批还没收尾时不会叠出两张卡片。
-const String _renameId = 'rename';
-
-String _renameProgress(int done, int total) => tr(
-  AppL10n.notifyRenameProgress,
-  namedArgs: <String, String>{'count': '$done', 'total': '$total'},
-);
-
-/// 开始重命名（[isUndo] 为 true 时是撤销）：一张「进行中」卡片。
-NotificationHandle showRenameNotification({
-  required bool isUndo,
-  required int total,
-}) => showLoadingNotification(
-  tr(isUndo ? AppL10n.notifyUndoing : AppL10n.notifyRenaming),
-  _renameProgress(0, total),
-  id: _renameId,
-);
-
-/// 推进度：`已处理 M / 总数`。
-void updateRenameProgress(
-  NotificationHandle handle, {
-  required bool isUndo,
-  required int done,
-  required int total,
-}) {
-  updateLoadingNotification(
-    handle,
-    tr(isUndo ? AppL10n.notifyUndoing : AppL10n.notifyRenaming),
-    _renameProgress(done, total),
-  );
-}
-
-/// 收尾：全成功给成功提示，有失败给失败提示并带上第一条原因。
-void finishRenameNotification(
-  NotificationHandle handle, {
-  required bool isUndo,
-  required int total,
-  required List<RenameFailure> failures,
-}) {
-  if (failures.isEmpty) {
-    updateNotification(
-      handle,
-      NotificationType.success,
-      tr(isUndo ? AppL10n.notifyUndoSuccess : AppL10n.notifyRenameSuccess),
-      tr(
-        isUndo ? AppL10n.notifyUndoSuccessNum : AppL10n.notifyRenameSuccessNum,
-        namedArgs: <String, String>{'count': '$total'},
-      ),
-    );
-    return;
-  }
-  final RenameFailure first = failures.first;
-  updateNotification(
-    handle,
-    NotificationType.error,
-    tr(isUndo ? AppL10n.notifyUndoError : AppL10n.notifyRenameError),
-    // 具体原因只带第一条：通知是一张卡片，多几条就没地方看了。
-    '${tr(isUndo ? AppL10n.notifyUndoErrorNum : AppL10n.notifyRenameErrorNum, namedArgs: <String, String>{'total': '$total', 'count': '${failures.length}'})}\n${first.original}: ${first.message}',
-  );
-}
-
-/// 没得改 / 没得撤：一条蓝色提示。
-void showRenameNothingNotification({required bool isUndo}) {
-  showInfoNotification(
-    tr(isUndo ? AppL10n.notifyUndoNothing : AppL10n.notifyRenameNothing),
-    '',
-  );
-}
-
-/* ------------------------------ CSV ------------------------------ */
-
-/// 整理模式下不允许上传 CSV（对齐旧项目的拦截）。
-void showCSVWarningNotification() {
-  showInfoNotification(tr(AppL10n.csvWarningTitle), tr(AppL10n.csvWarning));
-}
-
-/// CSV 不是「每行两列」的合规格式。
-void showCSVDecodeErrorNotification() {
-  showErrorNotification(
-    tr(AppL10n.csvDecodeErrorTitle),
-    tr(AppL10n.csvDecodeError),
-  );
-}
-
-/// 日志里一行 `原名 <=====> 新名` 都没有。
-void showLogDecodeErrorNotification() {
-  showErrorNotification(
-    tr(AppL10n.csvDecodeErrorTitle),
-    tr(AppL10n.logDecodeError),
-  );
+  _show(NotificationType.error, tr(AppL10n.notifyDeleteError), message);
 }
 
 /* ------------------------------ 修改文件日期 ------------------------------ */
 
 /// 日期修改固定一个 id：连点两下不会叠出两张卡片。
-NotificationHandle showDateModifyNotification({required int total}) =>
-    showLoadingNotification(
-      tr(AppL10n.notifyModifyingDate),
-      _dateProgress(0, total),
-      id: 'modifyDate',
-    );
+NotificationHandle showDateModifyNotification({required int total}) => _loading(
+  tr(AppL10n.notifyModifyingDate),
+  _dateProgress(0, total),
+  id: 'modifyDate',
+);
 
 String _dateProgress(int done, int total) => tr(
   AppL10n.notifyDateProgress,
@@ -472,7 +504,7 @@ void updateDateModifyProgress(
   required int done,
   required int total,
 }) {
-  updateLoadingNotification(
+  _updateLoading(
     handle,
     tr(AppL10n.notifyModifyingDate),
     _dateProgress(done, total),
@@ -486,7 +518,7 @@ void finishDateModifyNotification(
   required List<RenameFailure> failures,
 }) {
   if (failures.isEmpty) {
-    updateNotification(
+    _update(
       handle,
       NotificationType.success,
       tr(AppL10n.notifyDateSuccess),
@@ -498,10 +530,306 @@ void finishDateModifyNotification(
     return;
   }
   final RenameFailure first = failures.first;
-  updateNotification(
+  _update(
     handle,
     NotificationType.error,
     tr(AppL10n.notifyDateError),
     '${tr(AppL10n.notifyDateErrorNum, namedArgs: <String, String>{'total': '$total', 'count': '${failures.length}'})}\n${first.original}: ${first.message}',
+  );
+}
+
+/* ------------------------------ 视图模式 ------------------------------ */
+
+/// 切到网格视图时移除了多少条 grid 显示不了的文件。
+///
+/// 一条都没移除就什么都不弹：用户只是切视图，没必要每次都报「移除 0 个」。
+void showFilterNotification(int count) {
+  if (count <= 0) return;
+  _show(
+    NotificationType.success,
+    tr(AppL10n.notifyViewFilter),
+    tr(
+      AppL10n.notifyViewFilterNum,
+      namedArgs: <String, String>{'count': '$count'},
+    ),
+  );
+}
+
+/// 复制了某条文件的完整路径。
+void showFilterCopyNotification(String path) {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.filterCopy),
+    path,
+    duration: NotificationTime.brief,
+  );
+}
+
+/* ------------------------------ 影视模式 ------------------------------ */
+
+/// 进影视模式时移除了多少条非视频文件（影视只处理视频）。
+void showTVFilterNotification(int count) {
+  if (count <= 0) return;
+  _show(
+    NotificationType.success,
+    tr(AppL10n.notifyTVFilter),
+    tr(
+      AppL10n.notifyTVFilterNum,
+      namedArgs: <String, String>{'count': '$count'},
+    ),
+  );
+}
+
+/// 「还没有视频」：添加分组和获取信息两个按钮在列表为空时都会弹它。
+void showTVEmptyNotification() {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.tvNoVideo),
+    '',
+    duration: NotificationTime.brief,
+  );
+}
+
+/// 已经有同名分组了，同一个名字不能再建一个。
+void showTVGroupExistsNotification(String name) {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.tvGroupExists, namedArgs: <String, String>{'name': name}),
+    '',
+    duration: NotificationTime.brief,
+  );
+}
+
+/* ------------------------------ CSV 与日志表格 ------------------------------ */
+
+/// CSV 改名被「影视模式 / 修改文件日期」顶掉了。
+///
+/// 必须明说一句：映射表是用户上传的，清掉之前没有任何确认步骤，静默丢掉
+/// 会让人以为下次切回来还能接着用。
+void showCSVExitNotification() {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.notifyCSVExit),
+    tr(AppL10n.notifyCSVExitInfo),
+  );
+}
+
+/// 整理模式下不允许上传 CSV（对齐旧项目的拦截）。
+void showCSVWarningNotification() {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.csvWarningTitle),
+    tr(AppL10n.csvWarning),
+  );
+}
+
+/// CSV 不是「每行两列」的合规格式。
+void showCSVDecodeErrorNotification() {
+  _show(
+    NotificationType.error,
+    tr(AppL10n.csvDecodeErrorTitle),
+    tr(AppL10n.csvDecodeError),
+  );
+}
+
+/// 日志里一行 `原名 <=====> 新名` 都没有。
+void showLogDecodeErrorNotification() {
+  _show(
+    NotificationType.error,
+    tr(AppL10n.csvDecodeErrorTitle),
+    tr(AppL10n.logDecodeError),
+  );
+}
+
+/* ------------------------------ 高级预设 ------------------------------ */
+
+/// 一个预设都没有，导出没有意义，也不开空对话框。
+void showPresetNoneNotification() {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.presetNone),
+    tr(AppL10n.presetExportDesc),
+  );
+}
+
+/// 预设名为空。
+void showPresetNameEmptyNotification() {
+  _show(NotificationType.error, tr(AppL10n.presetNameEmpty), '');
+}
+
+/// 当前一条指令都没有，存成预设是空壳。
+void showPresetMenuEmptyNotification() {
+  _show(NotificationType.error, tr(AppL10n.presetMenuEmpty), '');
+}
+
+/// 复制为空：没有可导出的内容。
+void showPresetCopyEmptyNotification() {
+  _show(NotificationType.error, tr(AppL10n.presetCopyEmpty), '');
+}
+
+/// 编解码失败，[message] 是 View 层根据错误类型翻好的那句话。
+void showPresetImportErrorNotification(String message) {
+  _show(NotificationType.error, message, '');
+}
+
+/// 导入的预设全都和现有的重名，一个都没加进去。
+void showPresetAllDuplicateNotification() {
+  _show(NotificationType.info, tr(AppL10n.presetAllDuplicate), '');
+}
+
+/// 改了一套已有预设的名字。
+void showPresetUpdatedNotification(String name) {
+  _show(
+    NotificationType.success,
+    tr(AppL10n.presetSaved, namedArgs: <String, String>{'name': name}),
+    tr(AppL10n.presetRenameDesc),
+  );
+}
+
+/// 新建了一套预设，[menus] 是里面有几条指令。
+void showPresetCreatedNotification(String name, {required int menus}) {
+  _show(
+    NotificationType.success,
+    tr(AppL10n.presetSaved, namedArgs: <String, String>{'name': name}),
+    tr(AppL10n.presetTotal, namedArgs: <String, String>{'count': '$menus'}),
+  );
+}
+
+/// 现有预设的编码已经写进剪贴板。
+void showPresetCopiedNotification() {
+  _show(
+    NotificationType.success,
+    tr(AppL10n.presetCopied),
+    '',
+    duration: NotificationTime.brief,
+  );
+}
+
+/// 导入了 [added] 套，[skipped] 套因为重名跳过。
+void showPresetImportedNotification({
+  required int added,
+  required int skipped,
+}) {
+  _show(
+    NotificationType.success,
+    tr(
+      AppL10n.presetImportDone,
+      namedArgs: <String, String>{'count': '$added'},
+    ),
+    skipped > 0
+        ? tr(
+            AppL10n.presetImportSkip,
+            namedArgs: <String, String>{'count': '$skipped'},
+          )
+        : '',
+  );
+}
+
+/// 点击预设：整套替换当前指令。
+void showPresetAppliedNotification(String name, {required int menus}) {
+  _show(
+    NotificationType.success,
+    tr(AppL10n.presetApplied, namedArgs: <String, String>{'name': name}),
+    tr(AppL10n.presetTotal, namedArgs: <String, String>{'count': '$menus'}),
+  );
+}
+
+/// 追加预设：并到当前指令后面，所以标题会清空。
+void showPresetAppendedNotification(String name, {required int menus}) {
+  _show(
+    NotificationType.success,
+    tr(AppL10n.presetAppended, namedArgs: <String, String>{'count': '$menus'}),
+    name,
+  );
+}
+
+/* ------------------------------ 分组 ------------------------------ */
+
+/// 设组时名字留空（「只管组名」的路径会直接关掉，不弹这条）。
+void showGroupEmptyNotification() {
+  _show(NotificationType.error, tr(AppL10n.groupEmpty), '');
+}
+
+/// 「全部」在文件上表示不分组、在菜单里表示不限组，不能当普通组名。
+void showGroupReservedNotification() {
+  _show(NotificationType.error, tr(AppL10n.groupReserved), '');
+}
+
+/* ------------------------------ 视频封面 ------------------------------ */
+
+/// 预览里截的当前帧已经写成这个视频的封面。
+void showCoverUpdatedNotification() {
+  _show(
+    NotificationType.success,
+    tr(AppL10n.previewCoverUpdated),
+    tr(AppL10n.previewCoverUpdatedBody),
+  );
+}
+
+/// 截帧失败（解码出错 / 播放器没准备好）。
+void showCoverFailedNotification() {
+  _show(
+    NotificationType.error,
+    tr(AppL10n.previewCoverFailed),
+    tr(AppL10n.previewCoverFailedBody),
+  );
+}
+
+/* ------------------------------ 日志页 ------------------------------ */
+
+/// 删日志文件失败（文件被占用之类）。删的是日志本身，磁盘上的文件不动。
+void showLogDeleteFailedNotification(String name) {
+  _show(NotificationType.error, tr(AppL10n.logDeleteFailed), name);
+}
+
+void showLogDeleteDoneNotification(String name) {
+  _show(NotificationType.success, tr(AppL10n.logDeleteDone), name);
+}
+
+/// 打不开日志目录：系统文件管理器没起来。
+void showLogOpenFailedNotification() {
+  _show(NotificationType.error, tr(AppL10n.logOpenFailed), '');
+}
+
+/* ------------------------------ 地图服务 ------------------------------ */
+
+/// 这家服务商要 Key，输入框却是空的（不需要 Key 的会自动跳过校验）。
+void showMapKeyEmptyNotification() {
+  _show(NotificationType.info, tr(AppL10n.mapEmpty), '');
+}
+
+/// 用样例坐标逆地理编码失败，[message] 是服务商给的原始原因。
+void showMapVerifyFailedNotification(String message) {
+  _show(NotificationType.error, tr(AppL10n.mapFail), message);
+}
+
+/// 校验通过，[address] 就是样例坐标查出来的地址。
+void showMapVerifySuccessNotification(String address) {
+  _show(NotificationType.success, tr(AppL10n.mapOk), address);
+}
+
+/// 地址缓存已清空。
+void showMapClearedNotification() {
+  _show(
+    NotificationType.success,
+    tr(AppL10n.mapCleared),
+    '',
+    duration: NotificationTime.brief,
+  );
+}
+
+/* ------------------------------ 打开文件 / 暂存 ------------------------------ */
+
+/// 在系统里定位文件失败：文件不在了，或者调用资源管理器出错。
+void showOpenErrorNotification(String message) {
+  _show(NotificationType.error, tr(AppL10n.dialogOpenError), message);
+}
+
+/// 暂存 / 取出这一对操作失败。
+void showStashErrorNotification() {
+  _show(
+    NotificationType.error,
+    tr(AppL10n.stashError),
+    tr(AppL10n.stashErrorInfo),
   );
 }

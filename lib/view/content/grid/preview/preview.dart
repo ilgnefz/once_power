@@ -140,6 +140,13 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
                     color: Colors.white,
                     size: 32.0,
                     iconSize: 24.0,
+                    shadows: const [
+                      BoxShadow(
+                        color: Colors.black54,
+                        blurRadius: 8,
+                        spreadRadius: 2,
+                      ),
+                    ],
                     onPressed: prev,
                   ),
                 ),
@@ -150,6 +157,13 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
                     color: Colors.white,
                     size: 32.0,
                     iconSize: 24.0,
+                    shadows: const [
+                      BoxShadow(
+                        color: Colors.black54,
+                        blurRadius: 8,
+                        spreadRadius: 2,
+                      ),
+                    ],
                     onPressed: next,
                   ),
                 ),

@@ -1,14 +1,14 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/view/setting/appearance/appearance.dart';
 import 'package:once_power/view/setting/general.dart';
-import 'package:once_power/view/setting/map.dart';
-import 'package:once_power/view/setting/log.dart';
+import 'package:once_power/view/setting/log/log.dart';
+import 'package:once_power/view/setting/map/map.dart';
 import 'package:once_power/view/setting/other.dart';
 import 'package:once_power/view/setting/rule.dart';
 import 'package:once_power/view/setting/shortcut.dart';
 import 'package:once_power/view/setting/tv.dart';
-import 'package:once_power/view/setting/appearance.dart';
 
 enum ThemeType { light, dark, system }
 
@@ -104,7 +104,7 @@ enum LanguageType {
 
   /// 影视资料的语言偏好（TMDB 的 `language` 参数）。
   ///
-  /// 切界面语言时把它一并写进设置（见 `view/setting/general.dart`）：中文界面
+  /// 切界面语言时把它一并写进设置（见 `view/setting/general/general.dart`）：中文界面
   /// 查中文资料、英文界面查英文资料，不用再去「影视资料」页填一次。之后想改
   /// 成别的语言（比如 `ja-JP`），在那一页手填即可。
   final String tvInfoLanguage;

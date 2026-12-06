@@ -17,7 +17,7 @@ import 'package:once_power/view/content/group/rule.dart';
 import 'package:once_power/view/content/top/filter_detail.dart';
 import 'package:once_power/view/bottom/export_file.dart';
 import 'package:once_power/view/content/top/rule_filter.dart';
-import 'package:once_power/view/setting/log_preview.dart';
+import 'package:once_power/view/setting/log/preview.dart';
 import 'package:once_power/view/setting/setting.dart';
 import 'package:once_power/widget/base/frosted_dialog.dart';
 

@@ -103,7 +103,7 @@ class _SavePresetViewState extends ConsumerState<SavePresetView> {
   void _save() {
     final String name = controller.text.trim();
     if (name.isEmpty) {
-      showErrorNotification(context.tr(AppL10n.presetNameEmpty), '');
+      showPresetNameEmptyNotification();
       return;
     }
     final AdvancePresetList notifier = ref.read(
@@ -116,14 +116,11 @@ class _SavePresetViewState extends ConsumerState<SavePresetView> {
       if (ref.read(currentPresetNameProvider) == widget.preset!.name) {
         ref.read(currentPresetNameProvider.notifier).update(name);
       }
-      showSuccessNotification(
-        context.tr(AppL10n.presetSaved, namedArgs: {'name': name}),
-        context.tr(AppL10n.presetRenameDesc),
-      );
+      showPresetUpdatedNotification(name);
     } else {
       final List<AdvanceMenuModel> menus = ref.read(advanceMenuListProvider);
       if (menus.isEmpty) {
-        showErrorNotification(context.tr(AppL10n.presetMenuEmpty), '');
+        showPresetMenuEmptyNotification();
         return;
       }
       // 同名由 provider.add 负责覆盖。
@@ -134,13 +131,7 @@ class _SavePresetViewState extends ConsumerState<SavePresetView> {
           menus: List<AdvanceMenuModel>.of(menus),
         ),
       );
-      showSuccessNotification(
-        context.tr(AppL10n.presetSaved, namedArgs: {'name': name}),
-        context.tr(
-          AppL10n.presetTotal,
-          namedArgs: {'count': '${menus.length}'},
-        ),
-      );
+      showPresetCreatedNotification(name, menus: menus.length);
     }
     Navigator.of(context).pop();
   }

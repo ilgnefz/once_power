@@ -146,7 +146,7 @@ class _PresetImportViewState extends ConsumerState<PresetImportView> {
   void _save() {
     final PresetDecode result = PresetCodec.decode(controller.text);
     if (!result.ok) {
-      showErrorNotification(_errorText(context, result), '');
+      showPresetImportErrorNotification(_errorText(context, result));
       return;
     }
 
@@ -155,22 +155,11 @@ class _PresetImportViewState extends ConsumerState<PresetImportView> {
       result.presets,
     );
     if (merge.added == 0) {
-      showInfoNotification(context.tr(AppL10n.presetAllDuplicate), '');
+      showPresetAllDuplicateNotification();
       return;
     }
     ref.read(advancePresetListProvider.notifier).save(merge.presets);
-    showSuccessNotification(
-      context.tr(
-        AppL10n.presetImportDone,
-        namedArgs: {'count': '${merge.added}'},
-      ),
-      merge.skipped > 0
-          ? context.tr(
-              AppL10n.presetImportSkip,
-              namedArgs: {'count': '${merge.skipped}'},
-            )
-          : '',
-    );
+    showPresetImportedNotification(added: merge.added, skipped: merge.skipped);
     Navigator.of(context).pop();
   }
 }

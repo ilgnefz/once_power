@@ -472,7 +472,7 @@
       "tvNumber": "Season / Episode"
     },
     "key": {
-      "label": "Map key",
+      "label": "Map info",
       "provider": "Map provider",
       "keyName": "Map key",
       "hint": "Paste a Web service key",
@@ -497,7 +497,7 @@
       "empty": "Enter a key first",
       "clear": "Clear address cache",
       "cleared": "Address cache cleared",
-      "tvInfoTitle": "Video metadata",
+      "tvInfoTitle": "Video info",
       "tvSource": "Source",
       "tvKeyName": "API Key",
       "tvHint": "Paste your TMDB API key",

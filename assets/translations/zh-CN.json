@@ -472,7 +472,7 @@
       "tvNumber": "季集格式"
     },
     "key": {
-      "label": "地图密钥",
+      "label": "地图信息",
       "provider": "地图服务商",
       "keyName": "地图 Key",
       "hint": "粘贴 Web 服务 Key",
@@ -497,7 +497,7 @@
       "empty": "请先填入 Key",
       "clear": "清除地址缓存",
       "cleared": "已清除地址缓存",
-      "tvInfoTitle": "影视资料",
+      "tvInfoTitle": "影视信息",
       "tvSource": "资料来源",
       "tvKeyName": "API Key",
       "tvHint": "粘贴 TMDB API Key",

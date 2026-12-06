@@ -53,6 +53,9 @@ class _DirectiveViewState extends ConsumerState<DirectiveView> {
           int selectedIndex,
           int selectedCount,
         ) => ColoredBox(color: hoverColor, child: child),
+        // 拖动时不留空位，和文件列表一致：原来的行既不高亮也不占位。
+        placeholderColor: Colors.transparent,
+        placeholderBuilder: (_) => const SizedBox.shrink(),
       ),
       proxyDecorator: (Widget child, int index, Animation<double> animation) {
         return Material(

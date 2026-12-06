@@ -111,16 +111,10 @@ class _PreviewVideoState extends ConsumerState<PreviewVideo> {
       final Uint8List bytes = await captureVideoFrame(_controller);
       if (!mounted) return;
       writeVideoCover(ref.container, widget.id, bytes);
-      showSuccessNotification(
-        context.tr(AppL10n.previewCoverUpdated),
-        context.tr(AppL10n.previewCoverUpdatedBody),
-      );
+      showCoverUpdatedNotification();
     } catch (_) {
       if (!mounted) return;
-      showErrorNotification(
-        context.tr(AppL10n.previewCoverFailed),
-        context.tr(AppL10n.previewCoverFailedBody),
-      );
+      showCoverFailedNotification();
     } finally {
       if (mounted) setState(() => _capturing = false);
     }

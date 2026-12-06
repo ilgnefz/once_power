@@ -3,7 +3,7 @@ import 'package:flutter_dropdown/flutter_dropdown.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
-import 'package:once_power/core/tv_mix.dart';
+import 'package:once_power/core/tv/tv_mix.dart';
 import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/dialog.dart';

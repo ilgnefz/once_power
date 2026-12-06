@@ -14,7 +14,6 @@ import 'provider/value.dart';
 import 'service/notification.dart';
 
 // TODO: 实时监测和修改上传的txt和csv文件
-// TODO: 预览音频和电子书
 // TODO: 预加载图片
 
 Future<void> main(List<String> args) async {

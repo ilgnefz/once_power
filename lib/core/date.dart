@@ -30,7 +30,7 @@ bool _running = false;
 Future<void> updateDate(WidgetRef ref) async {
   if (_running) return;
   if (ref.read(scanProvider).running) {
-    showInfoNotification(tr(AppL10n.notifyReading), tr(AppL10n.notifyDateBusy));
+    showDateBusyNotification();
     return;
   }
   final List<FileInfo> files = <FileInfo>[

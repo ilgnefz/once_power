@@ -62,7 +62,7 @@ final class AdvanceMenuListProvider
   }
 }
 
-String _$advanceMenuListHash() => r'1a5cf2adcdc4b64ebf92c16069056f48a84299c0';
+String _$advanceMenuListHash() => r'1adf5d5e2243a43d93b6ba79bf0459aa3f77a654';
 
 /// 当前的高级菜单（按执行顺序），和用户保存的预设。
 ///

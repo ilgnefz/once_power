@@ -25,15 +25,4 @@ extension NotificationTypeExtension on NotificationType {
         return Colors.blue;
     }
   }
-
-  Duration get duration {
-    switch (this) {
-      case NotificationType.success:
-        return Duration(seconds: 3);
-      case NotificationType.error:
-        return Duration(seconds: 9999);
-      case NotificationType.info:
-        return Duration(seconds: 5);
-    }
-  }
 }

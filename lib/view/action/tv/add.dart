@@ -22,7 +22,7 @@ class TVAddButton extends ConsumerWidget {
 
   void _add(BuildContext context, WidgetRef ref) {
     if (ref.read(tvGroupsProvider).isEmpty) {
-      showInfoNotification(context.tr(AppL10n.tvNoVideo), '');
+      showTVEmptyNotification();
       return;
     }
     showTvAddDialog(context, (String name, TVKind kind) {
@@ -38,13 +38,7 @@ class TVAddButton extends ConsumerWidget {
             ],
           );
       if (id == null) {
-        showInfoNotification(
-          context.tr(
-            AppL10n.tvGroupExists,
-            namedArgs: <String, String>{'name': name},
-          ),
-          '',
-        );
+        showTVGroupExistsNotification(name);
       }
     });
   }

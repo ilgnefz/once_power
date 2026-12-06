@@ -46,7 +46,7 @@ final class ScanProvider extends $NotifierProvider<Scan, ScanState> {
   }
 }
 
-String _$scanHash() => r'363d021bb052753336c4c794005e0617fc0d6205';
+String _$scanHash() => r'ca1243ca2eabb09205683f2645ef13c08fff135d';
 
 /// keepAlive：扫描是全局单任务，`ref.read` 创建的实例若被回收，
 /// 正在跑的订阅会一起断掉。任务本身也由 Rust 侧的取消标志控制，不需要跟着页面销毁。

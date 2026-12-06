@@ -79,9 +79,10 @@ void normalUpdateBy(ProviderContainer container) {
 
   for (final FileInfo file in files) {
     if (!file.checked) {
-      // 没勾选 = 保持原样。
-      names[file.id] = file.name;
-      exts[file.id] = file.ext;
+      // 没勾选 = 保持原样。只记和当前值不一样的条目：几万条里大多没变时，
+      // 下面那次写回会整表复制并通知所有监听者重建，能省就省。
+      if (file.newName != file.name) names[file.id] = file.name;
+      if (file.newExt != file.ext) exts[file.id] = file.ext;
       continue;
     }
 
@@ -121,8 +122,11 @@ void normalUpdateBy(ProviderContainer container) {
       prefix.at(index) + base + suffix.at(index),
     );
 
-    names[file.id] = name;
-    exts[file.id] = extRename ? newExt : file.ext;
+    // 同上：结果和现在一样就不写。面板什么都没设时（读入后 newName 就是
+    // 原名）这里一张表都是空的，`updateRenamed` 直接跳过整表重建。
+    if (name != file.newName) names[file.id] = name;
+    final String ext = extRename ? newExt : file.ext;
+    if (ext != file.newExt) exts[file.id] = ext;
     serial++;
   }
 

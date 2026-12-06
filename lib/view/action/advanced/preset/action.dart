@@ -36,10 +36,7 @@ class PresetAction extends ConsumerWidget {
             );
             // 没有预设时导出没有意义，直接提示，不开空对话框。
             if (presets.isEmpty) {
-              showInfoNotification(
-                context.tr(AppL10n.presetNone),
-                context.tr(AppL10n.presetExportDesc),
-              );
+              showPresetNoneNotification();
               return;
             }
             dismiss?.call();

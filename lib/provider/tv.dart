@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:once_power/core/tv.dart';
-import 'package:once_power/core/tv_mix.dart';
+import 'package:once_power/core/tv/tv.dart';
+import 'package:once_power/core/tv/tv_mix.dart';
 import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/provider/file.dart';

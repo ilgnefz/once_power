@@ -17,7 +17,7 @@ import 'package:once_power/widget/setting/click_text.dart';
 import 'package:once_power/widget/setting/menu.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// 设置 → 影视资料：来源、Key 和查询语言。
+/// 设置 → 影视信息：来源、Key 和查询语言。
 ///
 /// 现在只有 TMDB 一家，下拉框照样摆着 —— 以后加豆瓣 / IMDb 时，
 /// [TVInfoSource] 里加一项、这里一行都不用改。

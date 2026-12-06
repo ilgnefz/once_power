@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:once_power/core/tv_rule.dart';
+import 'package:once_power/core/tv/tv_rule.dart';
 import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/model/tv_info.dart';

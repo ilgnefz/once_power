@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_drag_expansion/flutter_drag_expansion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/core/sort.dart';
-import 'package:once_power/core/tv.dart';
+import 'package:once_power/core/tv/tv.dart';
 import 'package:once_power/core/update/update.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/tv.dart';

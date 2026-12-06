@@ -42,7 +42,15 @@ class ContentView extends StatelessWidget {
                 ref.listen<bool>(
                   scanProvider.select((ScanState s) => s.running),
                   (bool? previous, bool running) {
-                    if (previous == true && !running) updateName(ref);
+                    if (previous != true || running) return;
+                    // 重算新名字要遍历整张表（几万条），而这一帧还得把通知卡
+                    // 从「读取中」改成「完成」、列表里可能刚追加了一大批。
+                    // 挤在同一帧，卡片看着就像卡了一下；等这一帧画完再算。
+                    final ProviderContainer container =
+                        ProviderScope.containerOf(ref.context, listen: false);
+                    WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => updateNameBy(container),
+                    );
                   },
                 );
                 // 只关心「有没有在扫」，否则 100ms 一次的计时刷新

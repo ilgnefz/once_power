@@ -39,10 +39,7 @@ Future<void> organize(WidgetRef ref) async {
   // 读取还没走完时列表只有一半：这时整理只会搬先到的那些，后到的留在原地，
   // 看起来就像「有的文件没动」。
   if (ref.read(scanProvider).running) {
-    showInfoNotification(
-      tr(AppL10n.notifyReading),
-      tr(AppL10n.notifyOrganizeBusy),
-    );
+    showOrganizeBusyNotification();
     return;
   }
   final List<FileInfo> files = <FileInfo>[
@@ -433,7 +430,7 @@ Future<void> deleteSelectedFiles(WidgetRef ref) async {
       if (file.checked) file,
   ];
   if (files.isEmpty) {
-    showInfoNotification(tr(AppL10n.notifyDeleteNothingChecked), '');
+    showDeleteNothingCheckedNotification();
     return;
   }
   final String? error = await deleteAllToTrash(
@@ -468,7 +465,7 @@ Future<void> deleteEmptyFolders(WidgetRef ref) async {
       if (file.checked && file.fileType == FileType.folder) file,
   ];
   if (folders.isEmpty) {
-    showInfoNotification(tr(AppL10n.notifyDeleteNothingChecked), '');
+    showDeleteNothingCheckedNotification();
     return;
   }
 
@@ -490,7 +487,7 @@ Future<void> deleteEmptyFolders(WidgetRef ref) async {
     return;
   }
   if (count == 0) {
-    showInfoNotification(tr(AppL10n.notifyDeleteNothing), '');
+    showDeleteNothingNotification();
     return;
   }
   showDeleteNotification(
