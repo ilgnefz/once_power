@@ -1,6 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/core/select.dart';
 import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/src/rust/api/model.dart';
@@ -47,6 +49,40 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
     setState(() {});
   }
 
+  /// Delete：把当前这张移出列表，然后停在原来的位置上 —— 后面那张顶上来，
+  /// 不用重新打开预览。和内容区的删除一致，磁盘上的文件不动。
+  void _deleteCurrent() {
+    final int at = index;
+    removeFiles(ref, <String>[file.id]);
+    final List<FileInfo> rest = ref.read(sortListProvider);
+    if (rest.isEmpty) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    list = rest;
+    index = at.clamp(0, rest.length - 1);
+    file = rest[index];
+    setState(() {});
+  }
+
+  /// 左右 / 上下都切图：预览是全屏的，两个方向做同一件事比让人猜哪个有效好。
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowLeft:
+      case LogicalKeyboardKey.arrowUp:
+        prev();
+      case LogicalKeyboardKey.arrowRight:
+      case LogicalKeyboardKey.arrowDown:
+        next();
+      case LogicalKeyboardKey.delete:
+        _deleteCurrent();
+      default:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
   /// 视频 / svg / 位图各走各的渲染。key 用文件 id，切换文件时
   /// AnimatedSwitcher 才认得出换了内容。
   Widget _preview(FileInfo file) {
@@ -75,44 +111,50 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
     final List<FileInfo> files = ref.watch(fileListProvider);
     final int found = files.indexWhere((FileInfo e) => e.path == file.path);
     final FileInfo current = found < 0 ? file : files[found];
-    return Hero(
-      tag: current.id,
-      createRectTween: (Rect? begin, Rect? end) =>
-          RectTween(begin: begin, end: end),
-      child: Material(
-        // color: Theme.of(context).scaffoldBackgroundColor,
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => Navigator.pop(context),
-          child: Stack(
-            children: [
-              Center(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 150),
-                  child: _preview(current),
+    // 预览是全屏浮层，自己的焦点从头拿到尾：左右切图、Delete 移除都走这里，
+    // 不会跟底下内容区的快捷键抢。
+    return Focus(
+      autofocus: true,
+      onKeyEvent: _onKey,
+      child: Hero(
+        tag: current.id,
+        createRectTween: (Rect? begin, Rect? end) =>
+            RectTween(begin: begin, end: end),
+        child: Material(
+          // color: Theme.of(context).scaffoldBackgroundColor,
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => Navigator.pop(context),
+            child: Stack(
+              children: [
+                Center(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 150),
+                    child: _preview(current),
+                  ),
                 ),
-              ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: ClickIcon(
-                  icon: CupertinoIcons.chevron_back,
-                  color: Colors.white,
-                  size: 32.0,
-                  iconSize: 24.0,
-                  onPressed: prev,
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ClickIcon(
+                    icon: CupertinoIcons.chevron_back,
+                    color: Colors.white,
+                    size: 32.0,
+                    iconSize: 24.0,
+                    onPressed: prev,
+                  ),
                 ),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: ClickIcon(
-                  icon: CupertinoIcons.chevron_forward,
-                  color: Colors.white,
-                  size: 32.0,
-                  iconSize: 24.0,
-                  onPressed: next,
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: ClickIcon(
+                    icon: CupertinoIcons.chevron_forward,
+                    color: Colors.white,
+                    size: 32.0,
+                    iconSize: 24.0,
+                    onPressed: next,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

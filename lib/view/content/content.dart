@@ -10,6 +10,7 @@ import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/empty.dart';
+import 'package:once_power/widget/content/shortcut.dart';
 
 import 'grid/grid.dart';
 import 'list/list.dart';
@@ -25,54 +26,59 @@ class ContentView extends StatelessWidget {
       children: [
         const RepaintBoundary(child: ContentTop()),
         Expanded(
-          // 空白处（空态、列表末尾的留白）右键：只有这一份通用菜单。
-          // 行 / 格子里各自有自己的菜单，由 onSecondaryTap 自己弹
-          // （内层手势先赢，这里不会再触发）。
-          child: Consumer(
-            builder: (BuildContext context, WidgetRef ref, Widget? child) {
-              // 扫描结束（跑完 / 取消 / 出错）后再统一算一遍新名称：
-              // 扫描期间 fileList 是分批追加的，边扫边算等于算 n 遍。
-              // 放在视图层是因为重命名要读匹配、修改框和当前模式这些 UI 状态。
-              // 必须直接写在 Consumer 的 build 里，套一层 Builder 会失去
-              // “正在 build” 的上下文，ref.listen 会断言失败。
-              ref.listen<bool>(
-                scanProvider.select((ScanState s) => s.running),
-                (bool? previous, bool running) {
-                  if (previous == true && !running) updateName(ref);
-                },
-              );
-              // 只关心「有没有在扫」，否则 100ms 一次的计时刷新
-              // 会把整个内容区跟着重建。
-              final bool scanning = ref.watch(
-                scanProvider.select((ScanState s) => s.running),
-              );
-              final List<FileInfo> files = ref.watch(fileListProvider);
-              final bool isOrganize = ref.watch(
-                currentModeProvider.select((mode) => mode.isOrganize),
-              );
-              // 整理模式强制列表：网格没有文件夹列，看不到目标预览。
-              final bool isGrid = !isOrganize && ref.watch(isViewModeProvider);
-              // 影视模式有自己的内容区，和列表 / 网格不是一套。
-              final bool isTV = ref.watch(isTVModeProvider);
+          // 快捷键挂在内容区这一支上：焦点在这里时 Ctrl+A / Delete / 方向键
+          // 才生效，焦点跑到上面的输入框里就让位给输入框。
+          child: ContentShortcut(
+            // 空白处（空态、列表末尾的留白）右键：只有这一份通用菜单。
+            // 行 / 格子里各自有自己的菜单，由 onSecondaryTap 自己弹
+            // （内层手势先赢，这里不会再触发）。
+            child: Consumer(
+              builder: (BuildContext context, WidgetRef ref, Widget? child) {
+                // 扫描结束（跑完 / 取消 / 出错）后再统一算一遍新名称：
+                // 扫描期间 fileList 是分批追加的，边扫边算等于算 n 遍。
+                // 放在视图层是因为重命名要读匹配、修改框和当前模式这些 UI 状态。
+                // 必须直接写在 Consumer 的 build 里，套一层 Builder 会失去
+                // “正在 build” 的上下文，ref.listen 会断言失败。
+                ref.listen<bool>(
+                  scanProvider.select((ScanState s) => s.running),
+                  (bool? previous, bool running) {
+                    if (previous == true && !running) updateName(ref);
+                  },
+                );
+                // 只关心「有没有在扫」，否则 100ms 一次的计时刷新
+                // 会把整个内容区跟着重建。
+                final bool scanning = ref.watch(
+                  scanProvider.select((ScanState s) => s.running),
+                );
+                final List<FileInfo> files = ref.watch(fileListProvider);
+                final bool isOrganize = ref.watch(
+                  currentModeProvider.select((mode) => mode.isOrganize),
+                );
+                // 整理模式强制列表：网格没有文件夹列，看不到目标预览。
+                final bool isGrid =
+                    !isOrganize && ref.watch(isViewModeProvider);
+                // 影视模式有自己的内容区，和列表 / 网格不是一套。
+                final bool isTV = ref.watch(isTVModeProvider);
 
-              late final Widget body;
-              if (files.isEmpty) {
-                // 读取期间列表是空的，用空态的位置报一句「正在读取」；
-                // 进度和取消都在通知卡上。
-                body = EmptyView(scanning: scanning);
-              } else if (isTV) {
-                body = const TVContent();
-              } else if (isGrid) {
-                body = ContentGridView();
-              } else {
-                body = ContentListView();
-              }
+                late final Widget body;
+                if (files.isEmpty) {
+                  // 读取期间列表是空的，用空态的位置报一句「正在读取」；
+                  // 进度和取消都在通知卡上。
+                  body = EmptyView(scanning: scanning);
+                } else if (isTV) {
+                  body = const TVContent();
+                } else if (isGrid) {
+                  body = ContentGridView();
+                } else {
+                  body = ContentListView();
+                }
 
-              return DropTarget(
-                onDrop: (DropDetails details) => dropFiles(details, ref),
-                child: body,
-              );
-            },
+                return DropTarget(
+                  onDrop: (DropDetails details) => dropFiles(details, ref),
+                  child: body,
+                );
+              },
+            ),
           ),
         ),
       ],

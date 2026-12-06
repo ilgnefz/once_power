@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 
+import 'enter_submit.dart';
 import 'text.dart';
 
 class const BaseDialog({
@@ -101,51 +102,58 @@ class const EasyDialog({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return BaseDialog(
-      width: width ?? AppNumber.dialog,
-      child: Padding(
-        padding: const .symmetric(vertical: AppNumber.padding),
-        child: Column(
-          mainAxisSize: .min,
-          children: [
-            SizedBox(
-              height: AppNumber.widgetHeight,
-              child: BaseText(title, fontSize: 16),
-            ),
-            const SizedBox(height: AppNumber.spaceMedium),
-            // Flexible：内容比窗口高时收缩，里面套的 SingleChildScrollView
-            // 才滚得起来；直接放的话长列表会把弹窗顶出屏幕。
-            Flexible(
-              child: padding == null
-                  ? child
-                  : Padding(padding: padding!, child: child),
-            ),
-            const SizedBox(height: AppNumber.space),
-            Padding(
-              padding: const .symmetric(horizontal: AppNumber.padding),
-              child: Row(
-                children: [
-                  ?extraButton,
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () {
-                      onCancel?.call();
-                      Navigator.of(context).pop();
-                    },
-                    child: Text(context.tr(AppL10n.dialogCancel)),
-                  ),
-                  const SizedBox(width: AppNumber.spaceSmall),
-                  TextButton(
-                    onPressed: () {
-                      onSave();
-                      if (autoPop) Navigator.of(context).pop();
-                    },
-                    child: Text(saveLabel ?? context.tr(AppL10n.dialogSave)),
-                  ),
-                ],
+    // 主按钮和 Enter 走同一段：先交给调用方保存，再决定是否收起弹窗。
+    // 校验没过（autoPop 为 false）时调用方自己 pop，这里不越权。
+    void submit() {
+      onSave();
+      if (autoPop) Navigator.of(context).pop();
+    }
+
+    return EnterSubmit(
+      onSubmit: submit,
+      child: BaseDialog(
+        width: width ?? AppNumber.dialog,
+        child: Padding(
+          padding: const .symmetric(vertical: AppNumber.padding),
+          child: Column(
+            mainAxisSize: .min,
+            children: [
+              SizedBox(
+                height: AppNumber.widgetHeight,
+                child: BaseText(title, fontSize: 16),
               ),
-            ),
-          ],
+              const SizedBox(height: AppNumber.spaceMedium),
+              // Flexible：内容比窗口高时收缩，里面套的 SingleChildScrollView
+              // 才滚得起来；直接放的话长列表会把弹窗顶出屏幕。
+              Flexible(
+                child: padding == null
+                    ? child
+                    : Padding(padding: padding!, child: child),
+              ),
+              const SizedBox(height: AppNumber.space),
+              Padding(
+                padding: const .symmetric(horizontal: AppNumber.padding),
+                child: Row(
+                  children: [
+                    ?extraButton,
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () {
+                        onCancel?.call();
+                        Navigator.of(context).pop();
+                      },
+                      child: Text(context.tr(AppL10n.dialogCancel)),
+                    ),
+                    const SizedBox(width: AppNumber.spaceSmall),
+                    TextButton(
+                      onPressed: submit,
+                      child: Text(saveLabel ?? context.tr(AppL10n.dialogSave)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

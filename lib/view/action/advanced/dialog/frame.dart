@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/widget/base/enter_submit.dart';
 
 import 'button.dart';
 
@@ -41,24 +42,29 @@ class AdvanceDialogFrame extends StatelessWidget {
         final double contentMax = (constraints.maxHeight - bottomReserve)
             .clamp(0.0, double.infinity)
             .toDouble();
-        return Column(
-          spacing: footerSpacing,
-          mainAxisSize: .min,
-          children: [
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: contentMax),
-              child: SingleChildScrollView(
-                padding: .symmetric(horizontal: AppNumber.padding),
-                child: child,
+        // Enter 等同于右下角那个「确认并关闭」：高级弹窗里「确认」只往列表写
+        // 一条、不收起，回车再确认一次又加一条，跟手点按钮的预期对不上。
+        return EnterSubmit(
+          onSubmit: onCompleteExit,
+          child: Column(
+            spacing: footerSpacing,
+            mainAxisSize: .min,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: contentMax),
+                child: SingleChildScrollView(
+                  padding: .symmetric(horizontal: AppNumber.padding),
+                  child: child,
+                ),
               ),
-            ),
-            ButtonGroup(
-              group: group,
-              onComplete: onComplete,
-              onCompleteExit: onCompleteExit,
-              onGroupChange: onGroupChange,
-            ),
-          ],
+              ButtonGroup(
+                group: group,
+                onComplete: onComplete,
+                onCompleteExit: onCompleteExit,
+                onGroupChange: onGroupChange,
+              ),
+            ],
+          ),
         );
       },
     );
