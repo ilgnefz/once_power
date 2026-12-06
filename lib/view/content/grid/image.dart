@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:once_power/constant/number.dart';
 import 'package:once_power/model/file.dart';
+import 'package:once_power/provider/value.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/widget/content/image.dart';
 
@@ -18,15 +18,17 @@ class ImageView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final Widget image = _buildImage(context);
+    final Widget image = _buildImage(
+      context,
+      ref.watch(viewImageWidthProvider),
+    );
     if (!file.checked) return Opacity(opacity: .5, child: image);
     return image;
   }
 
-  Widget _buildImage(BuildContext context) {
-    final int width =
-        (AppNumber.gridCellWidth * MediaQuery.devicePixelRatioOf(context))
-            .round();
+  Widget _buildImage(BuildContext context, int cellWidth) {
+    final int width = (cellWidth * MediaQuery.devicePixelRatioOf(context))
+        .round();
     // psd 这类 Flutter 解不了的格式，封面由后台队列（Rust 解码）写好，
     // 三态和 VideoView 一致：null 是还没生成（显示加载中），空字节才是失败。
     // 不能把「还没生成」落到 FileImage 上 —— 那次必然解码失败，会先闪一张错误图。

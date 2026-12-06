@@ -53,6 +53,8 @@ class AppKeys {
   static const String isDateRename = 'isDateRename';
   static const String isEllipsisMiddle = 'isEllipsisMiddle';
   static const String isHiddenUnit = 'isHiddenUnit';
+  // 网格条目宽度：图片显示大小、解码缓存都跟着它走。
+  static const String imageWidth = 'imageWidth';
   static const String isLightSync = 'isLightSync';
   static const String isLightTransparent = 'isLightTransparent';
   static const String isModifyExtension = 'isModifyExtension';
@@ -158,6 +160,7 @@ class AppKeys {
     contextMenu,
     sendNotification,
     language,
+    imageWidth,
 
     /*----- 外观 -----*/
     theme,

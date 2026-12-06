@@ -1,8 +1,10 @@
 class AppIcons {
   static const String basePath = 'assets/icons/';
 
+  static const String adjustImage = '${basePath}adjust-image.svg';
   static const String autoRun = '${basePath}auto-run.svg';
   static const String bell = '${basePath}bell.svg';
+  static const String box = '${basePath}box.svg';
   static const String cases = '${basePath}case.svg';
   // static const String checkbox = '${basePath}checkbox.svg';
   static const String checkAscending = '${basePath}check-ascending.svg';
@@ -18,6 +20,7 @@ class AppIcons {
   static const String extension = '${basePath}extension.svg';
   static const String export = '${basePath}export.svg';
   static const String fileUp = '${basePath}file-up.svg';
+  static const String fliteList = '${basePath}flite-list.svg';
   static const String folder = '${basePath}folder.svg';
   static const String folderAscending = '${basePath}folder-ascending.svg';
   static const String folderDescending = '${basePath}folder-descending.svg';

@@ -11,8 +11,6 @@ import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/top/sort.dart';
 import 'package:once_power/widget/base/text.dart';
 
-import 'stash.dart';
-
 class NormalTop extends ConsumerWidget {
   const NormalTop({super.key, required this.isOrganize});
 
@@ -40,8 +38,6 @@ class NormalTop extends ConsumerWidget {
           child: Row(
             children: [
               Expanded(child: EasyAdvanceText(subtitle)),
-              const TopStash(),
-              const SizedBox(width: AppNumber.spaceMedium + 2),
               const TopSort(),
             ],
           ),

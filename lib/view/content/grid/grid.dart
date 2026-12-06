@@ -8,6 +8,7 @@ import 'package:once_power/core/sort.dart';
 import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/controller.dart';
 import 'package:once_power/provider/file.dart';
+import 'package:once_power/provider/value.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/widget/content/selected.dart';
 
@@ -24,13 +25,14 @@ class ContentGridView extends ConsumerWidget {
     final List<FileInfo> files = all
         .where((FileInfo f) => f.inGridView)
         .toList();
+    final double cellWidth = ref.watch(viewImageWidthProvider).toDouble();
     return MultiSelectReorder.grid(
       controller: ref.watch(selectionControllerProvider),
       scrollController: ref.watch(contentScrollProvider).grid,
       padding: .only(right: AppNumber.padding),
       itemCount: files.length,
-      maxCellWidth: AppNumber.gridCellWidth,
-      mainAxisExtent: AppNumber.gridCellWidth * 6 / 5,
+      maxCellWidth: cellWidth,
+      mainAxisExtent: cellWidth * 6 / 5,
       aspectRatio: 5 / 6,
       mainAxisSpacing: 4,
       crossAxisSpacing: 4,

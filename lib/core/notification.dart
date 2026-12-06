@@ -37,6 +37,20 @@ abstract final class NotificationTime {
   static const Duration loading = Duration.zero;
 }
 
+/// 本次运行弹过的错误，按发生顺序存着，供底部通知按钮回看。
+///
+/// 只活在内存里：软件一关就没了，既不写日志也不进存储。用 ValueNotifier
+/// 是有意的 —— 错误可能在任何页面弹出，按钮靠它重建，不用到处找 ref。
+final ValueNotifier<List<String>> runtimeErrors = ValueNotifier<List<String>>(
+  <String>[],
+);
+
+void _recordError(NotificationType type, String title, String message) {
+  if (type != NotificationType.error) return;
+  final String text = message.isEmpty ? title : '$title\n$message';
+  runtimeErrors.value = <String>[...runtimeErrors.value, text];
+}
+
 /* ------------------------------ 版式与底层 ------------------------------ */
 
 /// 通知正文：图标 + 彩色标题 + 说明。
@@ -103,6 +117,7 @@ NotificationHandle _show(
   Object? id,
   List<NotificationAction>? actions,
 }) {
+  _recordError(type, title, message);
   return NotificationCenter.custom(
     _content(type, title, message),
     id: id,
@@ -143,6 +158,7 @@ void _update(
   List<NotificationAction>? actions,
   Duration? duration,
 }) {
+  _recordError(type, title, message);
   handle.update(
     content: _content(type, title, message),
     duration: duration ?? _defaultDuration(type),

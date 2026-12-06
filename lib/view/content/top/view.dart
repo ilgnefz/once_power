@@ -7,7 +7,7 @@ import 'package:once_power/provider/file.dart';
 import 'package:once_power/view/content/top/sort.dart';
 import 'package:once_power/widget/base/text.dart';
 
-import 'stash.dart';
+import 'adjust.dart';
 
 class ViewTop extends StatelessWidget {
   const ViewTop({super.key});
@@ -27,8 +27,8 @@ class ViewTop extends StatelessWidget {
             },
           ),
         ),
-        const TopStash(),
-        const SizedBox(width: AppNumber.spaceMedium + 2),
+        const AdjustImage(),
+        const SizedBox(width: AppNumber.spaceSmall + 2.0),
         const TopSort(),
       ],
     );

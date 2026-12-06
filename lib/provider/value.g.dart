@@ -866,3 +866,65 @@ abstract class _$DarkOutlineColor extends $Notifier<int> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// 网格条目的显示宽度。放在 provider 里让顶部「自定义图片大小」弹窗改一次，
+/// 网格排布、图片解码缓存、影视网格三处一起跟着变，不用各存一份。
+
+@ProviderFor(ViewImageWidth)
+final viewImageWidthProvider = ViewImageWidthProvider._();
+
+/// 网格条目的显示宽度。放在 provider 里让顶部「自定义图片大小」弹窗改一次，
+/// 网格排布、图片解码缓存、影视网格三处一起跟着变，不用各存一份。
+final class ViewImageWidthProvider
+    extends $NotifierProvider<ViewImageWidth, int> {
+  /// 网格条目的显示宽度。放在 provider 里让顶部「自定义图片大小」弹窗改一次，
+  /// 网格排布、图片解码缓存、影视网格三处一起跟着变，不用各存一份。
+  ViewImageWidthProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'viewImageWidthProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$viewImageWidthHash();
+
+  @$internal
+  @override
+  ViewImageWidth create() => ViewImageWidth();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$viewImageWidthHash() => r'db8120ca6e0897854f95293fdb0efff108562061';
+
+/// 网格条目的显示宽度。放在 provider 里让顶部「自定义图片大小」弹窗改一次，
+/// 网格排布、图片解码缓存、影视网格三处一起跟着变，不用各存一份。
+
+abstract class _$ViewImageWidth extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

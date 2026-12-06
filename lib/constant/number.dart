@@ -12,8 +12,22 @@ class AppNumber {
   static const double shortcutWidth = 108.0;
   static const double presetWidth = 160.0;
 
-  /// 网格条目最大宽度；图片解码缓存按它 × 设备像素比算，避免大图按原尺寸解码。
+  /// 网格条目默认宽度；用户可在视图顶部改成下面的任一档或自填。
+  /// 实际值由 viewImageWidthProvider 提供，图片解码缓存按它 × 设备像素比算。
   static const double gridCellWidth = 136.0;
+
+  /// 「自定义图片大小」弹窗里的预设宽度。
+  static const List<int> imageSizes = [
+    136,
+    141,
+    156,
+    174,
+    196,
+    225,
+    263,
+    316,
+    397,
+  ];
   static const double topIconWidth = 40.0;
   static const double dialog = 560.0;
   static const double settingDialog = 720.0;

@@ -11,6 +11,7 @@ import 'package:once_power/provider/controller.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/provider/tv.dart';
+import 'package:once_power/provider/value.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/empty.dart';
 import 'package:once_power/view/content/tv/tv_group_header.dart';
@@ -61,7 +62,11 @@ class TVContent extends ConsumerWidget {
           for (final TVGroup group in groups)
             _folder(ref, group, mixById[group.id], isGrid, indexById, files),
         ],
-        style: _style(context, isGrid),
+        style: _style(
+          context,
+          isGrid,
+          ref.watch(viewImageWidthProvider).toDouble(),
+        ),
         // 分组换顺序、组内换位置、跨组搬文件，全从这一个回调出去。
         onChanged: (List<DragExpansionFolder> next) => reorderTv(ref, next),
       ),
@@ -69,14 +74,18 @@ class TVContent extends ConsumerWidget {
   }
 
   /// 条目样式：列表 / 网格只差排布，其余照旧。
-  DragExpansionStyle _style(BuildContext context, bool isGrid) {
+  DragExpansionStyle _style(
+    BuildContext context,
+    bool isGrid,
+    double cellWidth,
+  ) {
     return DragExpansionStyle(
       radius: AppNumber.radius,
       folderHeight: AppNumber.widgetHeight,
       fileHeight: AppNumber.topHeight,
       viewMode: isGrid ? .grid : .list,
-      gridMaxCellWidth: AppNumber.gridCellWidth,
-      gridMainAxisExtent: AppNumber.gridCellWidth * 6 / 5,
+      gridMaxCellWidth: cellWidth,
+      gridMainAxisExtent: cellWidth * 6 / 5,
       gridMainAxisSpacing: AppNumber.spaceSmall,
       gridCrossAxisSpacing: AppNumber.spaceSmall,
       // 组与组之间不留缝：标题行自己就是一块带底色的圆角条，再加间隔会像

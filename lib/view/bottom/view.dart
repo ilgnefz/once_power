@@ -14,20 +14,16 @@ class ViewButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // 整理模式只用列表：网格显示不了文件夹列，切过去等于看不到目标预览。
-    final bool isOrganize = ref.watch(
-      currentModeProvider.select((FunctionMode m) => m.isOrganize),
-    );
     return BottomClickIcon(
       tip: context.tr(AppL10n.view),
       // svg: AppIcons.image,
       icon: CupertinoIcons.photo_fill,
-      selected: !isOrganize && ref.watch(isViewModeProvider),
-      disabled: isOrganize,
+      selected: ref.watch(isViewModeProvider),
       onPressed: () {
         ref.read(isViewModeProvider.notifier).toggle();
         // 切到网格视图就把 list 里 grid 显示不了的文件移除（对齐旧版
-        // filterFile）：否则两个视图的内容对不上。整理模式不动。
+        // filterFile）：否则两个视图的内容对不上。整理模式不参与过滤，
+        // 它只是把内容区显示成列表，视图模式本身照常记录。
         if (!ref.read(isViewModeProvider) ||
             ref.read(currentModeProvider).isOrganize) {
           return;

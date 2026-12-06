@@ -19,10 +19,18 @@ class const EasyPopover({
       triggerMode: PopoverTriggerMode.hover,
       placement: PopoverPlacement.top,
       padding: .zero,
-      edgePadding: 0.0,
+      edgePadding: 8.0,
       controller: controller,
       content: content,
-      style: PopoverStyle(radius: AppNumber.radius),
+      // 阴影对齐 SmartTooltip：它把 elevation=4 换算成固定黑影，
+      // 而 PopoverStyle 默认走主题 shadow + 0.16/16/(0,6)，两者不一致。
+      style: PopoverStyle(
+        radius: AppNumber.radius,
+        shadowColor: const Color(0xFF000000),
+        shadowOpacity: 0.25,
+        shadowBlurRadius: 4.8,
+        shadowOffset: const Offset(0, 0.8),
+      ),
       child: MouseRegion(cursor: SystemMouseCursors.click, child: child),
     );
   }

@@ -421,6 +421,9 @@ class AppL10n {
   /* ---------- Bottom ---------- */
   static const String save = 'bottom.save';
   static const String view = 'bottom.view';
+  static const String notificationTip = 'bottom.notification';
+  static const String noError = 'bottom.noError';
+  static const String noStash = 'bottom.noStash';
   static const String csv = 'bottom.csv';
   static const String csvWarningTitle = 'bottom.csvWarningTitle';
   static const String csvWarning = 'bottom.csvWarning';
@@ -564,6 +567,8 @@ class AppL10n {
   static const String download = 'setting.other.download';
 
   /* ---------- Setting Dialog ---------- */
+  static const String dialogImage = 'dialog.image';
+  static const String dialogImageHint = 'dialog.imageHint';
   static const String dialogOpenError = 'dialog.openError';
   static const String dialogFileNotExist = 'dialog.fileNotExist';
   static const String groupEdit = 'dialog.group';

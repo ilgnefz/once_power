@@ -3,18 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/provider/undo.dart';
-import 'package:once_power/view/bottom/csv.dart';
-import 'package:once_power/view/bottom/export.dart';
-import 'package:once_power/view/bottom/progress.dart';
-import 'package:once_power/view/bottom/setting.dart';
-import 'package:once_power/view/bottom/top.dart';
-import 'package:once_power/view/bottom/view.dart';
 
+import 'csv.dart';
 import 'date.dart';
+import 'export.dart';
+import 'flite.dart';
 import 'notification.dart';
+import 'progress.dart';
 import 'save.dart';
+import 'setting.dart';
+import 'stash.dart';
+import 'top.dart';
 import 'tv.dart';
 import 'undo.dart';
+import 'view.dart';
 
 class BottomView extends ConsumerWidget {
   const BottomView({super.key});
@@ -54,7 +56,11 @@ class BottomView extends ConsumerWidget {
           const ListTopButton(),
           const SizedBox(width: AppNumber.spaceSmall),
           const ProgressButton(),
-          const SizedBox(width: AppNumber.spaceSmall),
+          const SizedBox(width: AppNumber.spaceMedium),
+          const TopStash(),
+          // const SizedBox(width: AppNumber.spaceSmall),
+          // const FliteList(),
+          const SizedBox.shrink(),
           const NotificationButton(),
         ],
       ),

@@ -3,8 +3,8 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/core/dialog.dart';
-import 'package:once_power/constant/number.dart';
 import 'package:once_power/provider/thumbnail.dart';
+import 'package:once_power/provider/value.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/widget/base/icon.dart';
 
@@ -26,6 +26,7 @@ class VideoView extends ConsumerWidget {
       ),
     );
     final Uint8List? thumbnail = bytes ?? file.visual?.thumbnail;
+    final int cellWidth = ref.watch(viewImageWidthProvider);
     if (thumbnail == null) return const LoadingImage(isPreview: false);
 
     final Widget image = thumbnail.isEmpty
@@ -40,8 +41,7 @@ class VideoView extends ConsumerWidget {
                   thumbnail,
                   fit: BoxFit.contain,
                   cacheWidth:
-                      (AppNumber.gridCellWidth *
-                              MediaQuery.devicePixelRatioOf(context))
+                      (cellWidth * MediaQuery.devicePixelRatioOf(context))
                           .round(),
                   gaplessPlayback: true,
                 ),

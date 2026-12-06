@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:once_power/constant/color.dart';
 import 'package:once_power/constant/key.dart';
+import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/match.dart';
 import 'package:once_power/model/appearance.dart';
 import 'package:once_power/service/storage.dart';
@@ -241,5 +242,36 @@ class DarkOutlineColor extends _$DarkOutlineColor {
   void update(int value) {
     state = value;
     unawaited(StorageService.setInt(AppKeys.darkOutlineColor, value));
+  }
+}
+
+/// 网格条目的显示宽度。放在 provider 里让顶部「自定义图片大小」弹窗改一次，
+/// 网格排布、图片解码缓存、影视网格三处一起跟着变，不用各存一份。
+@Riverpod(keepAlive: true)
+class ViewImageWidth extends _$ViewImageWidth {
+  @override
+  int build() {
+    final int value =
+        StorageService.getInt(AppKeys.imageWidth) ?? AppNumber.imageSizes.first;
+    return value.clamp(60, 600);
+  }
+
+  void update(int value) {
+    if (value == state) return;
+    state = value.clamp(60, 600);
+    unawaited(StorageService.setInt(AppKeys.imageWidth, state));
+  }
+
+  /// 按预设档位切换：左键往下找更小的一档，右键往上找更大的一档。
+  /// 当前是手输的自定义值时，从它两边的相邻档位起跳；到头就保持不变。
+  void step(bool toLarger) {
+    final List<int> sizes = AppNumber.imageSizes;
+    final Iterable<int> candidates = toLarger ? sizes : sizes.reversed;
+    for (final int size in candidates) {
+      if (toLarger ? size > state : size < state) {
+        update(size);
+        return;
+      }
+    }
   }
 }

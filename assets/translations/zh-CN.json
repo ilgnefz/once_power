@@ -438,6 +438,9 @@
   "bottom": {
     "save": "保存输入内容和选项状态",
     "view": "视图模式",
+    "notification": "通知",
+    "noError": "本次运行没有错误",
+    "noStash": "暂存区为空",
     "csv": "上传 CSV 文件、以\",\"分隔新旧名称的 TXT 文件或本软件生成的日志文件",
     "csvWarningTitle": "当前模式不支持 CSV",
     "csvWarning": "整理模式下已禁用上传 CSV 文件功能",
@@ -579,6 +582,8 @@
     }
   },
   "dialog": {
+    "image": "自定义图片大小",
+    "imageHint": "请输入图片显示宽度",
     "openError": "打开失败",
     "fileNotExist": "文件路径不存在",
     "group": "编辑组",
