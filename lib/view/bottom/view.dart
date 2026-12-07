@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/core/select.dart';
+import 'package:once_power/core/thumbnail.dart';
 import 'package:once_power/core/update/update.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/switch.dart';
@@ -28,9 +29,13 @@ class ViewButton extends ConsumerWidget {
             ref.read(currentModeProvider).isOrganize) {
           return;
         }
-        final int removed = filterFilesForGrid(
-          ProviderScope.containerOf(ref.context, listen: false),
+        final ProviderContainer container = ProviderScope.containerOf(
+          ref.context,
+          listen: false,
         );
+        final int removed = filterFilesForGrid(container);
+        // 列表模式不生成封面（扫描收尾只在网格 / 影视里生成），进来这次补上。
+        requestThumbnails(container);
         // 移除了文件，分类序号可能整体前移，重算一遍。
         if (removed > 0) updateName(ref);
       },

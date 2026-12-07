@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
@@ -42,8 +43,26 @@ const int maxThumbnailSecond = 3600;
 /// 生成队列的代次。每次新扫描 +1，旧批次据此提前退出，不再往新列表里写。
 int _generation = 0;
 
+/// 队列是否正在跑。
+///
+/// 切进网格 / 影视视图时会请求一次生成（[requestThumbnails]）：正跑着的那批
+/// 已经够用，再起一轮会把 `_generation` 顶掉、让手里的半成品全部白解。
+bool _running = false;
+
 /// 取消当前正在跑的封面生成（清空列表 / 重新读取时调用）。
-void cancelThumbnails() => _generation++;
+void cancelThumbnails() {
+  _generation++;
+  _running = false;
+}
+
+/// 切到「看得见封面」的视图（网格 / 影视）时补一次生成。
+///
+/// 扫描收尾只在当时就在这两类视图里才生成封面 —— 列表模式不看封面，几百个
+/// 视频白解一遍既费电又拖慢列表。用户之后切进来看时，由这里补上。
+void requestThumbnails(ProviderContainer container) {
+  if (_running) return;
+  unawaited(generateThumbnails(container));
+}
 
 /// 当前设置里「截取第几秒作封面」，默认 1 秒（对齐旧版写死的值）。
 int thumbnailSecond() => (StorageService.getInt(AppKeys.thumbnailTime) ?? 1)
@@ -61,10 +80,12 @@ int thumbnailSecond() => (StorageService.getInt(AppKeys.thumbnailTime) ?? 1)
 /// avif 不在这个队列里：`flutter_avif` 的 `FileAvifImage` 能像普通图片一样
 /// 直接渲染，不需要预生成封面。
 ///
-/// [_concurrency] 个槽位消费同一个队列，且每步都检查 [generation] 是否
-/// 还是自己那一批，被新一轮扫描顶掉就立刻停。
+/// 视频和图片分两条队列：视频 [_concurrency] 个槽并行，图片固定 1 个槽串行
+/// （psd 单张能吃几百 MB，见下面的说明）。每步都检查 [generation] 是否还是
+/// 自己那一批，被新一轮扫描顶掉就立刻停。
 Future<void> generateThumbnails(ProviderContainer container) async {
   final int generation = ++_generation;
+  _running = true;
   final List<FileInfo> pending = <FileInfo>[
     for (final FileInfo file in container.read(fileListProvider))
       if (file.needsCover &&
@@ -75,27 +96,57 @@ Future<void> generateThumbnails(ProviderContainer container) async {
   container.read(videoThumbnailsProvider.notifier).retainOnly(<String>{
     for (final FileInfo file in container.read(fileListProvider)) file.id,
   });
-  if (pending.isEmpty) return;
+  if (pending.isEmpty) {
+    _running = false;
+    return;
+  }
 
-  int index = 0;
-  Future<void> runSlot() async {
-    while (generation == _generation && index < pending.length) {
-      final FileInfo file = pending[index++];
+  // 视频和图片封面分两条队列：
+  //
+  // - 视频抽帧是 native 解码 + 等一帧，5 路并行才能把「一张一队」的等待摊薄；
+  // - 图片（psd）走 Rust 解合成图，单张能吃几百 MB，`read_image_cover` 的注释
+  //   明确要求「不要并发调」。混在同一条队列里时 5 个槽可能同时解 5 张 PSD，
+  //   内存一爆整机就卡，还会把视频的槽全占住。
+  //
+  // 所以图片固定 1 个槽串行跑，两条队列互不占用。
+  final List<FileInfo> videos = <FileInfo>[
+    for (final FileInfo file in pending)
+      if (file.fileType == FileType.video) file,
+  ];
+  final List<FileInfo> covers = <FileInfo>[
+    for (final FileInfo file in pending)
+      if (file.fileType != FileType.video) file,
+  ];
+
+  int videoIndex = 0;
+  Future<void> videoSlot() async {
+    while (generation == _generation && videoIndex < videos.length) {
+      final FileInfo file = videos[videoIndex++];
       if (generation != _generation) break;
-      if (file.fileType == FileType.video) {
-        await _generateVideo(container, file, generation);
-      } else {
-        await _generateImage(container, file, generation);
-      }
+      await _generateVideo(container, file, generation);
     }
   }
 
-  await Future.wait(
-    List<int>.generate(
-      _concurrency.clamp(1, pending.length),
-      (_) => 0,
-    ).map((_) => runSlot()),
-  );
+  int coverIndex = 0;
+  Future<void> coverSlot() async {
+    while (generation == _generation && coverIndex < covers.length) {
+      final FileInfo file = covers[coverIndex++];
+      if (generation != _generation) break;
+      await _generateImage(container, file, generation);
+    }
+  }
+
+  try {
+    await Future.wait(<Future<void>>[
+      if (videos.isNotEmpty)
+        for (int i = 0; i < _concurrency.clamp(1, videos.length); i++)
+          videoSlot(),
+      if (covers.isNotEmpty) coverSlot(),
+    ]);
+  } finally {
+    // 被新一轮顶掉时不要清标志：新的那轮已经把它置回 true 了。
+    if (generation == _generation) _running = false;
+  }
 }
 
 /// 改了封面截取时间后，让列表里已有的视频按新时间重出一遍封面。

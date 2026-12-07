@@ -204,13 +204,18 @@ class Scan extends _$Scan {
       // core/file.dart 的收尾处理），先滤掉 grid 显示不了的文件再生成封面，
       // 免得给马上要被移除的视频白解码一遍。
       // 影视模式只留视频，比 grid 的「图片 + 视频」更严，两个都开着时按影视算。
-      if (ref.read(isTVModeProvider)) {
+      final bool tvMode = ref.read(isTVModeProvider);
+      final bool gridMode =
+          ref.read(isViewModeProvider) &&
+          !ref.read(currentModeProvider).isOrganize;
+      if (tvMode) {
         filterFilesForTV(ref.container);
-      } else if (ref.read(isViewModeProvider) &&
-          !ref.read(currentModeProvider).isOrganize) {
+      } else if (gridMode) {
         filterFilesForGrid(ref.container);
       }
-      unawaited(generateThumbnails(ref.container));
+      // 只有看得见封面的视图才生成：列表模式不解封面，几百个视频白占 5 路
+      // 解码器。之后再切进网格 / 影视时由 ViewButton / TvButton 补一次。
+      if (tvMode || gridMode) requestThumbnails(ref.container);
     }
 
     final NotificationHandle? notice = _notice;

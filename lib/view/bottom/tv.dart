@@ -5,6 +5,7 @@ import 'package:once_power/constant/icon.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/core/mode.dart';
 import 'package:once_power/core/select.dart';
+import 'package:once_power/core/thumbnail.dart';
 import 'package:once_power/core/update/update.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/widget/bottom/icon.dart';
@@ -31,7 +32,13 @@ class TvButton extends ConsumerWidget {
         ref.read(isTVModeProvider.notifier).update(true);
         // 影视只处理视频，非视频留在列表里会被顺手改名 —— 一进来就清出去。
         // 收容器而不是直接用 ref：扫描收尾那边也要走同一个函数（scan.dart）。
-        filterFilesForTV(ProviderScope.containerOf(ref.context, listen: false));
+        final ProviderContainer container = ProviderScope.containerOf(
+          ref.context,
+          listen: false,
+        );
+        filterFilesForTV(container);
+        // 列表模式不生成封面（扫描收尾只在网格 / 影视里生成），进来这次补上。
+        requestThumbnails(container);
         // 进来必须重算，而且不能只在移走了文件时重算：全是视频的批次一个都
         // 不会被移走，那样就漏掉了 —— 普通模式（替换 / 保留规则）算出来的新名
         // 会留在列表上，明明还没获取影视资料，名字已经被改过一遍。
