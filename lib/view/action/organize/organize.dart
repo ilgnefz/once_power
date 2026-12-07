@@ -39,8 +39,9 @@ class OrganizeView extends StatelessWidget {
           // 日期三个下拉和「添加」贴在一起：它们都是「日期分类」的细项，
           // 拉开距离会让人以为是两组设置。
           DateGroup(),
+          SizedBox(height: AppNumber.spaceSmall),
           AddGroup(),
-          _space,
+          SizedBox(height: AppNumber.spaceSmall),
           DeleteGroup(),
           _space,
           PickerGroup(isOrganize: true),

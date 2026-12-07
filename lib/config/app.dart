@@ -4,6 +4,7 @@ import 'package:once_power/config/language.dart';
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/core/app_log.dart';
 import 'package:once_power/core/video_session.dart';
+import 'package:once_power/service/notification.dart';
 import 'package:once_power/service/package.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/service/window.dart';
@@ -34,6 +35,9 @@ class AppConfig {
     await LanguageConfig.init();
     await PackageService.init();
     WindowService.init();
+    // 系统通知先注册好；任务跑到一半才初始化会拖慢收尾，Windows 上还会
+    // 因为进程没有 AppUserModelID 而丢通知。
+    await NotificationService.init();
     // 一条会话边界：出问题时能知道这份日志对应哪个版本、哪次启动。
     // 这次运行一切正常的话，退出时它会连整个文件一起被删掉（见 AppLog.finish）。
     AppLog.info('App start, version ${PackageService.getVersion()}');

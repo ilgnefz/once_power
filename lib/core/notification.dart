@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_notification/flutter_notification.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/notification.dart';
 import 'package:once_power/model/notification.dart';
+import 'package:once_power/service/notification.dart';
 import 'package:once_power/widget/base/icon.dart';
 import 'package:once_power/widget/base/text.dart';
 
@@ -355,6 +358,7 @@ void finishRenameNotification(
   required int total,
   required List<RenameFailure> failures,
 }) {
+  unawaited(NotificationService.notifyIfBackground());
   if (failures.isEmpty) {
     _update(
       handle,
@@ -435,6 +439,7 @@ void finishOrganizeNotification(
   required int moved,
   required List<RenameFailure> failures,
 }) {
+  unawaited(NotificationService.notifyIfBackground());
   if (failures.isEmpty) {
     _update(
       handle,
@@ -533,6 +538,7 @@ void finishDateModifyNotification(
   required int done,
   required List<RenameFailure> failures,
 }) {
+  unawaited(NotificationService.notifyIfBackground());
   if (failures.isEmpty) {
     _update(
       handle,

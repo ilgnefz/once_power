@@ -669,6 +669,7 @@
     "tvFilter": "影视模式",
     "tvFilterNum": "已移除 {count} 个非视频文件",
     "csvExit": "已退出 CSV 改名",
-    "csvExitInfo": "CSV 改名与影视模式、修改文件日期互斥，映射表已清空"
+    "csvExitInfo": "CSV 改名与影视模式、修改文件日期互斥，映射表已清空",
+    "taskDone": "任务已完成，请前往软件查看"
   }
 }

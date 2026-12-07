@@ -76,6 +76,7 @@ dependencies:
   flutter_avif: ^3.1.0
   flutter_calendar:
     path: E:/Workspace/FlutterPackages/flutter_calendar
+  flutter_local_notifications: ^23.0.4
   flutter_notification:
     path: E:/Workspace/FlutterPackages/flutter_notification
   flutter_time_picker:

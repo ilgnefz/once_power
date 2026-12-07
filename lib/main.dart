@@ -11,7 +11,7 @@ import 'config/app.dart';
 import 'config/theme/theme.dart';
 import 'model/appearance.dart';
 import 'provider/value.dart';
-import 'service/notification.dart';
+import 'widget/base/notification.dart';
 
 // TODO: 实时监测和修改上传的txt和csv文件
 // TODO: 预加载图片
@@ -60,7 +60,7 @@ class MyApp extends ConsumerWidget {
       supportedLocales: context.supportedLocales,
       locale: context.locale,
       builder: (BuildContext context, Widget? child) =>
-          NotificationService(child: child ?? const SizedBox.shrink()),
+          NotificationBuilder(child: child ?? const SizedBox.shrink()),
       home: const HomeView(),
     );
   }

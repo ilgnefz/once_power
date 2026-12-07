@@ -652,4 +652,5 @@ class AppL10n {
   static const String notifyTVFilterNum = 'notify.tvFilterNum';
   static const String notifyCSVExit = 'notify.csvExit';
   static const String notifyCSVExitInfo = 'notify.csvExitInfo';
+  static const String notifyTaskDone = 'notify.taskDone';
 }

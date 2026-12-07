@@ -669,6 +669,7 @@
     "tvFilter": "TV mode",
     "tvFilterNum": "Removed {count} non-video files",
     "csvExit": "CSV renaming turned off",
-    "csvExitInfo": "CSV renaming is exclusive with TV mode and date modification, so the mapping table was cleared"
+    "csvExitInfo": "CSV renaming is exclusive with TV mode and date modification, so the mapping table was cleared",
+    "taskDone": "Task completed. Please check the app."
   }
 }
