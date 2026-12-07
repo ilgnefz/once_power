@@ -1,13 +1,15 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/provider/image.dart';
 import 'package:once_power/widget/content/image.dart';
 
 import '../error.dart';
 import '../loading.dart';
 
-class PreviewImage extends StatelessWidget {
+class PreviewImage extends ConsumerWidget {
   const PreviewImage({
     super.key,
     required this.id,
@@ -28,42 +30,50 @@ class PreviewImage extends StatelessWidget {
   final bool needsCover;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool failed = ref.watch(
+      imageFailuresProvider.select((Set<String> ids) => ids.contains(id)),
+    );
     return InteractiveViewer(
       key: ValueKey(id),
       maxScale: 8,
       boundaryMargin: EdgeInsets.all(double.infinity),
-      child: _buildImage(),
+      child: failed
+          ? ErrorImage(isPreview: true, file: file)
+          : _buildImage(context, ref),
     );
   }
 
-  Widget _buildImage() {
+  Widget _buildImage(BuildContext context, WidgetRef ref) {
     final Uint8List? cover = thumbnail;
     if (needsCover) {
       if (cover == null) return const LoadingImage(isPreview: true);
       if (cover.isEmpty) return ErrorImage(isPreview: true, file: file);
-      return _memory(cover);
+      return _memory(context, ref, cover);
     }
-    if (cover != null && cover.isNotEmpty) return _memory(cover);
+    if (cover != null && cover.isNotEmpty) return _memory(context, ref, cover);
     return Image(
       image: FileImageWithKey(File(file), id),
       key: ValueKey(file),
       fit: BoxFit.scaleDown,
-      errorBuilder: (context, exception, stackTrace) =>
-          ErrorImage(isPreview: true, file: file),
+      errorBuilder: (context, _, _) => _error(context, ref),
       frameBuilder: _frame,
     );
   }
 
-  Widget _memory(Uint8List cover) {
+  Widget _memory(BuildContext context, WidgetRef ref, Uint8List cover) {
     return Image.memory(
       cover,
       key: ValueKey(file),
       fit: BoxFit.scaleDown,
-      errorBuilder: (context, exception, stackTrace) =>
-          ErrorImage(isPreview: true, file: file),
+      errorBuilder: (context, _, _) => _error(context, ref),
       frameBuilder: _frame,
     );
+  }
+
+  Widget _error(BuildContext context, WidgetRef ref) {
+    markImageFailed(ref, context, id);
+    return ErrorImage(isPreview: true, file: file);
   }
 
   Widget _frame(

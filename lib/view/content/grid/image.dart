@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/model/file.dart';
+import 'package:once_power/provider/image.dart';
 import 'package:once_power/provider/value.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/widget/content/image.dart';
@@ -20,13 +21,19 @@ class ImageView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final Widget image = _buildImage(
       context,
+      ref,
       ref.watch(viewImageWidthProvider),
     );
     if (!file.checked) return Opacity(opacity: .5, child: image);
     return image;
   }
 
-  Widget _buildImage(BuildContext context, int cellWidth) {
+  Widget _buildImage(BuildContext context, WidgetRef ref, int cellWidth) {
+    if (ref.watch(
+      imageFailuresProvider.select((Set<String> ids) => ids.contains(file.id)),
+    )) {
+      return ErrorImage(file: file.path);
+    }
     final int width = (cellWidth * MediaQuery.devicePixelRatioOf(context))
         .round();
     // psd 这类 Flutter 解不了的格式，封面由后台队列（Rust 解码）写好，
@@ -41,7 +48,7 @@ class ImageView extends ConsumerWidget {
         fit: BoxFit.contain,
         cacheWidth: width,
         gaplessPlayback: true,
-        errorBuilder: _error,
+        errorBuilder: (context, _, _) => _error(context, ref),
         frameBuilder: _frame,
       );
     }
@@ -53,13 +60,15 @@ class ImageView extends ConsumerWidget {
       ),
       fit: BoxFit.contain,
       gaplessPlayback: true,
-      errorBuilder: _error,
+      errorBuilder: (context, _, _) => _error(context, ref),
       frameBuilder: _frame,
     );
   }
 
-  Widget _error(BuildContext _, Object _, StackTrace? _) =>
-      ErrorImage(file: file.path);
+  Widget _error(BuildContext context, WidgetRef ref) {
+    markImageFailed(ref, context, file.id);
+    return ErrorImage(file: file.path);
+  }
 
   Widget _frame(
     BuildContext _,

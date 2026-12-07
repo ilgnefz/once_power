@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'image.dart';
 import 'scan.dart';
 import 'switch.dart';
 
@@ -60,7 +61,11 @@ class FileList extends _$FileList {
     state = next;
   }
 
-  void clear() => state = [];
+  void clear() {
+    state = [];
+    // 重新扫描 / 清空列表后允许再试一次：之前的失败多半是文件被占用或还没写好。
+    ref.read(imageFailuresProvider.notifier).clearAll();
+  }
 
   /// 整表替换。用在「把当前显示顺序固化成真实顺序」这类场景。
   void setList(List<FileInfo> files) => state = files;

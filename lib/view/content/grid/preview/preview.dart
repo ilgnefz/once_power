@@ -181,7 +181,7 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
       return PreviewVideo(key: ValueKey(file.id), id: file.id, file: file.path);
     }
     if (file.isSvg) {
-      return PreviewSvg(key: ValueKey(file.id), file: file.path);
+      return PreviewSvg(key: ValueKey(file.id), id: file.id, file: file.path);
     }
     if (file.isAvif) {
       return PreviewAvif(key: ValueKey(file.id), id: file.id, file: file.path);
