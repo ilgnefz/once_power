@@ -1,6 +1,7 @@
 import 'package:flutter_anchored_overlay/flutter_anchored_overlay.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/constant/icon_data.dart';
 
 import 'tooltip.dart';
 
@@ -17,14 +18,24 @@ class const BaseIcon({
   @override
   Widget build(BuildContext context) {
     Color iconColor = color ?? Theme.of(context).iconTheme.color!;
-    return icon != null
-        ? Icon(icon, size: size, color: iconColor, shadows: shadows)
-        : SvgPicture.asset(
-            svg!,
-            width: size ?? 20.0,
-            height: size ?? 20.0,
-            colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
-          );
+    // 图标都打进了 AppIcons 字体（见 tool/icons/gen.mjs）。字体字形走引擎的
+    // 字形缓存，比逐个矢量图光栅化便宜得多；只有没进字体的（目前是 logo
+    // 这种双色插画）才回落成 SVG。
+    final IconData? glyph = icon ?? (svg == null ? null : appIconsByPath[svg]);
+    if (glyph != null) {
+      return Icon(
+        glyph,
+        size: size ?? 20.0,
+        color: iconColor,
+        shadows: shadows,
+      );
+    }
+    return SvgPicture.asset(
+      svg!,
+      width: size ?? 20.0,
+      height: size ?? 20.0,
+      colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+    );
   }
 }
 

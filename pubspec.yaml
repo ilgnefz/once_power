@@ -120,6 +120,12 @@ flutter:
     - assets/images/
     - assets/translations/
 
+  # 图标字体：由 assets/icons/*.svg 生成，命令见 tool/icons/gen.mjs。
+  fonts:
+    - family: AppIcons
+      fonts:
+        - asset: assets/fonts/app_icons.ttf
+
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

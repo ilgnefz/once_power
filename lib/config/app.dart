@@ -13,8 +13,8 @@ import 'package:once_power/src/rust/frb_generated.dart';
 class AppConfig {
   /// 首帧之前必须做完的事：绑定、异常处理、Rust、存储、语言、窗口参数。
   ///
-  /// 这里每多一个 await，窗口就晚一点出来 —— 窗口要等首帧画完才显示
-  /// （见 main.dart 的 `_revealWindow`），插件类的初始化一律放到 [initDeferred]。
+  /// 这里每多一个 await，首帧就晚一点 —— 窗口要等首帧画出来才显示
+  /// （runner 自己会 show），所以插件类的初始化一律放到 [initDeferred]。
   static Future<void> init(List<String> args) async {
     WidgetsFlutterBinding.ensureInitialized();
     // 先挂异常处理：这之后到 Rust 就绪之间抛的错，会被 AppLog 攒在内存里，
@@ -39,8 +39,8 @@ class AppConfig {
     // 改名规则、整理目标、查询缓存）每次启动都从默认值开始。
     await _resetUnlessSaved();
     await LanguageConfig.init();
-    // 只设尺寸 / 标题栏 / 阴影，不 show：显示时机在 main.dart 的
-    // `_revealWindow`，否则会先冒出一个空白窗口，再等组件和图标画上来。
+    // 只设尺寸 / 标题栏 / 阴影，不 show：窗口由 runner 在首帧画完后显示，
+    // 提前 show 会先冒出一个空白窗口，再等组件和图标画上来。
     WindowService.init();
   }
 
