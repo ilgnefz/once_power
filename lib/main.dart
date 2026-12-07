@@ -14,10 +14,12 @@ import 'provider/value.dart';
 import 'widget/base/notification.dart';
 
 // TODO: 实时监测和修改上传的txt和csv文件
-// TODO: 预加载图片
 
 Future<void> main(List<String> args) async {
   await AppConfig.init(args);
+  // 预览会提前把邻近几张原图解码进缓存；默认 100MB 装不下几张，
+  // 刚预加载的马上被挤出去，翻页还是卡。
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 512 << 20;
   // SchedulerBinding.instance.addTimingsCallback((List<FrameTiming> timings) {
   //   for (final FrameTiming t in timings) {
   //     final int build = t.buildDuration.inMicroseconds;

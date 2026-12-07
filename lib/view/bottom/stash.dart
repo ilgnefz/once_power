@@ -16,8 +16,8 @@ import 'package:once_power/widget/base/text.dart';
 ///
 /// 只显示目录名，不显示完整路径和文件名 —— 一眼能看出「放一边的是哪几处」，
 /// 具体是哪些文件右键取出时再看。同一个目录只列一次。
-class TopStash extends ConsumerWidget {
-  const TopStash({super.key});
+class StashButton extends ConsumerWidget {
+  const StashButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

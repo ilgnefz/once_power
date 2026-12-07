@@ -7,7 +7,6 @@ import 'package:once_power/provider/undo.dart';
 import 'csv.dart';
 import 'date.dart';
 import 'export.dart';
-import 'flite.dart';
 import 'notification.dart';
 import 'progress.dart';
 import 'save.dart';
@@ -57,7 +56,7 @@ class BottomView extends ConsumerWidget {
           const SizedBox(width: AppNumber.spaceSmall),
           const ProgressButton(),
           const SizedBox(width: AppNumber.spaceMedium),
-          const TopStash(),
+          const StashButton(),
           // const SizedBox(width: AppNumber.spaceSmall),
           // const FliteList(),
           const SizedBox.shrink(),

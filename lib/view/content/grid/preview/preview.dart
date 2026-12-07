@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +10,7 @@ import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/grid/preview/avif.dart';
+import 'package:once_power/widget/content/image.dart';
 import 'package:once_power/view/content/grid/preview/image.dart';
 import 'package:once_power/view/content/grid/preview/svg.dart';
 import 'package:once_power/view/content/grid/preview/video.dart';
@@ -24,9 +28,21 @@ class PreviewView extends ConsumerStatefulWidget {
 }
 
 class _PreviewViewState extends ConsumerState<PreviewView> {
+  /// 解码后的位图按 w*h*4 占内存，别把超大图也提前塞进缓存。
+  /// 25MP ≈ 100MB，当前这张 + 预加载的 3 张仍在 512MB 缓存预算内。
+  static final BigInt _maxPreloadBytes = BigInt.from(30 * 1024 * 1024);
+  static const int _maxPreloadPixels = 25 * 1000 * 1000;
+
+  /// 翻页后让当前图先抢到解码线程，再启动预加载。
+  static const Duration _preloadDelay = Duration(milliseconds: 80);
+
   late int index;
   late FileInfo file;
   List<FileInfo> list = [];
+  Timer? _preloadTimer;
+
+  /// 上一次翻页方向：沿翻页方向多铺一张，等于给下一张两倍解码时间。
+  bool _forward = true;
 
   @override
   void initState() {
@@ -35,18 +51,92 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
     final int found = list.indexWhere((FileInfo e) => e.path == widget.path);
     index = found < 0 ? 0 : found;
     file = list[index];
+    // 等首帧过去、当前图已经上屏再预加载，不跟它抢解码资源。
+    WidgetsBinding.instance.addPostFrameCallback((_) => _preloadNeighbors());
+  }
+
+  @override
+  void dispose() {
+    _preloadTimer?.cancel();
+    super.dispose();
+  }
+
+  void _preloadNeighbors() {
+    _preloadTimer?.cancel();
+    if (!mounted || list.length < 2) return;
+    _preloadTimer = Timer(_preloadDelay, _runPreload);
+  }
+
+  void _runPreload() {
+    if (!mounted || list.length < 2) return;
+    final int len = list.length;
+    final List<int> steps = _forward
+        ? <int>[index + 1, index + 2, index - 1]
+        : <int>[index - 1, index - 2, index + 1];
+    final Set<int> targets = <int>{};
+    for (final int step in steps) {
+      final int i = ((step % len) + len) % len;
+      if (i != index) targets.add(i);
+    }
+    for (final int i in targets) {
+      unawaited(_preloadAt(i));
+    }
+  }
+
+  /// 按预览组件实际用的 ImageProvider 提前解码进 ImageCache。
+  /// 视频要的是播放器实例、svg 是矢量按需光栅化，都不预加载。
+  Future<void> _preloadAt(int i) async {
+    if (!mounted || i < 0 || i >= list.length || i == index) return;
+    final FileInfo target = list[i];
+    if (target.fileType == FileType.video || target.isSvg) return;
+    if (target.fileType != FileType.image &&
+        !target.isAvif &&
+        !target.needsCover) {
+      return;
+    }
+    if (target.size > _maxPreloadBytes) return;
+    final VisualInfo? visual = target.visual;
+    if (visual != null && visual.width * visual.height > _maxPreloadPixels) {
+      return;
+    }
+
+    final thumbnail = visual?.thumbnail;
+    try {
+      if (target.isAvif) {
+        await precacheImage(
+          FileAvifImageWithKey(File(target.path), target.id),
+          context,
+        );
+      } else if (thumbnail != null && thumbnail.isNotEmpty) {
+        // psd 只能靠封面；普通图有封面时预览也优先画它，预加载同一份才命中。
+        await precacheImage(MemoryImage(thumbnail), context);
+      } else if (!target.needsCover) {
+        await precacheImage(
+          FileImageWithKey(File(target.path), target.id),
+          context,
+        );
+      }
+      // needsCover 但封面还没生成好：这时候切过去也只会显示加载中。
+    } catch (e) {
+      // 预加载失败无所谓，真正切过去时组件自己会走 errorBuilder。
+      debugPrint('[PreviewView] 预加载失败: ${target.path} $e');
+    }
   }
 
   void next() {
     index = index < list.length - 1 ? index + 1 : 0;
     file = list[index];
+    _forward = true;
     setState(() {});
+    _preloadNeighbors();
   }
 
   void prev() {
     index = index > 0 ? index - 1 : list.length - 1;
     file = list[index];
+    _forward = false;
     setState(() {});
+    _preloadNeighbors();
   }
 
   /// Delete：把当前这张移出列表，然后停在原来的位置上 —— 后面那张顶上来，
@@ -63,6 +153,7 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
     index = at.clamp(0, rest.length - 1);
     file = rest[index];
     setState(() {});
+    _preloadNeighbors();
   }
 
   /// 左右 / 上下都切图：预览是全屏的，两个方向做同一件事比让人猜哪个有效好。
@@ -93,7 +184,7 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
       return PreviewSvg(key: ValueKey(file.id), file: file.path);
     }
     if (file.isAvif) {
-      return PreviewAvif(key: ValueKey(file.id), file: file.path);
+      return PreviewAvif(key: ValueKey(file.id), id: file.id, file: file.path);
     }
     return PreviewImage(
       key: ValueKey(file.id),

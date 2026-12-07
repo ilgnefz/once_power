@@ -1,18 +1,19 @@
 import 'dart:io';
 
-import 'package:flutter_avif/flutter_avif.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/widget/content/image.dart';
 
 import '../error.dart';
 import '../loading.dart';
 
 /// 预览里的 avif。
 ///
-/// 直接用 `FileAvifImage` 解整张、挂在 [InteractiveViewer] 下，所以放大到
+/// 直接用 `FileAvifImageWithKey` 解整张、挂在 [InteractiveViewer] 下，所以放大到
 /// 8 倍也还是原图，不会像后台封面那样糊。
 class PreviewAvif extends StatelessWidget {
-  const PreviewAvif({super.key, required this.file});
+  const PreviewAvif({super.key, required this.id, required this.file});
 
+  final String id;
   final String file;
 
   @override
@@ -21,7 +22,7 @@ class PreviewAvif extends StatelessWidget {
       maxScale: 8,
       boundaryMargin: const EdgeInsets.all(double.infinity),
       child: Image(
-        image: FileAvifImage(File(file)),
+        image: FileAvifImageWithKey(File(file), id),
         key: ValueKey(file),
         fit: BoxFit.scaleDown,
         errorBuilder: (_, _, _) => ErrorImage(isPreview: true, file: file),

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:once_power/widget/content/image.dart';
 
 import '../error.dart';
 import '../loading.dart';
@@ -44,8 +45,8 @@ class PreviewImage extends StatelessWidget {
       return _memory(cover);
     }
     if (cover != null && cover.isNotEmpty) return _memory(cover);
-    return Image.file(
-      File(file),
+    return Image(
+      image: FileImageWithKey(File(file), id),
       key: ValueKey(file),
       fit: BoxFit.scaleDown,
       errorBuilder: (context, exception, stackTrace) =>

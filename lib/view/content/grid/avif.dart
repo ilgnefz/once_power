@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:flutter_avif/flutter_avif.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/src/rust/api/model.dart';
+import 'package:once_power/widget/content/image.dart';
 
 import 'error.dart';
 import 'loading.dart';
@@ -25,7 +25,7 @@ class AvifView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget image = Image(
-      image: FileAvifImage(File(file.path)),
+      image: FileAvifImageWithKey(File(file.path), file.id),
       fit: BoxFit.contain,
       gaplessPlayback: true,
       errorBuilder: (_, _, _) => ErrorImage(file: file.path),
