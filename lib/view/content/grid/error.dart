@@ -17,7 +17,7 @@ class ErrorImage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         isPreview
-            ? Image.asset(AppImages.error, fit: BoxFit.none)
+            ? Center(child: Image.asset(AppImages.error, fit: BoxFit.none))
             : Expanded(child: Image.asset(AppImages.error)),
         SizedBox(height: isPreview ? 12 : 4),
         if (isPreview) ...[

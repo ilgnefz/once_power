@@ -343,7 +343,7 @@
     "previewCoverFailed": "截取封面失败",
     "previewCoverFailedBody": "没取到当前帧，请稍后再试",
     "loading": "加载中...",
-    "error": "图片加载失败",
+    "error": "加载失败",
     "sort": {
       "default": "默认排序",
       "nameAscending": "名称升序",

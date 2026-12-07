@@ -16,7 +16,9 @@ class LoadingImage extends StatelessWidget {
         Expanded(
           child: isPreview
               ? UnconstrainedBox(child: Image.asset(AppImages.loading))
-              : Image.asset(AppImages.loading, fit: BoxFit.contain),
+              : Center(
+                  child: Image.asset(AppImages.loading, fit: BoxFit.contain),
+                ),
         ),
         Text(
           tr(AppL10n.loading),

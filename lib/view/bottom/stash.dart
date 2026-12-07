@@ -6,16 +6,17 @@ import 'package:path/path.dart' as p;
 import 'package:once_power/constant/icon.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/list.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/widget/base/icon.dart';
 import 'package:once_power/widget/base/popover.dart';
 import 'package:once_power/widget/base/text.dart';
 
-/// 顶部暂存角标：悬停列出暂存文件来自哪些文件夹。
+/// 顶部暂存角标：悬停列出暂存区里的文件。
 ///
-/// 只显示目录名，不显示完整路径和文件名 —— 一眼能看出「放一边的是哪几处」，
-/// 具体是哪些文件右键取出时再看。同一个目录只列一次。
+/// 主行是文件名，下面一行小字标出所在目录 —— 只看目录的话，同一目录暂存
+/// 多少张都只显示一行，看不出「放一边的到底是哪些」。
 class StashButton extends ConsumerWidget {
   const StashButton({super.key});
 
@@ -23,9 +24,6 @@ class StashButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final List<FileInfo> stashList = ref.watch(stashListProvider);
     final ThemeData theme = Theme.of(context);
-    final List<String> folders = <String>{
-      for (final FileInfo file in stashList) p.basename(file.folder),
-    }.toList();
 
     Widget child = BaseIcon(svg: AppIcons.box, size: 16.0);
     child = AnimatedSwitcher(
@@ -61,15 +59,27 @@ class StashButton extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final String folder in folders)
+                for (final FileInfo file in stashList)
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppNumber.paddingMedium,
-                      vertical: 6.0,
+                      vertical: 4.0,
                     ),
-                    child: BaseText(folder, fontSize: 12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        BaseText(file.fullNewName, fontSize: 12),
+                        const SizedBox(height: 2.0),
+                        BaseText(
+                          p.basename(file.folder),
+                          fontSize: 10,
+                          color: theme.hintColor,
+                        ),
+                      ],
+                    ),
                   ),
-                if (folders.isEmpty)
+                if (stashList.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppNumber.paddingMedium,

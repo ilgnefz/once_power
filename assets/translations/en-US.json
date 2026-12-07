@@ -343,7 +343,7 @@
     "previewCoverFailed": "Could not capture cover",
     "previewCoverFailedBody": "No frame was available, please try again",
     "loading": "Loading...",
-    "error": "Image loading failed",
+    "error": "Loading failed",
     "sort": {
       "default": "Default",
       "nameAscending": "Name",
