@@ -27,6 +27,8 @@ class ContentGridItem extends ConsumerWidget {
             RectTween(begin: begin, end: end),
         child: Column(
           mainAxisSize: .max,
+          // 旧版网格这里留了 4px：图片和文件名之间要有一道缝，否则文字贴图太紧。
+          spacing: AppNumber.spaceSmall,
           children: [
             Expanded(
               child: Center(

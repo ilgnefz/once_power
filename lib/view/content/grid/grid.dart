@@ -32,7 +32,10 @@ class ContentGridView extends ConsumerWidget {
       padding: .only(right: AppNumber.padding),
       itemCount: files.length,
       maxCellWidth: cellWidth,
-      mainAxisExtent: cellWidth * 6 / 5,
+      // 别传 mainAxisExtent：它是「单格高度」的绝对值，而这里只有最大宽度，
+      // 真正的格子宽度要等布局把剩余宽度平分完才知道（只会比它小）。用固定
+      // 高度算出来就不是 5/6 了 —— 让组件按实际宽度换算，才和旧版
+      // ReorderableGridView 的 childAspectRatio: 5 / 6 一致。
       aspectRatio: 5 / 6,
       mainAxisSpacing: 4,
       crossAxisSpacing: 4,

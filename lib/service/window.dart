@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/constant/text.dart';
@@ -37,7 +38,17 @@ class WindowService {
     // 标题栏。这里只藏标题栏、把阴影留给 DWM：阴影跟手，代价是左右 / 下边
     // 留一条合成器画的 sizing frame（上边由 WM_NCCALCSIZE 让给内容）。
     if (!Platform.isMacOS) window.hasShadow = true;
-    window.show();
-    window.focus();
+    // 不在这里 show：显示时机由 main.dart 决定，等图标也画完再出来。
   }
+
+  /// 界面画完之后调用：这时才把窗口显示出来，并聚焦。
+  ///
+  /// 显示走 runner 的通道而不是 `Window.show()`：窗口本来就是 runner 建的，
+  /// `ShowWindow` 在它自己的线程上执行最稳（见 `flutter_window.cpp`）。
+  static Future<void> show() async {
+    await _channel.invokeMethod<void>('show');
+    WindowService.window?.focus();
+  }
+
+  static const MethodChannel _channel = MethodChannel('once_power/window');
 }

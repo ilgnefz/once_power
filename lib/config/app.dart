@@ -11,6 +11,10 @@ import 'package:once_power/service/window.dart';
 import 'package:once_power/src/rust/frb_generated.dart';
 
 class AppConfig {
+  /// 首帧之前必须做完的事：绑定、异常处理、Rust、存储、语言、窗口参数。
+  ///
+  /// 这里每多一个 await，窗口就晚一点出来 —— 窗口要等首帧画完才显示
+  /// （见 main.dart 的 `_revealWindow`），插件类的初始化一律放到 [initDeferred]。
   static Future<void> init(List<String> args) async {
     WidgetsFlutterBinding.ensureInitialized();
     // 先挂异常处理：这之后到 Rust 就绪之间抛的错，会被 AppLog 攒在内存里，
@@ -18,6 +22,7 @@ class AppConfig {
     _installErrorHandlers();
     // 桌面端用 fvp 的解码器：官方 video_player 在 Windows 上缺编码器，
     // 视频缩略图和预览都依赖它。只接管桌面平台，移动端仍走官方实现。
+    // 只是登记实现，不加载解码器，代价可忽略。
     registerWith(
       options: {
         'platforms': ['windows', 'macos', 'linux'],
@@ -25,6 +30,7 @@ class AppConfig {
     );
     // hot restart 不走 State.dispose，上一次 isolate 里的预览播放器还留在原生
     // 侧按纹理登记着；新的一轮从这里把它们释放掉，免得视频在后台继续响。
+    // 正常启动时临时目录里没有本进程的记录，只是一次目录列举。
     await releaseStaleVideoPlayers();
     await RustLib.init();
     AppLog.attach();
@@ -33,10 +39,18 @@ class AppConfig {
     // 改名规则、整理目标、查询缓存）每次启动都从默认值开始。
     await _resetUnlessSaved();
     await LanguageConfig.init();
-    await PackageService.init();
+    // 只设尺寸 / 标题栏 / 阴影，不 show：显示时机在 main.dart 的
+    // `_revealWindow`，否则会先冒出一个空白窗口，再等组件和图标画上来。
     WindowService.init();
-    // 系统通知先注册好；任务跑到一半才初始化会拖慢收尾，Windows 上还会
-    // 因为进程没有 AppUserModelID 而丢通知。
+  }
+
+  /// 首帧之后再做的初始化。
+  ///
+  /// 这两个都要走插件通道：`PackageInfo.fromPlatform()` 读 exe 的版本资源，
+  /// 系统通知要在注册表里写 AUMID、注册 COM 激活回调。放在首帧前就是拿它们
+  /// 换启动那一秒 —— 而版本号只有日志用，通知也只有任务收尾才用。
+  static Future<void> initDeferred() async {
+    await PackageService.init();
     await NotificationService.init();
     // 一条会话边界：出问题时能知道这份日志对应哪个版本、哪次启动。
     // 这次运行一切正常的话，退出时它会连整个文件一起被删掉（见 AppLog.finish）。

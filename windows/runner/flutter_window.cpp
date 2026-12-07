@@ -1,5 +1,7 @@
 #include "flutter_window.h"
 
+#include <flutter/standard_method_codec.h>
+
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -27,13 +29,30 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
-  flutter_controller_->engine()->SetNextFrameCallback([&]() {
-    this->Show();
-  });
+  // Do not Show() here: the first frame is the expensive one (its icons are
+  // vector graphics, rasterizing them takes a few hundred ms), and showing the
+  // window before it has been presented means looking at an empty window. Dart
+  // asks for it through the channel below (see _revealWindow in lib/main.dart),
+  // once the first frame is rasterized. It happens on this thread so ShowWindow
+  // runs on the thread that owns the window.
+  window_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "once_power/window",
+          &flutter::StandardMethodCodec::GetInstance());
+  window_channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+                 result) {
+        if (call.method_name() == "show") {
+          this->Show();
+          result->Success();
+        } else {
+          result->NotImplemented();
+        }
+      });
 
-  // Flutter can complete the first frame before the "show window" callback is
-  // registered. The following call ensures a frame is pending to ensure the
-  // window is shown. It is a no-op if the first frame hasn't completed yet.
+  // Makes sure there is a frame pending, so the first one is drawn even though
+  // nothing is visible yet.
   flutter_controller_->ForceRedraw();
 
   return true;
