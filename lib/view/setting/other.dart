@@ -20,8 +20,16 @@ class OtherView extends StatelessWidget {
       title: context.tr(AppL10n.other),
       children: [
         SettingMenu(
-          label: '版本v${PackageService.getVersion()}',
+          label: '版本 v${PackageService.getVersion()}',
           action: EasyClickText(label: '检测更新', onPressed: () {}),
+        ),
+        SettingMenu(
+          label: 'License',
+          action: EasyClickText(
+            label: 'GPL 3.0',
+            onPressed: () async =>
+                await launchUrl(Uri.parse(AppText.licenseUrl)),
+          ),
         ),
         SettingMenu(
           label: '项目仓库',
@@ -31,14 +39,6 @@ class OtherView extends StatelessWidget {
               RepoButton(icon: AppIcons.github, url: AppText.github),
               RepoButton(icon: AppIcons.gitee, url: AppText.gitee),
             ],
-          ),
-        ),
-        SettingMenu(
-          label: 'License',
-          action: EasyClickText(
-            label: 'GPL 3.0',
-            onPressed: () async =>
-                await launchUrl(Uri.parse(AppText.licenseUrl)),
           ),
         ),
         const SizedBox(height: AppNumber.padding),

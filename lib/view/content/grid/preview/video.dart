@@ -144,7 +144,9 @@ class _PreviewVideoState extends ConsumerState<PreviewVideo> {
   Widget build(BuildContext context) {
     if (_error) return ErrorImage(file: widget.file, isPreview: true);
     if (!_controller.value.isInitialized) {
-      return const Center(child: LoadingImage(isPreview: true));
+      // 本地视频往往几十毫秒就初始化完：动图闪一下比空白更晃眼。
+      // 延迟 200ms 才画，加载快的话屏幕上根本不会出现它。
+      return const Center(child: DelayedLoadingImage(isPreview: true));
     }
     if (_controller.value.hasError) {
       return Center(child: ErrorImage(isPreview: true, file: widget.file));

@@ -27,6 +27,9 @@ abstract final class NotificationTime {
   /// 一句话就够：复制成功、还没有视频、没得改、没勾选……
   static const Duration brief = Duration(seconds: 2);
 
+  /// 添加 / 读取完成。文件是一批批拖进来的，这条每次都会弹，停留久了挡视线。
+  static const Duration readSuccess = Duration(seconds: 1);
+
   /// 普通结果：读取完成、保存 / 删除 / 导入这类，最多两行。
   static const Duration result = Duration(seconds: 3);
 
@@ -260,7 +263,7 @@ void finishScanNotification(
     note == null || cancelled ? count : '$count\n$note',
     // 读完了「取消」就没意义了，必须显式清掉：不传会沿用进行中那张的按钮。
     actions: const <NotificationAction>[],
-    duration: NotificationTime.brief,
+    duration: NotificationTime.readSuccess,
   );
 }
 

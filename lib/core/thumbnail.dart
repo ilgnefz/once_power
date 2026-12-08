@@ -3,10 +3,12 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fvp/fvp.dart';
 import 'package:image/image.dart' as img;
 import 'package:once_power/constant/key.dart';
+import 'package:once_power/core/app_log.dart';
 import 'package:once_power/model/file.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/thumbnail.dart';
@@ -34,6 +36,12 @@ const int _concurrency = 5;
 /// 超时就当这一张失败，写错误图继续下一个。
 const Duration _stepTimeout = Duration(seconds: 5);
 
+/// 槽位错峰启动的间隔，见 [_staggered]。
+const Duration _slotStagger = Duration(milliseconds: 60);
+
+/// 一轮队列里最多记多少条失败日志：坏文件多的时候别把诊断日志刷满。
+const int _maxFailureLogs = 10;
+
 /// 单张图片封面的最长等待。PSD 解码比视频抽帧慢，但也不能无限等。
 const Duration _imageTimeout = Duration(seconds: 30);
 
@@ -49,6 +57,9 @@ int _generation = 0;
 /// 已经够用，再起一轮会把 `_generation` 顶掉、让手里的半成品全部白解。
 bool _running = false;
 
+/// 本轮已经记过几条失败日志，上限 [_maxFailureLogs]。
+int _failureLogs = 0;
+
 /// 取消当前正在跑的封面生成（清空列表 / 重新读取时调用）。
 void cancelThumbnails() {
   _generation++;
@@ -59,9 +70,20 @@ void cancelThumbnails() {
 ///
 /// 扫描收尾只在当时就在这两类视图里才生成封面 —— 列表模式不看封面，几百个
 /// 视频白解一遍既费电又拖慢列表。用户之后切进来看时，由这里补上。
+///
+/// 不在调用点直接开跑：调用它的地方都在「刚整表重建完 / 刚弹完通知」的同步
+/// 流程里，同一帧还要建 5 个解码器，那一帧必掉。排到这一帧画完之后再起，
+/// 配合 [_staggered] 就能把尖峰从「通知弹出来那一下」挪到后面几帧。
 void requestThumbnails(ProviderContainer container) {
   if (_running) return;
-  unawaited(generateThumbnails(container));
+  unawaited(
+    SchedulerBinding.instance.endOfFrame.then((_) async {
+      // 这一帧里列表可能又被改过（读取收尾刚 filter 完），也可能已经有一轮
+      // 在跑了 —— 让先到的那轮跑完，别互相顶掉半成品。
+      if (_running) return;
+      await generateThumbnails(container);
+    }),
+  );
 }
 
 /// 当前设置里「截取第几秒作封面」，默认 1 秒（对齐旧版写死的值）。
@@ -86,6 +108,7 @@ int thumbnailSecond() => (StorageService.getInt(AppKeys.thumbnailTime) ?? 1)
 Future<void> generateThumbnails(ProviderContainer container) async {
   final int generation = ++_generation;
   _running = true;
+  _failureLogs = 0;
   final List<FileInfo> pending = <FileInfo>[
     for (final FileInfo file in container.read(fileListProvider))
       if (file.needsCover &&
@@ -140,13 +163,32 @@ Future<void> generateThumbnails(ProviderContainer container) async {
     await Future.wait(<Future<void>>[
       if (videos.isNotEmpty)
         for (int i = 0; i < _concurrency.clamp(1, videos.length); i++)
-          videoSlot(),
+          _staggered(i, videoSlot),
       if (covers.isNotEmpty) coverSlot(),
     ]);
   } finally {
     // 被新一轮顶掉时不要清标志：新的那轮已经把它置回 true 了。
     if (generation == _generation) _running = false;
   }
+}
+
+/// 第 [index] 个槽延后 `index × [_slotStagger]` 才上手。
+///
+/// 5 个槽同时开就是 5 次同步 FFI 打开文件、5 个 mdk 播放器同时建解码器，
+/// 这一下正好压在「读取完成」那一帧上（列表刚整表重建完、通知还在动画），
+/// 用户看到的就是通知弹出时掉帧。摊开 240ms 后第一个槽照旧立刻开始，总吞吐
+/// 几乎不变，尖峰被磨平。
+Future<void> _staggered(int index, Future<void> Function() slot) async {
+  if (index > 0) await Future<void>.delayed(_slotStagger * index);
+  await slot();
+}
+
+/// 记一条封面失败。异常以前是全吞的，闪退之后翻日志什么也看不到；
+/// 这里带上阶段、路径和原因，下次再出问题能直接看出卡在哪一步。
+void _logFailure(String kind, FileInfo file, Object error) {
+  if (_failureLogs >= _maxFailureLogs) return;
+  _failureLogs++;
+  AppLog.warning('thumbnail($kind) ${file.path}: $error');
 }
 
 /// 改了封面截取时间后，让列表里已有的视频按新时间重出一遍封面。
@@ -171,11 +213,16 @@ Future<void> _generateImage(
 ) async {
   Uint8List bytes;
   try {
-    bytes = await readImageCover(
-      path: file.path,
-      maxWidth: _thumbnailWidth,
-    ).timeout(_imageTimeout, onTimeout: () => Uint8List(0));
-  } catch (_) {
+    bytes = await readImageCover(path: file.path, maxWidth: _thumbnailWidth)
+        .timeout(
+          _imageTimeout,
+          onTimeout: () {
+            _logFailure('image', file, 'timeout');
+            return Uint8List(0);
+          },
+        );
+  } catch (error) {
+    _logFailure('image', file, error);
     bytes = Uint8List(0);
   }
   _write(container, file.id, bytes, generation);
@@ -220,7 +267,8 @@ Future<void> _generateVideo(
     final Uint8List encoded = await captureVideoFrame(controller);
     if (generation != _generation) return;
     _write(container, file.id, encoded, generation);
-  } catch (_) {
+  } catch (error) {
+    _logFailure('video', file, error);
     _write(container, file.id, Uint8List(0), generation);
   } finally {
     // 和预览播放器一样：initialize 可能还没落地就走到这里，Windows 原生
@@ -238,11 +286,54 @@ Future<void> _generateVideo(
   }
 }
 
+/// snapshot 请求的目标尺寸：让「显示方向的宽度」落到 [_thumbnailWidth]。
+///
+/// 不缩的话一帧 4K 就是 3840×2160×4 ≈ 33MB。这 33MB 有两份代价：原生侧整块
+/// 拷进 Dart 堆；`Isolate.spawn` 传参数时又在主 isolate 上**复制**一遍，再在
+/// isolate 里 `fromBytes` 解出 33MB 的原图才 resize。5 路并发时内存峰值能到
+/// 200MB 以上，主 isolate 光搬数据就是几十毫秒 —— 提交 640 宽的尺寸后只剩
+/// 0.9MB，缩放交给渲染线程顺手做掉。
+///
+/// 竖拍视频（rotation 90/270）存储是横的，按显示宽度算比例才不会得到一张
+/// 又窄又长的图。
+({int width, int height}) _snapshotSize(int width, int height, int rotation) {
+  final bool swapped = rotation % 180 != 0;
+  final int displayWidth = swapped ? height : width;
+  if (displayWidth <= _thumbnailWidth) return (width: width, height: height);
+  final double scale = _thumbnailWidth / displayWidth;
+  return (
+    width: (width * scale).round().clamp(1, width),
+    height: (height * scale).round().clamp(1, height),
+  );
+}
+
+/// snapshot 的全局闸门。
+///
+/// snapshot 是「让渲染线程重画一帧，再从 GPU 读回像素」，5 个槽同时进来就是
+/// 5 次并发回读。集显上这会把 D3D11 设备压到复位 —— 表现正是窗口卡成无响应、
+/// 或者进程直接消失。回读只占一张封面里很短的一段（大头是 initialize 和等
+/// 第一帧），排队几乎不影响总吞吐，所以一次只放一个。
+Future<void> _snapshotGate = Future<void>.value();
+
+Future<T> _serialSnapshot<T>(Future<T> Function() action) {
+  final Completer<T> result = Completer<T>();
+  // 把 action 的错误收进 result，闸门本身必须正常走完：一处失败不能把后面
+  // 所有封面卡在队列里。
+  _snapshotGate = _snapshotGate.then((_) async {
+    try {
+      result.complete(await action());
+    } catch (error, stack) {
+      result.completeError(error, stack);
+    }
+  });
+  return result.future;
+}
+
 /// 把播放器当前显示的帧截成封面字节（JPEG，宽度不超过 [_thumbnailWidth]）。
 ///
-/// 后台抽帧和预览里的「截取当前帧」共用这一条路径：snapshot 拿原始 RGBA，
-/// 按视频的 rotation 转正再压缩。手机竖拍的 rotation 存在元数据里，不转的话
-/// 封面是横的。snapshot 依赖渲染线程回帧，卡住时用 [_stepTimeout] 兜底。
+/// 后台抽帧和预览里的「截取当前帧」共用这一条路径：snapshot 拿像素，按视频的
+/// rotation 转正再压缩。手机竖拍的 rotation 存在元数据里，不转的话封面是横的。
+/// snapshot 依赖渲染线程回帧，卡住时用 [_stepTimeout] 兜底。
 Future<Uint8List> captureVideoFrame(VideoPlayerController controller) async {
   final videoInfo = controller.getMediaInfo()?.video;
   if (videoInfo == null || videoInfo.isEmpty) {
@@ -253,14 +344,32 @@ Future<Uint8List> captureVideoFrame(VideoPlayerController controller) async {
   final int height = stream.codec.height;
   if (width <= 0 || height <= 0) throw StateError('invalid video size');
 
-  final Uint8List? snapshot = await controller.snapshot().timeout(
-    _stepTimeout,
-    onTimeout: () => null,
+  final ({int width, int height}) target = _snapshotSize(
+    width,
+    height,
+    stream.rotation,
+  );
+  // 超时必须算在闸门**里面**：套在外面的话调用方早就走了，闸门还在等一个
+  // 永远不回来的 draw call，后面所有封面跟着一起死。
+  final Uint8List? snapshot = await _serialSnapshot(
+    () => controller
+        .snapshot(width: target.width, height: target.height)
+        .timeout(_stepTimeout, onTimeout: () => null),
   );
   if (snapshot == null || snapshot.isEmpty) {
     throw StateError('snapshot failed');
   }
-  return _encodeInIsolate(snapshot, width, height, stream.rotation);
+  // 原生不认这个尺寸时（返回原始分辨率）按长度退回原始宽高：stride 传错会
+  // 把画面解成斜的，宁可按原图慢一次，也不能出废图。
+  final int scaled = target.width * target.height * 4;
+  final int raw = width * height * 4;
+  final (int w, int h) = snapshot.length == scaled
+      ? (target.width, target.height)
+      : (width, height);
+  if (snapshot.length != scaled && snapshot.length != raw) {
+    throw StateError('unexpected snapshot size: ${snapshot.length}');
+  }
+  return _encodeInIsolate(snapshot, w, h, stream.rotation);
 }
 
 /// 把播放位置挪到设置的那一秒。
