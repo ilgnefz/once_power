@@ -1,5 +1,6 @@
 {
   "action": {
+    "addToApp": "Add to OncePower",
     "function": {
       "replace": "Replace",
       "keep": "Keep",

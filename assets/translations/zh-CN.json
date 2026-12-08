@@ -1,5 +1,6 @@
 {
   "action": {
+    "addToApp": "添加到OncePower",
     "function": {
       "replace": "替换",
       "keep": "保留",

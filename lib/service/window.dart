@@ -37,10 +37,9 @@ class WindowService {
     // 标题栏。这里只藏标题栏、把阴影留给 DWM：阴影跟手，代价是左右 / 下边
     // 留一条合成器画的 sizing frame（上边由 WM_NCCALCSIZE 让给内容）。
     if (!Platform.isMacOS) window.hasShadow = true;
-    // 先藏起来：各平台 runner 建完窗口的显示时机不一样（Windows 等首帧，
-    // GTK 立刻显示），这里统一压住，等首帧真的画出来再由 [reveal] 放出来，
-    // 免得先看到一个白窗口、再等组件和图标补上来。
-    window.hide();
+    // 这里不调 hide()：窗口在 runner 里创建时就不带 WS_VISIBLE，一直藏到
+    // [reveal] 被调用。多一次 hide 只会在「谁先显示」上抢时序，表现就是窗口
+    // 闪一下又消失，等下一次布局才重新露出来。
   }
 
   /// 首帧（含图标）光栅化结束之后调用：让窗口露面并聚焦。

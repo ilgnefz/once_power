@@ -49,6 +49,9 @@ class AppConfig {
   /// 这两个都要走插件通道：`PackageInfo.fromPlatform()` 读 exe 的版本资源，
   /// 系统通知要在注册表里写 AUMID、注册 COM 激活回调。放在首帧前就是拿它们
   /// 换启动那一秒 —— 而版本号只有日志用，通知也只有任务收尾才用。
+  ///
+  /// 右键菜单不在这里同步：菜单标题要跟着当前语言，而这里没有 BuildContext，
+  /// 由 `main.dart` 的 `_StartupGate` 在 MyApp 建好之后处理。
   static Future<void> initDeferred() async {
     await PackageService.init();
     await NotificationService.init();

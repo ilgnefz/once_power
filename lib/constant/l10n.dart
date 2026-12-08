@@ -1,5 +1,6 @@
 class AppL10n {
   /* ---------- Action ---------- */
+  static const String addToApp = 'action.addToApp';
   static const String replace = 'action.function.replace';
   static const String keep = 'action.function.keep';
   static const String advanced = 'action.function.advanced';

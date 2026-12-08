@@ -36,6 +36,63 @@ Future<void> clearList(WidgetRef ref) async {
 
 void pickerFiles(WidgetRef ref) {}
 
+/// 系统右键菜单传进来的路径：菜单以 Player 模式一次把所有选中项交给本进程，
+/// 所以这里收到的是一整批。启动时还没有 WidgetRef，用 [ProviderContainer] 读同一
+/// 组开关，文件夹展开规则与拖入完全一致（见 [_handleFolder]）。
+///
+/// 有两个入口：冷启动时 `main(args)` 直接把命令行参数交进来；软件已经开着时，
+/// 第二个进程由 `windows/runner/main.cpp` 把路径经 WM_COPYDATA 转给旧窗口，
+/// 再由 `main.dart` 的通道回调交进来。两条路都不 clearList——右键的语义是往
+/// 当前列表追加，而不是替换整批工作区。
+Future<void> openPathsFromArgs(
+  ProviderContainer container,
+  List<String> paths,
+) async {
+  final bool addFolder = container.read(isAddFolderProvider);
+  final bool addSubfolder = container.read(isAddSubfolderProvider);
+  final bool addSelf = StorageService.getBoolDefault(AppKeys.addSelf);
+  final List<String> expanded = <String>[];
+  int added = 0;
+  // Explorer 代入 `%1` 时不保证给路径加引号：带空格的路径会被命令行拆成几段
+  // （`C:\a b\x.png` → `C:\a`、`b\x.png`），逐段判断类型只会全部落空，表现就是
+  // 「右键什么都不读」。这里对认不出来的参数按空格往后拼，拼出真实存在的路径
+  // 就收下；带引号的多选传进来的本来就是完整路径，不会走到这条分支。
+  for (int i = 0; i < paths.length; i++) {
+    String path = paths[i];
+    FileSystemEntityType type = await FileSystemEntity.type(path);
+    if (type == FileSystemEntityType.notFound) {
+      for (int j = i + 1; j < paths.length; j++) {
+        path = '$path ${paths[j]}';
+        type = await FileSystemEntity.type(path);
+        if (type != FileSystemEntityType.notFound) {
+          i = j;
+          break;
+        }
+      }
+    }
+    if (type == FileSystemEntityType.file) {
+      expanded.add(path);
+      added++;
+    } else if (type == FileSystemEntityType.directory) {
+      added++;
+      if (addFolder) {
+        expanded.addAll(
+          await _handleFolder(path, _Condition(addSubfolder, addSelf)),
+        );
+      } else {
+        expanded.addAll(await _getChildren(path, false));
+      }
+    }
+  }
+  if (expanded.isEmpty) return;
+  final List<String> effective = filterPaths(
+    expanded,
+    keepLnk: StorageService.getBoolDefault(AppKeys.keepLnk),
+  );
+  if (effective.isEmpty) return;
+  container.read(scanProvider.notifier).start(effective, added: added);
+}
+
 /// 「选择文件夹」按钮：选一个目录，按当前的「添加文件夹 / 含子文件夹 / 包含自身」
 /// 设置把它（或它下面的条目）加进来。
 ///

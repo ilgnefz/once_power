@@ -44,9 +44,9 @@ dependencies:
   # ----- System -----
   desktop_drop: ^0.9.2
 #  desktop_multi_window: ^0.3.1
-  # file_picker: ^13.4.1
+  # file_picker: ^13.5.0
   # tray_manager: ^0.9.1
-  # win32_registry: ^3.0.3
+  win32_registry: ^3.0.3
   window_manager: ^0.7.2
   # ----- UI ----- 
   # E:/Workspace/FlutterPackages 仓库地址 https://github.com/ilgnefz/FlutterPackages

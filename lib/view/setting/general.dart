@@ -10,6 +10,7 @@ import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/address.dart';
 import 'package:once_power/provider/tv_info.dart';
+import 'package:once_power/service/registry.dart';
 import 'package:once_power/service/storage.dart';
 import 'package:once_power/widget/setting/card.dart';
 import 'package:once_power/widget/setting/menu.dart';
@@ -55,6 +56,15 @@ class _GeneralViewState extends ConsumerState<GeneralView> {
   void _setBool(String key, bool value) {
     setState(() => _values[key] = value);
     unawaited(StorageService.setBool(key, value));
+    // 右键菜单是系统级状态，光存开关没用：开着就写注册表，关掉就删干净。
+    // 免安装版 exe 挪过位置也靠这里重写一次 command 里的绝对路径。
+    if (key == AppKeys.contextMenu) {
+      if (value) {
+        AppRegistry.register(title: context.tr(AppL10n.addToApp));
+      } else {
+        AppRegistry.unregister();
+      }
+    }
   }
 
   @override
@@ -84,6 +94,14 @@ class _GeneralViewState extends ConsumerState<GeneralView> {
             ref
                 .read(addressLookupProvider.notifier)
                 .switchLanguage(value.locale.languageCode);
+            // 右键菜单标题存在注册表里，换语言后要按新语言重写一遍；等这一帧
+            // 重建完再取，tr 才是新语言。
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              if (StorageService.getBoolDefault(AppKeys.contextMenu)) {
+                AppRegistry.register(title: context.tr(AppL10n.addToApp));
+              }
+            });
           },
         ),
         for (final ({String key, String label}) item in _toggles)
