@@ -13,14 +13,34 @@ use uuid::Uuid;
 use crate::{
     api::{
         av::{read_audio_meta, read_video_meta},
-        image::read_photo_meta,
+        image::read_photo_meta_from,
         model::{ExtensionRule, FileInfo, FileType, MetaInfo, VisualInfo},
     },
     frb_generated::StreamSink,
 };
+use std::{fs::File, io::Read};
+
+/// 图片头部读取长度，与 image.rs 的 EXIF_HEAD_BYTES 保持一致。
+/// 扫描时一次 open 读到这个长度，EXIF 和尺寸都从内存解析。
+const SCAN_HEAD_BYTES: usize = 256 * 1024;
 
 // 任务期间全局遮罩禁止操作 → 同时只会有一个任务，全局标志不会互踩。
 static CANCEL: OnceLock<Arc<AtomicBool>> = OnceLock::new();
+
+/// rayon 默认按 CPU 核心数起线程。16/24 核机器上同时整文件读十几个大图，
+/// 磁盘 IO 争抢反而更慢（核心越多越慢）；旧项目最多 8 个 isolate，这里对齐。
+///
+/// build_global 一个进程只能调一次，用 OnceLock 包住。万一别处先把 rayon
+/// 初始化了（Err 只可能是这一种情况），就沿用那边的配置，不要 panic。
+static RAYON_INIT: OnceLock<()> = OnceLock::new();
+
+fn ensure_rayon_pool() {
+    RAYON_INIT.get_or_init(|| {
+        let _ = rayon::ThreadPoolBuilder::new()
+            .num_threads(8)
+            .build_global();
+    });
+}
 
 fn cancel_flag() -> Arc<AtomicBool> {
     CANCEL
@@ -35,10 +55,14 @@ pub fn cancel_scan() {
     cancel_flag().store(true, Ordering::Relaxed);
 }
 
-fn read_visual_meta(p: &str, file_type: FileType) -> (Option<VisualInfo>, Option<MetaInfo>) {
+fn read_visual_meta(
+    p: &str,
+    file_type: FileType,
+    head: &[u8],
+) -> (Option<VisualInfo>, Option<MetaInfo>) {
     match file_type {
         FileType::Image => {
-            let (visual, photo) = read_photo_meta(p);
+            let (visual, photo) = read_photo_meta_from(p, head);
             (visual, Some(MetaInfo::Photo { photo }))
         }
         FileType::Video => {
@@ -106,7 +130,23 @@ fn split_name_ext(file_name: &str) -> (&str, String) {
 /// 单文件采集：纯函数、无共享可变状态，可安全并行
 fn process_one(raw: &str, rules: &HashMap<String, FileType>) -> FileInfo {
     let p = Path::new(raw);
-    let md = std::fs::metadata(p).ok();
+
+    // 一次 open 同时拿 metadata 和文件头：原来 metadata / exif / imagesize
+    // 各 open 一次，冷盘或杀软实时防护下每次几十毫秒，42 张图累计数秒。
+    // 文件夹无法用 File::open（会失败或只读），退回 std::fs::metadata。
+    let mut opened = File::open(p).ok();
+    let md = opened
+        .as_ref()
+        .and_then(|f| f.metadata().ok())
+        .or_else(|| std::fs::metadata(p).ok());
+    let mut head = Vec::new();
+    if let Some(f) = opened.as_mut() {
+        let mut buf = vec![0u8; SCAN_HEAD_BYTES];
+        if let Ok(len) = f.read(&mut buf) {
+            buf.truncate(len);
+            head = buf;
+        }
+    }
     let is_folder = md.as_ref().map(|m| m.is_dir()).unwrap_or(false);
     let full_name = p
         .file_name()
@@ -128,7 +168,7 @@ fn process_one(raw: &str, rules: &HashMap<String, FileType>) -> FileInfo {
             .cloned()
             .unwrap_or(FileType::Other)
     };
-    let (visual, meta) = read_visual_meta(raw, file_type);
+    let (visual, meta) = read_visual_meta(raw, file_type, &head);
 
     let folder = p
         .parent()
@@ -192,6 +232,7 @@ pub fn get_file_info(
     rules: Vec<ExtensionRule>,
     chunk_size: u32,
 ) -> anyhow::Result<()> {
+    ensure_rayon_pool();
     let cancel = cancel_flag();
     cancel.store(false, Ordering::Relaxed);
     let rules: HashMap<String, FileType> = rules
@@ -200,7 +241,7 @@ pub fn get_file_info(
         .collect();
     let chunk = (chunk_size as usize).clamp(1, 4096);
 
-    for group in paths.chunks(chunk) {
+    'groups: for group in paths.chunks(chunk) {
         if cancel.load(Ordering::Relaxed) {
             break;
         }
@@ -209,8 +250,12 @@ pub fn get_file_info(
             .map(|raw| process_one(raw, &rules))
             .collect();
         for info in batch {
+            if cancel.load(Ordering::Relaxed) {
+                break 'groups;
+            }
             if sink.add(info).is_err() {
-                break;
+                // 接收端没了（Dart 取消订阅）：连后面的批一起停，别再白解析。
+                break 'groups;
             }
         }
     }

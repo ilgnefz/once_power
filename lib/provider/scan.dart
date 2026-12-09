@@ -54,9 +54,6 @@ class ScanState {
   );
 }
 
-/// 一次 Rust 调用：这一批路径 + 这一批的批大小。
-class _Phase(final List<String> paths, final int chunk);
-
 /// keepAlive：扫描是全局单任务，`ref.read` 创建的实例若被回收，
 /// 正在跑的订阅会一起断掉。任务本身也由 Rust 侧的取消标志控制，不需要跟着页面销毁。
 @Riverpod(keepAlive: true)
@@ -71,8 +68,6 @@ class Scan extends _$Scan {
   NotificationHandle? _notice;
   DateTime _noticeAt = DateTime.fromMillisecondsSinceEpoch(0);
 
-  /// 还没跑的批次。拆成「前几条一批一个 + 剩下的大批」两段。
-  final List<_Phase> _phases = <_Phase>[];
   bool _cancelled = false;
 
   /// 收尾卡片上追加的一行说明：日志恢复时用来报「跳过 N 个」。
@@ -115,30 +110,11 @@ class Scan extends _$Scan {
     _timer = ref.read(elapsedProvider.notifier).start();
     _notice = showScanNotification(total: paths.length, onCancel: stop);
     _noticeAt = DateTime.fromMillisecondsSinceEpoch(0);
-    _phases
-      ..clear()
-      ..addAll(_split(paths));
-    _pump();
-  }
 
-  /// 前 [scanFineCount] 条一批一个：列表里能一条一条冒出来，拖进来立刻看到
-  /// 东西。第 50 条之后早滚出可视区了，再细也没人看，按 [scanChunkSize] 换吞吐。
-  ///
-  /// 拆成两次 Rust 调用而不是改 Rust 侧的分批逻辑：那边一次调用只认一个批大小，
-  /// 而 `paths.chunks()` 是顺序跑的，两段在时间上也是顺序的，结果顺序不变。
-  List<_Phase> _split(List<String> paths) {
-    if (paths.length <= scanFineCount) return <_Phase>[_Phase(paths, 1)];
-    return <_Phase>[
-      _Phase(paths.sublist(0, scanFineCount), 1),
-      _Phase(paths.sublist(scanFineCount), scanChunkSize),
-    ];
-  }
-
-  /// 起下一批。第一批走完（或中间某批出错 / 取消）就不再往下走。
-  void _pump() {
-    if (_cancelled || _phases.isEmpty) return;
-    final _Phase phase = _phases.removeAt(0);
-    _sub = scanFiles(phase.paths, chunkSize: phase.chunk).listen(
+    // 一次调用把全部路径交给 Rust，批内 par_iter 8 路并行解析。
+    // 之前拆成「前 20 条 chunk=1 + 剩下的大批」：chunk=1 那 20 条是串行读取，
+    // 42 张 9MB 的图要 9s，而旧版 8 个 isolate 全并行只要 1s。
+    _sub = scanFiles(paths).listen(
       (FileInfo info) {
         // 顺序由 Rust 保证（批内 collect 保序 + 单线程逐条 add），这里只 append。
         _buffer.add(info);
@@ -155,14 +131,7 @@ class Scan extends _$Scan {
         _flush?.cancel();
         _flush = null;
         _emit();
-        if (_cancelled) {
-          _finish(cancelled: true);
-        } else if (_phases.isEmpty) {
-          _finish();
-        } else {
-          // 前 50 条收完，接着跑剩下那一大批。
-          _pump();
-        }
+        _finish(cancelled: _cancelled);
       },
     );
   }
@@ -175,7 +144,6 @@ class Scan extends _$Scan {
   /// 用户没打算取消，紧接着还会有新的进度卡。
   Future<void> stop({bool discard = false, bool quiet = false}) async {
     _cancelled = true;
-    _phases.clear();
     rust.cancelScan();
     await _sub?.cancel();
     _sub = null;
@@ -195,7 +163,6 @@ class Scan extends _$Scan {
     _timer = null;
     if (token != null) ref.read(elapsedProvider.notifier).stop(token);
     state = state.copyWith(running: false, error: error);
-    _phases.clear();
 
     // 新一轮收尾：先让上一批封面生成停下，正常读完才给新文件生成。
     cancelThumbnails();
