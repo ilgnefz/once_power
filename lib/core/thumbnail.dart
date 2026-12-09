@@ -60,6 +60,14 @@ bool _running = false;
 /// 本轮已经记过几条失败日志，上限 [_maxFailureLogs]。
 int _failureLogs = 0;
 
+/// 上一批封面任务的收尾句柄。
+///
+/// `cancelThumbnails()` 只是把代次 +1，旧批次的播放器还要走完 dispose 才真正
+/// 释放原生解码器。扫描收尾会立刻排新一轮，两批叠在一起就是同时建好几套
+/// D3D11 设备，正是添加文件时闪退的高发点。新批次必须等旧批次**整批退出**
+/// （含 finally 里的 dispose）再开始。
+Future<void> _batchTail = Future<void>.value();
+
 /// 取消当前正在跑的封面生成（清空列表 / 重新读取时调用）。
 void cancelThumbnails() {
   _generation++;
@@ -106,9 +114,22 @@ int thumbnailSecond() => (StorageService.getInt(AppKeys.thumbnailTime) ?? 1)
 /// （psd 单张能吃几百 MB，见下面的说明）。每步都检查 [generation] 是否还是
 /// 自己那一批，被新一轮扫描顶掉就立刻停。
 Future<void> generateThumbnails(ProviderContainer container) async {
+  final Future<void> previous = _batchTail;
+  final Completer<void> done = Completer<void>();
+  _batchTail = done.future;
+  // 先占住代次和 running，等上一批的旧槽位看到新代次主动退出；否则等待
+  // 期间又来一次 requestThumbnails，会排出一遍完全重复的批次。
   final int generation = ++_generation;
   _running = true;
   _failureLogs = 0;
+  // 等上一批把播放器都释放掉，再建这一批的解码器。
+  await previous;
+  // 等待期间又被 cancel / 新扫描顶掉：这一批作废，由更新的那批接手。
+  // 不动 _running —— 更新的那批已经把它占住了。
+  if (generation != _generation) {
+    if (!done.isCompleted) done.complete();
+    return;
+  }
   final List<FileInfo> pending = <FileInfo>[
     for (final FileInfo file in container.read(fileListProvider))
       if (file.needsCover &&
@@ -121,6 +142,7 @@ Future<void> generateThumbnails(ProviderContainer container) async {
   });
   if (pending.isEmpty) {
     _running = false;
+    if (!done.isCompleted) done.complete();
     return;
   }
 
@@ -169,6 +191,7 @@ Future<void> generateThumbnails(ProviderContainer container) async {
   } finally {
     // 被新一轮顶掉时不要清标志：新的那轮已经把它置回 true 了。
     if (generation == _generation) _running = false;
+    if (!done.isCompleted) done.complete();
   }
 }
 
@@ -233,6 +256,9 @@ Future<void> _generateVideo(
   FileInfo file,
   int generation,
 ) async {
+  // 原生崩掉时进程是直接消失的，异常处理跑不到；这行 debug 是崩了之后
+  // 唯一能看出「停在哪一个文件」的线索（诊断日志在崩溃时不会自删）。
+  AppLog.debug('thumbnail(video) start ${file.path}');
   VideoPlayerController? controller;
   try {
     controller = VideoPlayerController.file(File(file.path));
@@ -240,6 +266,7 @@ Future<void> _generateVideo(
       const Duration(seconds: 10),
       onTimeout: () => throw StateError('initialize timeout'),
     );
+    AppLog.debug('thumbnail(video) initialized ${file.path}');
     trackVideoPlayer(playerIdOf(controller));
     if (generation != _generation) return;
 
@@ -263,48 +290,29 @@ Future<void> _generateVideo(
       if (generation != _generation) return;
     }
     await controller.pause();
+    AppLog.debug('thumbnail(video) capture ${file.path}');
 
     final Uint8List encoded = await captureVideoFrame(controller);
+    AppLog.debug('thumbnail(video) encoded ${file.path}');
     if (generation != _generation) return;
     _write(container, file.id, encoded, generation);
   } catch (error) {
     _logFailure('video', file, error);
     _write(container, file.id, Uint8List(0), generation);
   } finally {
-    // 和预览播放器一样：initialize 可能还没落地就走到这里，Windows 原生
-    // 解码器边建边销毁会崩，等一小会儿再释放并吞掉释放异常。
-    // 20ms 够让解码线程收到 stop，又不会在每个文件上白等——这个延时是按
-    // 「每个条目」累加的，5 个槽位一轮就多出上百毫秒。
+    // 释放必须**等到真的释放完**再进下一个。以前这里只是 `dispose()` 不 await，
+    // 原生侧的拆解还在跑，槽位已经去建下一个解码器了：几十上百个小视频连着
+    // 处理，就是一路「边拆边建」，mdk 在 Windows 上每建一个播放器都要开一套
+    // D3D11 资源，攒到一定程度直接崩进程（用户看到的就是闪退）。
     final VideoPlayerController? toDispose = controller;
     if (toDispose != null) {
       untrackVideoPlayer(playerIdOf(toDispose));
-      await Future<void>.delayed(const Duration(milliseconds: 20));
       try {
-        toDispose.dispose();
+        // 加超时兜底：原生卡住时宁可漏放一个播放器，也不能让整个队列停住。
+        await toDispose.dispose().timeout(const Duration(seconds: 5));
       } catch (_) {}
     }
   }
-}
-
-/// snapshot 请求的目标尺寸：让「显示方向的宽度」落到 [_thumbnailWidth]。
-///
-/// 不缩的话一帧 4K 就是 3840×2160×4 ≈ 33MB。这 33MB 有两份代价：原生侧整块
-/// 拷进 Dart 堆；`Isolate.spawn` 传参数时又在主 isolate 上**复制**一遍，再在
-/// isolate 里 `fromBytes` 解出 33MB 的原图才 resize。5 路并发时内存峰值能到
-/// 200MB 以上，主 isolate 光搬数据就是几十毫秒 —— 提交 640 宽的尺寸后只剩
-/// 0.9MB，缩放交给渲染线程顺手做掉。
-///
-/// 竖拍视频（rotation 90/270）存储是横的，按显示宽度算比例才不会得到一张
-/// 又窄又长的图。
-({int width, int height}) _snapshotSize(int width, int height, int rotation) {
-  final bool swapped = rotation % 180 != 0;
-  final int displayWidth = swapped ? height : width;
-  if (displayWidth <= _thumbnailWidth) return (width: width, height: height);
-  final double scale = _thumbnailWidth / displayWidth;
-  return (
-    width: (width * scale).round().clamp(1, width),
-    height: (height * scale).round().clamp(1, height),
-  );
 }
 
 /// snapshot 的全局闸门。
@@ -344,32 +352,27 @@ Future<Uint8List> captureVideoFrame(VideoPlayerController controller) async {
   final int height = stream.codec.height;
   if (width <= 0 || height <= 0) throw StateError('invalid video size');
 
-  final ({int width, int height}) target = _snapshotSize(
-    width,
-    height,
-    stream.rotation,
-  );
+  // 和旧版一样用**无参数 snapshot()**：带 width/height 会让 mdk 在渲染线程
+  // 里临时改渲染目标尺寸，它的 SDK changelog 里这类路径有一串 snapshot
+  // 崩溃记录；缩到 640 的活全部交给下面的编码 isolate，不碰原生渲染尺寸。
   // 超时必须算在闸门**里面**：套在外面的话调用方早就走了，闸门还在等一个
   // 永远不回来的 draw call，后面所有封面跟着一起死。
   final Uint8List? snapshot = await _serialSnapshot(
-    () => controller
-        .snapshot(width: target.width, height: target.height)
-        .timeout(_stepTimeout, onTimeout: () => null),
+    () => controller.snapshot().timeout(_stepTimeout, onTimeout: () => null),
   );
   if (snapshot == null || snapshot.isEmpty) {
     throw StateError('snapshot failed');
   }
-  // 原生不认这个尺寸时（返回原始分辨率）按长度退回原始宽高：stride 传错会
-  // 把画面解成斜的，宁可按原图慢一次，也不能出废图。
-  final int scaled = target.width * target.height * 4;
   final int raw = width * height * 4;
-  final (int w, int h) = snapshot.length == scaled
-      ? (target.width, target.height)
-      : (width, height);
-  if (snapshot.length != scaled && snapshot.length != raw) {
+  if (snapshot.length != raw) {
     throw StateError('unexpected snapshot size: ${snapshot.length}');
   }
-  return _encodeInIsolate(snapshot, w, h, stream.rotation);
+  // 转正 + 缩放 + 编码交给常驻 isolate：这段是纯 CPU 活，压在主 isolate 上
+  // 会和滚动、封面回填抢同一帧。超时按失败处理，不让一张图卡住整条队列。
+  return _Encoder.encode(snapshot, width, height, stream.rotation).timeout(
+    const Duration(seconds: 10),
+    onTimeout: () => throw StateError('encode timeout'),
+  );
 }
 
 /// 把播放位置挪到设置的那一秒。
@@ -409,58 +412,125 @@ void writeVideoCover(ProviderContainer container, String id, Uint8List bytes) {
   container.read(videoThumbnailsProvider.notifier).put(id, bytes);
 }
 
-Future<Uint8List> _encodeInIsolate(
-  Uint8List snapshot,
-  int width,
-  int height,
-  int rotation,
-) async {
-  final ReceivePort port = ReceivePort();
-  await Isolate.spawn(
-    _encode,
-    _EncodeData(
-      sendPort: port.sendPort,
-      pixels: snapshot,
-      width: width,
-      height: height,
-      rotation: rotation,
-    ),
-  );
-  return await port.first as Uint8List;
+/// 共用的编码 isolate。
+///
+/// 以前每张封面都 `Isolate.spawn` 一次：一百多个视频就是一百多次 isolate 启动，
+/// 每次都要重新准备 image 包那一堆表；而且 `port.first` 收完一条消息后
+/// ReceivePort 不会自己关，等于每张图漏一个端口。现在起一个常驻工人按 job id
+/// 回结果 —— 编码本身只有十几毫秒，串行做完全够，还能避免 5 路同时各解一张
+/// 一兆的位图。
+class _Encoder {
+  _Encoder._();
+
+  static final Map<int, Completer<Uint8List>> _pending =
+      <int, Completer<Uint8List>>{};
+  static Future<SendPort>? _starting;
+  static int _nextId = 0;
+
+  static Future<Uint8List> encode(
+    Uint8List pixels,
+    int width,
+    int height,
+    int rotation,
+  ) async {
+    final SendPort port = await (_starting ??= _start());
+    final int id = _nextId++;
+    final Completer<Uint8List> result = Completer<Uint8List>();
+    _pending[id] = result;
+    port.send(_EncodeJob(id, pixels, width, height, rotation));
+    return result.future;
+  }
+
+  static Future<SendPort> _start() async {
+    final ReceivePort inbox = ReceivePort();
+    final ReceivePort lifecycle = ReceivePort();
+    final Completer<SendPort> ready = Completer<SendPort>();
+    inbox.listen((Object? message) {
+      if (message is SendPort) {
+        if (!ready.isCompleted) ready.complete(message);
+      } else if (message is _EncodeResult) {
+        _pending.remove(message.id)?.complete(message.bytes);
+      }
+    });
+    // 工人意外退出（比如原生 OOM）时，别让排队的请求永远挂着：在跑的按失败
+    // 收尾，句柄清掉，下一张图重新起一个。
+    lifecycle.listen((Object? message) {
+      if (!ready.isCompleted) {
+        ready.completeError(StateError('encode worker failed'));
+      }
+      for (final Completer<Uint8List> pending in _pending.values) {
+        if (!pending.isCompleted) pending.complete(Uint8List(0));
+      }
+      _pending.clear();
+      _starting = null;
+      inbox.close();
+      lifecycle.close();
+    });
+    try {
+      await Isolate.spawn(
+        _encoderMain,
+        inbox.sendPort,
+        onExit: lifecycle.sendPort,
+        onError: lifecycle.sendPort,
+        errorsAreFatal: true,
+      );
+      return await ready.future.timeout(const Duration(seconds: 10));
+    } catch (_) {
+      inbox.close();
+      lifecycle.close();
+      _starting = null;
+      rethrow;
+    }
+  }
 }
 
-class _EncodeData {
-  const _EncodeData({
-    required this.sendPort,
-    required this.pixels,
-    required this.width,
-    required this.height,
-    required this.rotation,
-  });
+class _EncodeJob {
+  const _EncodeJob(
+    this.id,
+    this.pixels,
+    this.width,
+    this.height,
+    this.rotation,
+  );
 
-  final SendPort sendPort;
+  final int id;
   final Uint8List pixels;
   final int width;
   final int height;
   final int rotation;
 }
 
-void _encode(_EncodeData data) {
-  try {
-    img.Image image = img.Image.fromBytes(
-      width: data.width,
-      height: data.height,
-      bytes: data.pixels.buffer,
-      numChannels: 4,
-      rowStride: data.width * 4,
-    );
-    final int angle = data.rotation % 360;
-    if (angle != 0) image = img.copyRotate(image, angle: angle);
-    final img.Image target = image.width > _thumbnailWidth
-        ? img.copyResize(image, width: _thumbnailWidth)
-        : image;
-    data.sendPort.send(img.encodeJpg(target, quality: 85));
-  } catch (_) {
-    data.sendPort.send(Uint8List(0));
-  }
+class _EncodeResult {
+  const _EncodeResult(this.id, this.bytes);
+
+  final int id;
+  final Uint8List bytes;
+}
+
+/// 工人：收到一张位图就转正、压到 [_thumbnailWidth]、编成 JPEG 送回去。
+void _encoderMain(SendPort outbox) {
+  final ReceivePort inbox = ReceivePort();
+  outbox.send(inbox.sendPort);
+  inbox.listen((Object? message) {
+    if (message is! _EncodeJob) return;
+    Uint8List bytes;
+    try {
+      img.Image image = img.Image.fromBytes(
+        width: message.width,
+        height: message.height,
+        bytes: message.pixels.buffer,
+        numChannels: 4,
+        rowStride: message.width * 4,
+      );
+      final int angle = message.rotation % 360;
+      if (angle != 0) image = img.copyRotate(image, angle: angle);
+      final img.Image target = image.width > _thumbnailWidth
+          ? img.copyResize(image, width: _thumbnailWidth)
+          : image;
+      bytes = img.encodeJpg(target, quality: 85);
+    } catch (_) {
+      bytes = Uint8List(0);
+    }
+    outbox.send(_EncodeResult(message.id, bytes));
+  });
 }
