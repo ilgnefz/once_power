@@ -23,9 +23,10 @@ class AdvanceDialogFrame extends StatelessWidget {
     required this.onCompleteExit,
     required this.onGroupChange,
     this.footerSpacing = AppNumber.spaceMedium,
+    this.showComplete = true,
   });
 
-  /// 可滚动内容区。调用方可传单个 widget，或自带间距的 Column。
+  /// 可滚动内容区。调用方可传单个 Widget，或自带间距的 Column。
   final Widget child;
 
   final String group;
@@ -33,6 +34,10 @@ class AdvanceDialogFrame extends StatelessWidget {
   final void Function() onCompleteExit;
   final void Function(String) onGroupChange;
   final double footerSpacing;
+
+  /// 是否显示「确认」按钮。编辑已有菜单时只留「确认并关闭」：类型已经固定，
+  /// 不存在「再加一条」的场景。
+  final bool showComplete;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +67,7 @@ class AdvanceDialogFrame extends StatelessWidget {
                 onComplete: onComplete,
                 onCompleteExit: onCompleteExit,
                 onGroupChange: onGroupChange,
+                showComplete: showComplete,
               ),
             ],
           ),

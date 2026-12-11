@@ -11,8 +11,9 @@ class const ModeSwitchItem({
   @override
   Widget build(BuildContext context) {
     return Material(
+      color: Colors.transparent,
       child: Ink(
-        decoration: BoxDecoration(color: Colors.white),
+        // decoration: BoxDecoration(color: Colors.white),
         child: InkWell(
           mouseCursor: SystemMouseCursors.click,
           borderRadius: .circular(100),

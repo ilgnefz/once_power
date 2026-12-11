@@ -5,7 +5,7 @@ import 'package:once_power/view/setting/appearance/appearance.dart';
 import 'package:once_power/view/setting/general.dart';
 import 'package:once_power/view/setting/log/log.dart';
 import 'package:once_power/view/setting/map/map.dart';
-import 'package:once_power/view/setting/other.dart';
+import 'package:once_power/view/setting/other/other.dart';
 import 'package:once_power/view/setting/rule.dart';
 import 'package:once_power/view/setting/shortcut.dart';
 import 'package:once_power/view/setting/tv.dart';

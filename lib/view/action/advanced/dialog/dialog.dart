@@ -16,7 +16,7 @@ class AdvanceActionDialog extends StatefulWidget {
   final PresetAction action;
 
   /// 有值时是「编辑已有菜单」：弹窗会预填它的内容，确认后原地更新。
-  /// 点上面的圆点换成别的类型就不再是编辑，按新增处理。
+  /// 类型跟着这条菜单固定，编辑态不显示切换圆点，底部也只留「确认并关闭」。
   final AdvanceMenuModel? menu;
 
   @override
@@ -35,13 +35,15 @@ class _AdvanceActionDialogState extends State<AdvanceActionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    // 编辑态类型已经确定：不显示圆点，也不占那行高度。
+    final bool editing = widget.menu != null;
     return BaseDialog(
       width: AppNumber.dialog,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final double verticalPadding = AppNumber.padding;
           final double fixedHeight =
-              titleHeight + dotHeight + AppNumber.spaceMedium;
+              titleHeight + (editing ? 0 : dotHeight) + AppNumber.spaceMedium;
           final double headerHeight = verticalPadding * 2 + fixedHeight;
           final double bodyMaxHeight = (constraints.maxHeight - headerHeight)
               .clamp(0.0, double.infinity)
@@ -56,19 +58,20 @@ class _AdvanceActionDialogState extends State<AdvanceActionDialog> {
                   height: titleHeight,
                   child: BaseText(action.title, fontSize: 16),
                 ),
-                SizedBox(
-                  height: dotHeight,
-                  child: Row(
-                    mainAxisAlignment: .center,
-                    spacing: AppNumber.spaceSmall,
-                    children: PresetAction.values.map((e) {
-                      return DialogDot(
-                        selected: action == e,
-                        onTap: () => setState(() => action = e),
-                      );
-                    }).toList(),
+                if (!editing)
+                  SizedBox(
+                    height: dotHeight,
+                    child: Row(
+                      mainAxisAlignment: .center,
+                      spacing: AppNumber.spaceSmall,
+                      children: PresetAction.values.map((e) {
+                        return DialogDot(
+                          selected: action == e,
+                          onTap: () => setState(() => action = e),
+                        );
+                      }).toList(),
+                    ),
                   ),
-                ),
                 const SizedBox(height: AppNumber.spaceMedium),
                 ConstrainedBox(
                   constraints: BoxConstraints(maxHeight: bodyMaxHeight),

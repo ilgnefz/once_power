@@ -579,7 +579,10 @@
       "label": "Other",
       "check": "Check Update",
       "checking": "Checking...",
-      "download": "Download"
+      "download": "Download",
+      "found": "New version available",
+      "latest": "You are up to date",
+      "failed": "Update check failed"
     }
   },
   "dialog": {

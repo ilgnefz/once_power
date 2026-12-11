@@ -566,6 +566,9 @@ class AppL10n {
   static const String check = 'setting.other.check';
   static const String checking = 'setting.other.checking';
   static const String download = 'setting.other.download';
+  static const String updateFound = 'setting.other.found';
+  static const String updateLatest = 'setting.other.latest';
+  static const String updateFailed = 'setting.other.failed';
 
   /* ---------- Setting Dialog ---------- */
   static const String dialogImage = 'dialog.image';

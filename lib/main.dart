@@ -26,8 +26,9 @@ import 'provider/value.dart';
 import 'widget/base/notification.dart';
 
 // TODO: 实时监测和修改上传的txt和csv文件
-// TODO: 测试封面生成方向
 // TODO: 通过系统右键菜单启动有异常
+// TODO: 清除没使用的常量和图标
+// TODO: 检测更新功能
 
 Future<void> main(List<String> args) async {
   await AppConfig.init(args);

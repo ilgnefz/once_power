@@ -68,6 +68,14 @@ int _failureLogs = 0;
 /// （含 finally 里的 dispose）再开始。
 Future<void> _batchTail = Future<void>.value();
 
+/// 这一批里有没有哪一张 snapshot 卡死了。
+///
+/// snapshot 超时说明原生渲染线程那边还挂着一次 draw call，此时再截下一张、
+/// 或者把卡住的那只播放器拆掉，都会在已经不对的状态上继续读写：mdk 在
+/// Debug 里会直接弹「abort() has been called」的 C++ 运行时对话框，窗口卡死。
+/// 一旦踩到就放弃这一批余下的视频封面，比整进程崩掉划算。
+bool _snapshotStalled = false;
+
 /// 取消当前正在跑的封面生成（清空列表 / 重新读取时调用）。
 void cancelThumbnails() {
   _generation++;
@@ -122,6 +130,7 @@ Future<void> generateThumbnails(ProviderContainer container) async {
   final int generation = ++_generation;
   _running = true;
   _failureLogs = 0;
+  _snapshotStalled = false;
   // 等上一批把播放器都释放掉，再建这一批的解码器。
   await previous;
   // 等待期间又被 cancel / 新扫描顶掉：这一批作废，由更新的那批接手。
@@ -165,7 +174,9 @@ Future<void> generateThumbnails(ProviderContainer container) async {
 
   int videoIndex = 0;
   Future<void> videoSlot() async {
-    while (generation == _generation && videoIndex < videos.length) {
+    while (generation == _generation &&
+        !_snapshotStalled &&
+        videoIndex < videos.length) {
       final FileInfo file = videos[videoIndex++];
       if (generation != _generation) break;
       await _generateVideo(container, file, generation);
@@ -260,6 +271,8 @@ Future<void> _generateVideo(
   // 唯一能看出「停在哪一个文件」的线索（诊断日志在崩溃时不会自删）。
   AppLog.debug('thumbnail(video) start ${file.path}');
   VideoPlayerController? controller;
+  // snapshot 卡死时置位：这只播放器原生侧还有调用没回来，不能拆。
+  bool abandoned = false;
   try {
     controller = VideoPlayerController.file(File(file.path));
     await controller.initialize().timeout(
@@ -298,6 +311,12 @@ Future<void> _generateVideo(
     _write(container, file.id, encoded, generation);
   } catch (error) {
     _logFailure('video', file, error);
+    // snapshot 超时 = 原生侧还挂着一次没回来的 draw call。这一批余下的封面
+    // 全部放弃（见 [_snapshotStalled]），卡住的这只播放器也不拆。
+    if (error is StateError && error.message == 'snapshot failed') {
+      _snapshotStalled = true;
+      abandoned = true;
+    }
     _write(container, file.id, Uint8List(0), generation);
   } finally {
     // 释放必须**等到真的释放完**再进下一个。以前这里只是 `dispose()` 不 await，
@@ -305,13 +324,15 @@ Future<void> _generateVideo(
     // 处理，就是一路「边拆边建」，mdk 在 Windows 上每建一个播放器都要开一套
     // D3D11 资源，攒到一定程度直接崩进程（用户看到的就是闪退）。
     final VideoPlayerController? toDispose = controller;
-    if (toDispose != null) {
+    if (toDispose != null && !abandoned) {
       untrackVideoPlayer(playerIdOf(toDispose));
       try {
         // 加超时兜底：原生卡住时宁可漏放一个播放器，也不能让整个队列停住。
         await toDispose.dispose().timeout(const Duration(seconds: 5));
       } catch (_) {}
     }
+    // abandoned 的播放器不 dispose 也不注销登记：它还在原生侧跑，拆它就是
+    // 在已释放的资源上继续读写；留给下次启动的 releaseStaleVideoPlayers 收。
   }
 }
 

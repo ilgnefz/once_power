@@ -17,12 +17,17 @@ class ButtonGroup extends ConsumerWidget {
     required this.onComplete,
     required this.onCompleteExit,
     required this.onGroupChange,
+    this.showComplete = true,
   });
 
   final String group;
   final void Function() onComplete;
   final void Function() onCompleteExit;
   final void Function(String) onGroupChange;
+
+  /// 编辑已有菜单时不显示「确认」：留一个「确认并关闭」就够，避免用户在
+  /// 编辑态里反复确认又加出重复的一条。
+  final bool showComplete;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,10 +58,11 @@ class ButtonGroup extends ConsumerWidget {
             onChanged: onGroupChange,
           ),
           const Spacer(),
-          TextButton(
-            onPressed: onComplete,
-            child: Text(context.tr(AppL10n.ok)),
-          ),
+          if (showComplete)
+            TextButton(
+              onPressed: onComplete,
+              child: Text(context.tr(AppL10n.ok)),
+            ),
           TextButton(
             onPressed: onCompleteExit,
             child: Text(context.tr(AppL10n.okExist)),

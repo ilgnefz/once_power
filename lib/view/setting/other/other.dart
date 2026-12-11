@@ -11,6 +11,8 @@ import 'package:once_power/widget/setting/menu.dart';
 import 'package:once_power/widget/setting/repo_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'check_update.dart';
+
 class OtherView extends StatelessWidget {
   const OtherView({super.key});
 
@@ -21,7 +23,7 @@ class OtherView extends StatelessWidget {
       children: [
         SettingMenu(
           label: '版本 v${PackageService.getVersion()}',
-          action: EasyClickText(label: '检测更新', onPressed: () {}),
+          action: const CheckUpdateButton(),
         ),
         SettingMenu(
           label: 'License',

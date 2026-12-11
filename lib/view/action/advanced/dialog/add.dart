@@ -46,15 +46,11 @@ class _AddDialogState extends ConsumerState<AddDialog> {
   AddPosition position = .behind;
   bool checked = true;
 
-  /// 上一次「确认」写进列表的菜单 id，用来把重复确认变成「改这一条」。
-  String? menuId;
-
   @override
   void initState() {
     super.initState();
     final AdvanceMenuAdd? menu = widget.menu;
     if (menu == null) return;
-    menuId = menu.id;
     checked = menu.checked;
     group = menu.group;
     mode = menu.mode;
@@ -81,9 +77,9 @@ class _AddDialogState extends ConsumerState<AddDialog> {
   }
 
   void _complete({required bool exit}) {
-    menuId = completeAdvanceMenu(
+    completeAdvanceMenu(
       ref,
-      previous: menuId,
+      previous: widget.menu?.id,
       build: (String id) => AdvanceMenuAdd(
         id: id,
         checked: checked,
@@ -121,6 +117,7 @@ class _AddDialogState extends ConsumerState<AddDialog> {
     return AdvanceDialogFrame(
       footerSpacing: AppNumber.spaceMedium,
       group: group,
+      showComplete: widget.menu == null,
       onComplete: () => _complete(exit: false),
       onCompleteExit: () => _complete(exit: true),
       onGroupChange: (value) => setState(() => group = value),
