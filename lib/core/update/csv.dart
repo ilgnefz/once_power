@@ -8,8 +8,8 @@ import 'package:path/path.dart' as p;
 
 /// 解析逗号分隔的 CSV 文本：每行 `原名, 新名`。
 ///
-/// 这里只接文本内容 —— 选文件那步暂时没接，等能选文件时把读到的字符串
-/// 传进来即可，解析规则与旧项目一致。
+/// 只接文本内容，选文件和读文件在调用方（`view/bottom/csv.dart`），
+/// 解析规则与旧项目一致。
 List<CSVRenameInfo> decodeCSVData(String content) {
   final List<String> lines = content.trim().split('\n');
   // 旧版用「每行都恰好两列」当合规判断，照搬。
@@ -41,22 +41,6 @@ List<CSVRenameInfo> decodeLogData(String content) {
   }
   if (list.isEmpty) showLogDecodeErrorNotification();
   return list;
-}
-
-/// 暂不能选文件：按当前勾选文件造一份「已上传」的 CSV 文本。
-///
-/// 每行为 `原名, 原名_new`，走完解析 → 填表 → 重算的整条链路，
-/// 将来接上选文件后删掉这里、改用真实内容即可。
-String fakeCSVContent(List<FileInfo> files) {
-  final StringBuffer buffer = StringBuffer();
-  for (final FileInfo file in files) {
-    // 逗号 / 换行会让下面按逗号分列的解析把自己造的假数据判成非法。
-    if (!file.checked || file.name.contains(',') || file.name.contains('\n')) {
-      continue;
-    }
-    buffer.writeln('${file.name}, ${file.name}_new');
-  }
-  return buffer.toString();
 }
 
 /// 按 CSV 映射重算列表里的新名称。

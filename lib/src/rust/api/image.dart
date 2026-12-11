@@ -8,7 +8,7 @@ import 'model.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `build_cover`, `read_image_size`
+// These functions are ignored because they are not marked as `pub`: `build_cover`, `parse_exif_head`, `read_head`, `read_image_size_from`
 
 /// 给 [read_image_cover] 生成封面：解合成图 → 缩到 `max_width` → 编 JPEG。
 ///
@@ -29,5 +29,13 @@ Future<Uint8List> readImageCover({
   maxWidth: maxWidth,
 );
 
+/// 从已读好的头部解析元数据。扫描路径用它：一次 open 读头，EXIF 和尺寸
+/// 都在内存里解析，不再各自 open 文件。
+Future<(VisualInfo?, PhotoMetaInfo)> readPhotoMetaFrom({
+  required String p,
+  required List<int> head,
+}) => RustLib.instance.api.crateApiImageReadPhotoMetaFrom(p: p, head: head);
+
+/// FRB 导出的公开 API 保持不变：打开文件读头后走共享的解析逻辑。
 Future<(VisualInfo?, PhotoMetaInfo)> readPhotoMeta({required String p}) =>
     RustLib.instance.api.crateApiImageReadPhotoMeta(p: p);

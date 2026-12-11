@@ -1,43 +1,25 @@
 import 'dart:io';
 
+import 'package:once_power/src/rust/api/dialog.dart' as rust_dialog;
+
 /// 让用户选一个文件夹，取消时返回 null。
 ///
-/// 用系统自带的目录选择框，不引第三方包：`file_selector` 和 `desktop_drop`
-/// 对 `cross_file` 的版本要求冲突（装不上），`file_picker` 目前也没有接进来。
-/// 三个平台各一条命令，够用且不会再牵扯依赖版本。
+/// `file_picker` 被上游 `cross_file` 的版本冲突卡住装不上，暂时用 Rust 侧
+/// 的 rfd 顶上（见 `rust/src/api/dialog.rs`），等 file_picker 更新后换回去。
 ///
-/// Windows 走 PowerShell 的 `FolderBrowserDialog`（Windows PowerShell 5.1 默认
-/// 就是 STA，可以直接弹窗）；macOS 用 `osascript` 的 `choose folder`；Linux 用
-/// `zenity`，没装就返回 null。
+/// Windows 走 rfd 的 `IFileOpenDialog`，和资源管理器同款对话框、支持新建
+/// 文件夹，也不用再为一次选目录起一个 PowerShell 进程；macOS 用 `osascript`
+/// 的 `choose folder`；Linux 用 `zenity`，没装就返回 null。
 Future<String?> pickFolder() async {
   try {
-    if (Platform.isWindows) return await _pickOnWindows();
+    if (Platform.isWindows) return await rust_dialog.pickFolder();
     if (Platform.isMacOS) return await _pickOnMacos();
     return await _pickOnLinux();
   } catch (_) {
-    // 弹不出来（没有 PowerShell / zenity、被策略拦掉）就当用户取消了，
+    // 弹不出来（没有 zenity / 被策略拦掉）就当用户取消了，
     // 让调用方保持原来的值就好。
     return null;
   }
-}
-
-const String _windowsScript = r'''
-Add-Type -AssemblyName System.Windows.Forms
-$dialog = New-Object System.Windows.Forms.FolderBrowserDialog
-$dialog.ShowNewFolderButton = $true
-if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-  Write-Output $dialog.SelectedPath
-}
-''';
-
-Future<String?> _pickOnWindows() async {
-  final ProcessResult result = await Process.run('powershell', <String>[
-    '-NoProfile',
-    '-STA',
-    '-Command',
-    _windowsScript,
-  ]);
-  return _firstLine(result.stdout);
 }
 
 Future<String?> _pickOnMacos() async {

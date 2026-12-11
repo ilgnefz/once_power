@@ -1,5 +1,6 @@
 pub mod av;
 pub mod collate;
+pub mod dialog;
 pub mod file;
 pub mod gps;
 pub mod image;

@@ -33,5 +33,14 @@ zhconv = "0.4.2"
 [target.'cfg(target_os = "macos")'.dependencies]
 libc = "0.2"
 
+# 文件夹选择框。`file_picker` 被上游 `cross_file` 版本卡住装不上，先用 rfd 顶上。
+[target.'cfg(target_os = "windows")'.dependencies]
+rfd = "0.15"
+raw-window-handle = "0.6"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

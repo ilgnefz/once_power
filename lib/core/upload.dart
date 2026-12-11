@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/constant/key.dart';
+import 'package:once_power/core/file_dialog.dart';
 import 'package:once_power/core/folder_picker.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/scan.dart';
@@ -34,7 +35,13 @@ Future<void> clearList(WidgetRef ref) async {
   await ref.read(scanProvider.notifier).stop(discard: !isAppend, quiet: true);
 }
 
-void pickerFiles(WidgetRef ref) {}
+/// 「添加文件」按钮：选一批文件（不限格式），和拖入走同一条路。
+Future<void> pickerFiles(WidgetRef ref) async {
+  final List<String> paths = await pickFiles();
+  if (paths.isEmpty) return;
+  await clearList(ref);
+  getFileInfo(ref, paths, added: paths.length);
+}
 
 /// 系统右键菜单传进来的路径：菜单以 Player 模式一次把所有选中项交给本进程，
 /// 所以这里收到的是一整批。启动时还没有 WidgetRef，用 [ProviderContainer] 读同一

@@ -906,7 +906,7 @@ final class ViewImageWidthProvider
   }
 }
 
-String _$viewImageWidthHash() => r'db8120ca6e0897854f95293fdb0efff108562061';
+String _$viewImageWidthHash() => r'0fba7e5c766e2d9ff986d36bc8456795e99fa61e';
 
 /// 网格条目的显示宽度。放在 provider 里让顶部「自定义图片大小」弹窗改一次，
 /// 网格排布、图片解码缓存、影视网格三处一起跟着变，不用各存一份。

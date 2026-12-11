@@ -442,7 +442,7 @@
     "notification": "通知",
     "noError": "本次运行没有错误",
     "noStash": "暂存区为空",
-    "csv": "上传 CSV 文件、以\",\"分隔新旧名称的 TXT 文件或本软件生成的日志文件",
+    "csv": "上传 CSV 文件或以\",\"分隔新旧名称的 TXT 文件",
     "csvWarningTitle": "当前模式不支持 CSV",
     "csvWarning": "整理模式下已禁用上传 CSV 文件功能",
     "csvDecodeErrorTitle": "文件解析出错",

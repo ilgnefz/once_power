@@ -5,7 +5,8 @@ import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/organize.dart';
 import 'package:once_power/core/rename.dart';
-import 'package:once_power/core/upload.dart' show pickerFolders;
+import 'package:once_power/core/upload.dart'
+    show pickerFiles, pickerFolders;
 import 'package:once_power/widget/base/button.dart';
 import 'package:once_power/widget/base/text.dart';
 
@@ -27,7 +28,10 @@ class PickerGroup extends ConsumerWidget {
       padding: const .symmetric(horizontal: AppNumber.padding),
       child: Row(
         children: [
-          EasyButton(label: context.tr(AppL10n.addFile), onPressed: () {}),
+          EasyButton(
+            label: context.tr(AppL10n.addFile),
+            onPressed: () => pickerFiles(ref),
+          ),
           const SizedBox(width: AppNumber.paddingSmall),
           EasyButton(
             label: context.tr(AppL10n.selectFolder),
