@@ -19,3 +19,15 @@ Future<String?> pickFile({required List<String> extensions}) =>
 /// 让用户选多个文件（不限格式），取消时返回空列表。
 Future<List<String>> pickFiles() =>
     RustLib.instance.api.crateApiDialogPickFiles();
+
+/// 另存为对话框：让用户选保存路径，取消时返回 None。
+///
+/// [default_name] 是预填的文件名（不含扩展名时也照填，用户可以改）；
+/// [extensions] 是文件类型过滤（不带点），rfd 会自动补 `*.txt` 之类的掩码。
+Future<String?> saveFile({
+  required String defaultName,
+  required List<String> extensions,
+}) => RustLib.instance.api.crateApiDialogSaveFile(
+  defaultName: defaultName,
+  extensions: extensions,
+);

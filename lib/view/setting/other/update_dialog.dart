@@ -4,63 +4,49 @@ import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/service/update.dart';
 import 'package:once_power/widget/base/dialog.dart';
-import 'package:once_power/widget/base/frosted_dialog.dart';
 import 'package:once_power/widget/base/text.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// 按检查结果弹窗：有新版本时列出版本号和更新说明，并提供下载入口。
-void showUpdateDialog(
-  BuildContext context,
-  UpdateResult result, {
-  required String downloadUrl,
-}) {
-  switch (result) {
-    case UpdateAvailable(:final String version, :final List<String> notes):
-      _open(
-        context,
-        title: context.tr(AppL10n.updateFound),
-        child: _UpdateNotes(version: version, notes: notes),
-        action: context.tr(AppL10n.download),
-        onAction: () async {
-          await launchUrl(Uri.parse(downloadUrl));
-        },
-      );
-    case UpdateLatest(:final String version):
-      _open(
-        context,
+/// 检查更新结果弹窗：有新版本时列出版本号和更新说明，并提供下载入口。
+///
+/// 打开入口统一在 `core/dialog.dart` 的 `showUpdateDialog`。
+class UpdateDialog extends StatelessWidget {
+  const UpdateDialog({
+    super.key,
+    required this.result,
+    required this.downloadUrl,
+  });
+
+  final UpdateResult result;
+  final String downloadUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (result) {
+      UpdateAvailable(:final String version, :final List<String> notes) =>
+        _UpdateCard(
+          title: context.tr(AppL10n.updateFound),
+          action: context.tr(AppL10n.download),
+          onAction: () async {
+            await launchUrl(Uri.parse(downloadUrl));
+          },
+          child: _UpdateNotes(version: version, notes: notes),
+        ),
+      UpdateLatest(:final String version) => _UpdateCard(
         title: context.tr(AppL10n.updateLatest),
         child: BaseText('v$version'),
-      );
-    case UpdateFailed(:final String message):
-      _open(
-        context,
+      ),
+      UpdateFailed(:final String message) => _UpdateCard(
         title: context.tr(AppL10n.updateFailed),
         child: BaseText(message),
-      );
+      ),
+    };
   }
 }
 
-void _open(
-  BuildContext context, {
-  required String title,
-  required Widget child,
-  String? action,
-  Future<void> Function()? onAction,
-}) {
-  showFrostedCompactDialog<void>(
-    context: context,
-    builder: (BuildContext _) => _UpdateDialog(
-      title: title,
-      action: action,
-      onAction: onAction,
-      child: child,
-    ),
-  );
-}
-
 /// 检查结果弹窗：一个「确定」，有新版本时换成「下载」并多一个「取消」。
-class _UpdateDialog extends StatelessWidget {
-  const _UpdateDialog({
+class _UpdateCard extends StatelessWidget {
+  const _UpdateCard({
     required this.title,
     required this.child,
     this.action,
@@ -75,13 +61,17 @@ class _UpdateDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BaseDialog(
+      width: 440.0,
       child: Padding(
         padding: const .symmetric(vertical: AppNumber.padding),
         child: Column(
           mainAxisSize: .min,
+          crossAxisAlignment: .start,
           children: <Widget>[
-            SizedBox(
+            Container(
+              width: .infinity,
               height: AppNumber.widgetHeight,
+              alignment: .center,
               child: BaseText(title, fontSize: 16),
             ),
             const SizedBox(height: AppNumber.spaceMedium),

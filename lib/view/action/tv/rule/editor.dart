@@ -96,7 +96,7 @@ class TVTemplateEditorState extends ConsumerState<TVTemplateEditor> {
       height: 1.6,
     );
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: .start,
       children: [
         Text(
           context.tr(
@@ -111,12 +111,9 @@ class TVTemplateEditorState extends ConsumerState<TVTemplateEditor> {
         ),
         const SizedBox(height: AppNumber.spaceSmall),
         Container(
-          padding: const .symmetric(
-            horizontal: AppNumber.paddingSmall,
-            vertical: 6.0,
-          ),
+          padding: const .symmetric(vertical: AppNumber.paddingSmall),
           decoration: BoxDecoration(
-            borderRadius: .circular(AppNumber.radiusSmall),
+            borderRadius: .circular(AppNumber.radius),
             border: .all(color: theme.colorScheme.outline),
           ),
           child: TextField(

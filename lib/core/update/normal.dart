@@ -8,6 +8,7 @@ import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/input.dart' hide Match;
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
+import 'package:once_power/provider/upload.dart';
 import 'package:once_power/provider/value.dart';
 import 'package:once_power/src/rust/api/model.dart';
 
@@ -62,12 +63,16 @@ void normalUpdateBy(ProviderContainer container) {
     digits: container.read(prefixDigitsProvider),
     start: container.read(prefixStartProvider),
     swap: container.read(isSwapPrefixProvider),
+    items: container.read(prefixUploadMarkProvider)?.items ?? const <String>[],
+    cycle: container.read(isCyclePrefixProvider),
   );
   final _Affix suffix = _Affix(
     text: container.read(suffixProvider),
     digits: container.read(suffixDigitsProvider),
     start: container.read(suffixStartProvider),
     swap: container.read(isSwapSuffixProvider),
+    items: container.read(suffixUploadMarkProvider)?.items ?? const <String>[],
+    cycle: container.read(isCycleSuffixProvider),
   );
 
   final Map<String, String> names = <String, String>{};
@@ -306,13 +311,15 @@ DateTime? _foldDate(List<DateTime?> values, {bool latest = false}) {
   return result;
 }
 
-/// 前 / 后缀的序号配置：位数为 0 时只输出文字，不输出序号。
+/// 前 / 后缀：上传的 txt 列表 + 输入框文字 + 序号。
 class _Affix {
   const _Affix({
     required this.text,
     required this.digits,
     required this.start,
     required this.swap,
+    required this.items,
+    required this.cycle,
   });
 
   final String text;
@@ -320,9 +327,21 @@ class _Affix {
   final int start;
   final bool swap;
 
+  /// 上传 txt 拆出来的列表：按序号取用，用完后是否从头再来由 [cycle] 决定。
+  final List<String> items;
+  final bool cycle;
+
   String at(int index) {
-    if (digits <= 0) return text;
+    // 旧版顺序：列表值 + 手输文字，再按 swap 决定序号摆前还是摆后。
+    final String base = '${_uploaded(index)}$text';
+    if (digits <= 0) return base;
     final String serial = (start + index).toString().padLeft(digits, '0');
-    return swap ? serial + text : text + serial;
+    return swap ? serial + base : base + serial;
+  }
+
+  String _uploaded(int index) {
+    if (items.isEmpty) return '';
+    if (cycle) return items[index % items.length];
+    return index < items.length ? items[index] : '';
   }
 }

@@ -24,28 +24,27 @@ extension ThemeTypeExtension on ThemeType {
     }
   }
 
-  /// TODO: 删除翻译
-  // String get label {
-  //   switch (this) {
-  //     case ThemeType.light:
-  //       return tr(AppL10n.light);
-  //     case ThemeType.dark:
-  //       return tr(AppL10n.dark);
-  //     case ThemeType.system:
-  //       return tr(AppL10n.system);
-  //   }
-  // }
+  String get label {
+    switch (this) {
+      case ThemeType.light:
+        return tr(AppL10n.light);
+      case ThemeType.dark:
+        return tr(AppL10n.dark);
+      case ThemeType.system:
+        return tr(AppL10n.system);
+    }
+  }
 
-  // IconData get icon {
-  //   switch (this) {
-  //     case ThemeType.light:
-  //       return Icons.light_mode_rounded;
-  //     case ThemeType.dark:
-  //       return Icons.dark_mode_rounded;
-  //     case ThemeType.system:
-  //       return Icons.brightness_4_rounded;
-  //   }
-  // }
+  IconData get icon {
+    switch (this) {
+      case ThemeType.light:
+        return Icons.light_mode_rounded;
+      case ThemeType.dark:
+        return Icons.dark_mode_rounded;
+      case ThemeType.system:
+        return Icons.brightness_4_rounded;
+    }
+  }
 
   Color? get color {
     switch (this) {

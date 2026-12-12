@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/core/file_dialog.dart';
 import 'package:once_power/core/notification.dart';
 import 'package:once_power/core/preset.dart';
 import 'package:once_power/model/advance.dart';
@@ -16,9 +19,8 @@ import 'package:once_power/widget/base/text.dart';
 /// 导出预设：勾选后生成一段文本，复制走发给别人。
 ///
 /// 文本是为了「贴到聊天窗口就能用」，不用先传文件。
-// TODO: 再加一个「导出为预设文件」（把这段文本原样写进 .onepreset 之类的
-// 自定义格式文件）。目前导出文件要用的库和现有依赖冲突，先只做复制文本；
-// 依赖理清后在这里补写盘，编码直接用 PresetCodec.encode，不用另定格式。
+/// 文本既能复制也能另存为 txt —— 内容就是 [PresetCodec.encode] 的输出，
+/// 导出文件不另定格式，导入侧走同一个解码器。
 class PresetExportView extends ConsumerStatefulWidget {
   const PresetExportView({super.key});
 
@@ -52,6 +54,11 @@ class _PresetExportViewState extends ConsumerState<PresetExportView> {
       title: context.tr(AppL10n.presetExport),
       padding: const EdgeInsets.symmetric(horizontal: AppNumber.padding),
       saveLabel: context.tr(AppL10n.presetCopy),
+      // 导出为 txt 文件和「复制」并列，放在左下角，不占确认按钮的位置。
+      extraButton: TextButton(
+        onPressed: _exportTxt,
+        child: Text(context.tr(AppL10n.presetExportTxt)),
+      ),
       // 复制完不关窗：可能还想换个组合再复制一次。
       autoPop: false,
       onSave: _copy,
@@ -129,5 +136,25 @@ class _PresetExportViewState extends ConsumerState<PresetExportView> {
     }
     Clipboard.setData(ClipboardData(text: text));
     showPresetCopiedNotification();
+  }
+
+  /// 另存为 txt：内容和「复制」是同一段，选好路径后原样写盘。
+  Future<void> _exportTxt() async {
+    final String text = _text();
+    if (text.isEmpty) {
+      showPresetCopyEmptyNotification();
+      return;
+    }
+    final String? path = await saveFile(
+      defaultName: 'once_power_preset.txt',
+      extensions: const <String>['txt'],
+    );
+    if (path == null) return; // 取消
+    try {
+      await File(path).writeAsString(text);
+      showPresetExportedNotification(path);
+    } catch (e) {
+      showPresetExportFailedNotification('$e');
+    }
   }
 }

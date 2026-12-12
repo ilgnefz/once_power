@@ -13,6 +13,16 @@ class CSVData extends _$CSVData {
 
   void update(List<CSVRenameInfo> value) => state = value;
 
+  /// 改表格里某一行某一列（[flag] 为 A / B）。条目是不可变的，整条替换。
+  void updateOne(int index, String flag, String value) {
+    final List<CSVRenameInfo> list = List<CSVRenameInfo>.from(state);
+    final CSVRenameInfo old = list[index];
+    list[index] = flag == 'A'
+        ? CSVRenameInfo(nameA: value, nameB: old.nameB)
+        : CSVRenameInfo(nameA: old.nameA, nameB: value);
+    state = list;
+  }
+
   void clear() => state = <CSVRenameInfo>[];
 }
 

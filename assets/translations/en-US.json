@@ -1,4 +1,10 @@
 {
+  "csv": {
+    "title": "Selected original column: ",
+    "delete": "Delete Ext",
+    "match": "Match Ext",
+    "exit": "Exit"
+  },
   "action": {
     "addToApp": "Add to OncePower",
     "function": {
@@ -201,12 +207,17 @@
       "presetSelectNone": "No preset selected",
       "presetApplied": "Applied preset \"{name}\"",
       "presetAppended": "Appended {count} command(s)",
-      "presetErrorNot": "Not an OncePower preset: missing the ONCEPOWER-PRESET marker",
+      "presetErrorNot": "Not an OncePower preset",
       "presetErrorVersion": "Preset format version {version} is not supported, please update the app",
       "presetErrorBroken": "Preset text is incomplete or has been modified",
       "presetErrorEmpty": "Paste the preset text first",
       "presetErrorNone": "The preset contains no usable commands",
-      "presetCopyEmpty": "Select the presets to share first"
+      "presetCopyEmpty": "Select the presets to share first",
+      "presetExportTxt": "Export as TXT",
+      "presetImportTxt": "Import from TXT",
+      "presetExported": "Presets exported to: {path}",
+      "presetExportFailed": "Export failed: {err}",
+      "presetImportTxtError": "Failed to read TXT: {err}"
     },
     "organize": {
       "tip1": "<b>Top folder:</b> Move files to the top parent folder except the disk root directory",

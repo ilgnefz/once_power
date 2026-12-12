@@ -7,34 +7,29 @@ import 'package:once_power/core/tv/tv_mix.dart';
 import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/dialog.dart';
-import 'package:once_power/widget/base/frosted_dialog.dart';
 import 'package:once_power/widget/base/text.dart';
 import 'package:once_power/widget/setting/menu.dart';
 
 /// 分组标题栏上「疑似多季」的确认弹窗。
 ///
 /// 检测只负责发现，拆分必须用户点头：剧名、每季集数、类型都由用户确认，
-/// 确认后把 `文件 id → 新分组 id` 交给调用方写进 `TVLayout.moved`。
-Future<void> showTvSplitDialog(
-  BuildContext context,
-  TVMixHint hint,
-  void Function(String title, int perSeason, TVKind kind) onConfirm,
-) => showFrostedCompactDialog<void>(
-  context: context,
-  builder: (_) => _TvSplitDialog(hint: hint, onConfirm: onConfirm),
-);
-
-class _TvSplitDialog extends StatefulWidget {
-  const _TvSplitDialog({required this.hint, required this.onConfirm});
+/// 确认后把 `文件 id → 新分组 id` 交给调用方写进 `TVLayout.moved`。打开入口
+/// 统一在 `core/dialog.dart` 的 `showTvSplitDialog`。
+class TvSplitDialog extends StatefulWidget {
+  const TvSplitDialog({
+    super.key,
+    required this.hint,
+    required this.onConfirm,
+  });
 
   final TVMixHint hint;
   final void Function(String title, int perSeason, TVKind kind) onConfirm;
 
   @override
-  State<_TvSplitDialog> createState() => _TvSplitDialogState();
+  State<TvSplitDialog> createState() => _TvSplitDialogState();
 }
 
-class _TvSplitDialogState extends State<_TvSplitDialog> {
+class _TvSplitDialogState extends State<TvSplitDialog> {
   late final TextEditingController _title = TextEditingController(
     text: widget.hint.folderName,
   );

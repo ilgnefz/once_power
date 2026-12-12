@@ -5,6 +5,7 @@ import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/update/update.dart' show updateName;
 import 'package:once_power/provider/toggle.dart';
+import 'package:once_power/widget/base/icon.dart';
 import 'package:once_power/widget/base/text.dart';
 
 /// 日期页顶栏：标题 + 退出日期模式。
@@ -22,12 +23,18 @@ class DateTop extends ConsumerWidget {
             padding: const EdgeInsets.only(left: AppNumber.padding),
             child: BaseText(context.tr(AppL10n.dateTitle)),
           ),
-          TextButton(
-            onPressed: () {
-              ref.read(isDateModeProvider.notifier).update(false);
-              updateName(ref);
-            },
-            child: BaseText(context.tr(AppL10n.dateExit), fontSize: 14),
+          Padding(
+            padding: const EdgeInsets.only(right: AppNumber.paddingMedium),
+            child: ClickIcon(
+              size: 20,
+              iconSize: 16,
+              icon: Icons.close_rounded,
+              color: Colors.grey,
+              onPressed: () {
+                ref.read(isDateModeProvider.notifier).update(false);
+                updateName(ref);
+              },
+            ),
           ),
         ],
       ),

@@ -6,106 +6,100 @@ class AppIconsData {
   const AppIconsData._();
 
   static const IconData adjustImage = IconData(0xe001, fontFamily: 'AppIcons');
-  static const IconData autoRun = IconData(0xe002, fontFamily: 'AppIcons');
-  static const IconData bell = IconData(0xe003, fontFamily: 'AppIcons');
-  static const IconData box = IconData(0xe004, fontFamily: 'AppIcons');
-  static const IconData cases = IconData(0xe005, fontFamily: 'AppIcons');
+  static const IconData bell = IconData(0xe002, fontFamily: 'AppIcons');
+  static const IconData box = IconData(0xe003, fontFamily: 'AppIcons');
+  static const IconData cases = IconData(0xe004, fontFamily: 'AppIcons');
   static const IconData checkAscending = IconData(
-    0xe006,
+    0xe005,
     fontFamily: 'AppIcons',
   );
   static const IconData checkDescending = IconData(
-    0xe007,
+    0xe006,
     fontFamily: 'AppIcons',
   );
-  static const IconData close = IconData(0xe008, fontFamily: 'AppIcons');
-  static const IconData csv = IconData(0xe009, fontFamily: 'AppIcons');
-  static const IconData cycle = IconData(0xe00a, fontFamily: 'AppIcons');
+  static const IconData close = IconData(0xe007, fontFamily: 'AppIcons');
+  static const IconData csv = IconData(0xe008, fontFamily: 'AppIcons');
+  static const IconData cycle = IconData(0xe009, fontFamily: 'AppIcons');
   static const IconData dateAscending = IconData(
-    0xe00b,
+    0xe00a,
     fontFamily: 'AppIcons',
   );
   static const IconData dateDescending = IconData(
-    0xe00c,
+    0xe00b,
     fontFamily: 'AppIcons',
   );
-  static const IconData dateRename = IconData(0xe00d, fontFamily: 'AppIcons');
-  static const IconData date = IconData(0xe00e, fontFamily: 'AppIcons');
-  static const IconData error = IconData(0xe00f, fontFamily: 'AppIcons');
-  static const IconData export = IconData(0xe010, fontFamily: 'AppIcons');
-  static const IconData extension = IconData(0xe011, fontFamily: 'AppIcons');
-  static const IconData fileUp = IconData(0xe012, fontFamily: 'AppIcons');
-  static const IconData fliteList = IconData(0xe013, fontFamily: 'AppIcons');
+  static const IconData dateRename = IconData(0xe00c, fontFamily: 'AppIcons');
+  static const IconData date = IconData(0xe00d, fontFamily: 'AppIcons');
+  static const IconData error = IconData(0xe00e, fontFamily: 'AppIcons');
+  static const IconData export = IconData(0xe00f, fontFamily: 'AppIcons');
+  static const IconData extension = IconData(0xe010, fontFamily: 'AppIcons');
+  static const IconData fileUp = IconData(0xe011, fontFamily: 'AppIcons');
+  static const IconData fliteList = IconData(0xe012, fontFamily: 'AppIcons');
   static const IconData folderAscending = IconData(
-    0xe014,
+    0xe013,
     fontFamily: 'AppIcons',
   );
   static const IconData folderDescending = IconData(
-    0xe015,
+    0xe014,
     fontFamily: 'AppIcons',
   );
-  static const IconData folder = IconData(0xe016, fontFamily: 'AppIcons');
-  static const IconData gitee = IconData(0xe017, fontFamily: 'AppIcons');
-  static const IconData github = IconData(0xe018, fontFamily: 'AppIcons');
+  static const IconData folder = IconData(0xe015, fontFamily: 'AppIcons');
+  static const IconData gitee = IconData(0xe016, fontFamily: 'AppIcons');
+  static const IconData github = IconData(0xe017, fontFamily: 'AppIcons');
   static const IconData groupAscending = IconData(
-    0xe019,
+    0xe018,
     fontFamily: 'AppIcons',
   );
   static const IconData groupDescending = IconData(
-    0xe01a,
+    0xe019,
     fontFamily: 'AppIcons',
   );
-  static const IconData imageSize = IconData(0xe01b, fontFamily: 'AppIcons');
-  static const IconData image = IconData(0xe01c, fontFamily: 'AppIcons');
-  static const IconData log = IconData(0xe01d, fontFamily: 'AppIcons');
-  static const IconData maximize = IconData(0xe01e, fontFamily: 'AppIcons');
-  static const IconData minimize = IconData(0xe01f, fontFamily: 'AppIcons');
-  static const IconData movie = IconData(0xe020, fontFamily: 'AppIcons');
+  static const IconData maximize = IconData(0xe01a, fontFamily: 'AppIcons');
+  static const IconData minimize = IconData(0xe01b, fontFamily: 'AppIcons');
+  static const IconData movie = IconData(0xe01c, fontFamily: 'AppIcons');
   static const IconData nameAscending = IconData(
-    0xe021,
+    0xe01d,
     fontFamily: 'AppIcons',
   );
   static const IconData nameDescending = IconData(
-    0xe022,
+    0xe01e,
     fontFamily: 'AppIcons',
   );
-  static const IconData regex = IconData(0xe023, fontFamily: 'AppIcons');
-  static const IconData ruler = IconData(0xe024, fontFamily: 'AppIcons');
-  static const IconData save = IconData(0xe025, fontFamily: 'AppIcons');
-  static const IconData screenshot = IconData(0xe026, fontFamily: 'AppIcons');
-  static const IconData shortcutMenu = IconData(0xe027, fontFamily: 'AppIcons');
+  static const IconData regex = IconData(0xe01f, fontFamily: 'AppIcons');
+  static const IconData ruler = IconData(0xe020, fontFamily: 'AppIcons');
+  static const IconData save = IconData(0xe021, fontFamily: 'AppIcons');
+  static const IconData screenshot = IconData(0xe022, fontFamily: 'AppIcons');
   static const IconData sizeAscending = IconData(
-    0xe028,
+    0xe023,
     fontFamily: 'AppIcons',
   );
   static const IconData sizeDescending = IconData(
-    0xe029,
+    0xe024,
     fontFamily: 'AppIcons',
   );
-  static const IconData sort = IconData(0xe02a, fontFamily: 'AppIcons');
-  static const IconData success = IconData(0xe02b, fontFamily: 'AppIcons');
-  static const IconData swap = IconData(0xe02c, fontFamily: 'AppIcons');
-  static const IconData today = IconData(0xe02d, fontFamily: 'AppIcons');
-  static const IconData trash = IconData(0xe02e, fontFamily: 'AppIcons');
-  static const IconData tv = IconData(0xe02f, fontFamily: 'AppIcons');
+  static const IconData sort = IconData(0xe025, fontFamily: 'AppIcons');
+  static const IconData success = IconData(0xe026, fontFamily: 'AppIcons');
+  static const IconData swap = IconData(0xe027, fontFamily: 'AppIcons');
+  static const IconData today = IconData(0xe028, fontFamily: 'AppIcons');
+  static const IconData trash = IconData(0xe029, fontFamily: 'AppIcons');
+  static const IconData tv = IconData(0xe02a, fontFamily: 'AppIcons');
   static const IconData typeAscending = IconData(
-    0xe030,
+    0xe02b,
     fontFamily: 'AppIcons',
   );
   static const IconData typeDescending = IconData(
-    0xe031,
+    0xe02c,
     fontFamily: 'AppIcons',
   );
-  static const IconData unmaximize = IconData(0xe032, fontFamily: 'AppIcons');
-  static const IconData videoFile = IconData(0xe033, fontFamily: 'AppIcons');
-  static const IconData video = IconData(0xe034, fontFamily: 'AppIcons');
-  static const IconData warning = IconData(0xe035, fontFamily: 'AppIcons');
+  static const IconData unmaximize = IconData(0xe02d, fontFamily: 'AppIcons');
+  static const IconData videoFile = IconData(0xe02e, fontFamily: 'AppIcons');
+  static const IconData video = IconData(0xe02f, fontFamily: 'AppIcons');
+  static const IconData warning = IconData(0xe030, fontFamily: 'AppIcons');
 }
 
 /// 图标 SVG 的资源路径 → 字体字形。
 const Map<String, IconData> appIconsByPath = <String, IconData>{
   'assets/icons/adjust-image.svg': AppIconsData.adjustImage,
-  'assets/icons/auto-run.svg': AppIconsData.autoRun,
   'assets/icons/bell.svg': AppIconsData.bell,
   'assets/icons/box.svg': AppIconsData.box,
   'assets/icons/case.svg': AppIconsData.cases,
@@ -130,9 +124,6 @@ const Map<String, IconData> appIconsByPath = <String, IconData>{
   'assets/icons/github.svg': AppIconsData.github,
   'assets/icons/group-ascending.svg': AppIconsData.groupAscending,
   'assets/icons/group-descending.svg': AppIconsData.groupDescending,
-  'assets/icons/image-size.svg': AppIconsData.imageSize,
-  'assets/icons/image.svg': AppIconsData.image,
-  'assets/icons/log.svg': AppIconsData.log,
   'assets/icons/maximize.svg': AppIconsData.maximize,
   'assets/icons/minimize.svg': AppIconsData.minimize,
   'assets/icons/movie.svg': AppIconsData.movie,
@@ -142,7 +133,6 @@ const Map<String, IconData> appIconsByPath = <String, IconData>{
   'assets/icons/ruler.svg': AppIconsData.ruler,
   'assets/icons/save.svg': AppIconsData.save,
   'assets/icons/screenshot.svg': AppIconsData.screenshot,
-  'assets/icons/shortcut-menu.svg': AppIconsData.shortcutMenu,
   'assets/icons/size-ascending.svg': AppIconsData.sizeAscending,
   'assets/icons/size-descending.svg': AppIconsData.sizeDescending,
   'assets/icons/sort.svg': AppIconsData.sort,

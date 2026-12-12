@@ -3,11 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/constant/text.dart';
+import 'package:once_power/core/dialog.dart';
 import 'package:once_power/service/update.dart';
 import 'package:once_power/widget/base/text.dart';
 import 'package:once_power/widget/setting/click_text.dart';
-
-import 'update_dialog.dart';
 
 /// 设置页的「检查更新」：拉 `version.json` 和当前版本比较。
 ///

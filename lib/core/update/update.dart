@@ -15,6 +15,7 @@ import 'package:once_power/provider/organize.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/provider/tv_rule.dart';
+import 'package:once_power/provider/upload.dart';
 import 'package:once_power/provider/value.dart';
 
 import 'advance.dart';
@@ -91,10 +92,15 @@ typedef RenameParams = ({
   int prefixDigits,
   int prefixStart,
   bool swapPrefix,
+  // 上传的 txt（按行取用）和「越界是否循环」同样会改变前缀 / 后缀内容。
+  List<String> prefixUpload,
+  bool cyclePrefix,
   String suffix,
   int suffixDigits,
   int suffixStart,
   bool swapSuffix,
+  List<String> suffixUpload,
+  bool cycleSuffix,
   // 整理模式的文件夹配置：改了之后要重算「文件 → 目标文件夹」预览。
   OrganizeMode organizeMode,
   String targetFolder,
@@ -135,10 +141,16 @@ final Provider<RenameParams> renameParamsProvider = Provider<RenameParams>(
     prefixDigits: ref.watch(prefixDigitsProvider),
     prefixStart: ref.watch(prefixStartProvider),
     swapPrefix: ref.watch(isSwapPrefixProvider),
+    prefixUpload:
+        ref.watch(prefixUploadMarkProvider)?.items ?? const <String>[],
+    cyclePrefix: ref.watch(isCyclePrefixProvider),
     suffix: ref.watch(suffixProvider),
     suffixDigits: ref.watch(suffixDigitsProvider),
     suffixStart: ref.watch(suffixStartProvider),
     swapSuffix: ref.watch(isSwapSuffixProvider),
+    suffixUpload:
+        ref.watch(suffixUploadMarkProvider)?.items ?? const <String>[],
+    cycleSuffix: ref.watch(isCycleSuffixProvider),
     organizeMode: ref.watch(currentOrganizeProvider),
     targetFolder: ref.watch(targetFolderProvider),
     groupFolders: ref.watch(groupFoldersProvider),

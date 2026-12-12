@@ -1,4 +1,10 @@
 {
+  "csv": {
+    "title": "已选择原名称列为:",
+    "delete": "删除扩展",
+    "match": "匹配扩展",
+    "exit": "退出"
+  },
   "action": {
     "addToApp": "添加到OncePower",
     "function": {
@@ -201,12 +207,17 @@
       "presetSelectNone": "还没有勾选预设",
       "presetApplied": "已套用预设「{name}」",
       "presetAppended": "已追加 {count} 条指令",
-      "presetErrorNot": "不是 OncePower 预设：缺少 ONCEPOWER-PRESET 标识",
+      "presetErrorNot": "不是 OncePower 预设",
       "presetErrorVersion": "预设格式版本 {version} 暂不支持，请升级软件",
       "presetErrorBroken": "预设内容不完整或已被修改，请重新复制",
       "presetErrorEmpty": "请先粘贴预设文本",
       "presetErrorNone": "预设里没有任何可用的指令",
-      "presetCopyEmpty": "先勾选要分享的预设"
+      "presetCopyEmpty": "先勾选要分享的预设",
+      "presetExportTxt": "导出为 TXT",
+      "presetImportTxt": "从 TXT 导入",
+      "presetExported": "预设已导出到：{path}",
+      "presetExportFailed": "导出失败：{err}",
+      "presetImportTxtError": "读取 TXT 失败：{err}"
     },
     "organize": {
       "tip1": "<b>顶级文件夹:</b> 将文件移动到除磁盘根目录外的顶级父文件夹中",

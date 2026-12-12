@@ -62,7 +62,7 @@ class TVTemplateController extends TextEditingController {
             child: IgnorePointer(
               child: TVRuleChip(
                 label: field.label,
-                fontSize: 13,
+                fontSize: 12,
                 height: 20,
                 padding: 6,
               ),

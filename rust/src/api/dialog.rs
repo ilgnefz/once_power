@@ -23,6 +23,14 @@ pub fn pick_files() -> Vec<String> {
     platform_dialog::pick_files()
 }
 
+/// 另存为对话框：让用户选保存路径，取消时返回 None。
+///
+/// [default_name] 是预填的文件名（不含扩展名时也照填，用户可以改）；
+/// [extensions] 是文件类型过滤（不带点），rfd 会自动补 `*.txt` 之类的掩码。
+pub fn save_file(default_name: String, extensions: Vec<String>) -> Option<String> {
+    platform_dialog::save_file(&default_name, extensions)
+}
+
 #[flutter_rust_bridge::frb(ignore)]
 #[cfg(target_os = "windows")]
 mod platform_dialog {
@@ -86,6 +94,14 @@ mod platform_dialog {
             .unwrap_or_default()
     }
 
+    pub fn save_file(default_name: &str, extensions: Vec<String>) -> Option<String> {
+        let mut picker = dialog(&extensions);
+        if !default_name.is_empty() {
+            picker = picker.set_file_name(default_name);
+        }
+        picker.save_file().map(path_string)
+    }
+
     fn path_string(path: std::path::PathBuf) -> String {
         path.to_string_lossy().into_owned()
     }
@@ -104,5 +120,9 @@ mod platform_dialog {
 
     pub fn pick_files() -> Vec<String> {
         Vec::new()
+    }
+
+    pub fn save_file(_default_name: &str, _extensions: Vec<String>) -> Option<String> {
+        None
     }
 }

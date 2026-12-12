@@ -9,6 +9,9 @@ class AppNumber {
   static const double logo = 24.0;
   static const double topHeight = 36.0;
   static const double widgetHeight = 32.0;
+
+  /// CSV 映射表格头 / 单元格行高。
+  static const double csvDataHeight = 36.0;
   static const double shortcutWidth = 108.0;
   static const double presetWidth = 160.0;
 

@@ -2,11 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/core/dialog.dart';
 import 'package:once_power/core/notification.dart';
 import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/provider/tv.dart';
-import 'package:once_power/view/content/tv/tv_rename_dialog.dart';
 import 'package:once_power/widget/base/button.dart';
 
 class TVAddButton extends ConsumerWidget {

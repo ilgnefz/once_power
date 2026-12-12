@@ -38,13 +38,16 @@ class ReplaceInserterGroup extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppNumber.spaceSmall),
-          EasyTooltip(
-            waitDuration: .zero,
-            tip: context.tr(AppL10n.replaceWordTip),
-            child: BaseIcon(
-              icon: Icons.info_outline_rounded,
-              size: 18,
-              color: Colors.grey[400],
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: EasyTooltip(
+              waitDuration: .zero,
+              tip: context.tr(AppL10n.replaceWordTip),
+              child: BaseIcon(
+                icon: Icons.info_outline_rounded,
+                size: 18,
+                color: Colors.grey[400],
+              ),
             ),
           ),
         ],

@@ -4,11 +4,13 @@ import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/select.dart';
 import 'package:once_power/core/update/update.dart';
 import 'package:once_power/enmu/app.dart';
+import 'package:once_power/provider/csv.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
 import 'package:once_power/widget/base/tab_bar.dart';
 
 import 'advanced/advanced.dart';
+import 'csv/csv.dart';
 import 'date/date.dart';
 import 'normal/normal.dart';
 import 'organize/organize.dart';
@@ -77,6 +79,10 @@ class _ActionViewState extends ConsumerState<ActionView>
         );
       }
     });
+    // 上传 CSV 后整块替换左侧面板（不占用页签），对齐旧版 action.dart：
+    // 数据一进来就显示映射表，退出按钮在面板顶部，清完数据自动切回这里。
+    // 三者互斥由各按钮负责关掉别人，这里只按优先级选一块显示。
+    if (ref.watch(cSVDataProvider).isNotEmpty) return const CSVView();
     // 影视模式、修改日期模式都是整块替换左侧面板（不占用页签）。
     // 影视优先：从影视模式退出来时，日期页如果还开着会原样回来。
     if (ref.watch(isTVModeProvider)) {

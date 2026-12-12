@@ -7,64 +7,18 @@ import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/tv.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/base/dialog.dart';
-import 'package:once_power/widget/base/frosted_dialog.dart';
 import 'package:once_power/widget/base/text.dart';
 import 'package:once_power/widget/setting/menu.dart';
 
-/// 点分组标题上的编辑图标：改显示名，也能改类型。
+/// 影视模式的分组弹窗：改名（点分组标题上的编辑图标）和新建分组共用一个。
 ///
-/// 只改这两样显示状态（写进 `TVLayout.renamed` / `TVLayout.kinds`），不动解析
+/// 只改显示名和类型（写进 `TVLayout.renamed` / `TVLayout.kinds`），不动解析
 /// 结果——下次重新扫描时文件仍按文件名归回原组。清空输入等于恢复解析名；
-/// 类型选回原类型就等于移除覆盖。
-Future<void> showTvRenameDialog(
-  BuildContext context,
-  TVGroup group,
-  void Function(String name, TVKind kind) onSave,
-) => _showTvNameDialog(
-  context,
-  titleKey: AppL10n.tvRename,
-  initial: tvNameRuleOf(group),
-  initialKind: group.kind,
-  // 改名允许留空：那等于恢复解析出来的原名。
-  requireName: false,
-  onSave: onSave,
-);
-
-/// 点「添加分组」：和改名同一个弹窗，只是名字空着、类型默认「其他」。
-///
-/// 名称必填——空名字建出来的组在列表里没有标题，用户自己也认不出是哪个。
-Future<void> showTvAddDialog(
-  BuildContext context,
-  void Function(String name, TVKind kind) onCreate,
-) => _showTvNameDialog(
-  context,
-  titleKey: AppL10n.tvAddGroup,
-  initial: '',
-  initialKind: TVKind.other,
-  requireName: true,
-  onSave: onCreate,
-);
-
-Future<void> _showTvNameDialog(
-  BuildContext context, {
-  required String titleKey,
-  required String initial,
-  required TVKind initialKind,
-  required bool requireName,
-  required void Function(String name, TVKind kind) onSave,
-}) => showFrostedCompactDialog<void>(
-  context: context,
-  builder: (BuildContext dialogContext) => _TvNameDialog(
-    title: dialogContext.tr(titleKey),
-    initial: initial,
-    initialKind: initialKind,
-    requireName: requireName,
-    onSave: onSave,
-  ),
-);
-
-class _TvNameDialog extends StatefulWidget {
-  const _TvNameDialog({
+/// 类型选回原类型就等于移除覆盖。打开入口统一在 `core/dialog.dart`
+/// （`showTvRenameDialog` / `showTvAddDialog`）。
+class TvNameDialog extends StatefulWidget {
+  const TvNameDialog({
+    super.key,
     required this.title,
     required this.initial,
     required this.initialKind,
@@ -75,14 +29,16 @@ class _TvNameDialog extends StatefulWidget {
   final String title;
   final String initial;
   final TVKind initialKind;
+
+  /// 名称必填——空名字建出来的组在列表里没有标题，用户自己也认不出是哪个。
   final bool requireName;
   final void Function(String name, TVKind kind) onSave;
 
   @override
-  State<_TvNameDialog> createState() => _TvNameDialogState();
+  State<TvNameDialog> createState() => _TvNameDialogState();
 }
 
-class _TvNameDialogState extends State<_TvNameDialog> {
+class _TvNameDialogState extends State<TvNameDialog> {
   late final TextEditingController controller = TextEditingController(
     text: widget.initial,
   );

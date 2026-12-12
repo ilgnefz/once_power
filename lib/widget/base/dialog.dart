@@ -99,6 +99,11 @@ class const EasyDialog({
   /// 需要校验（名字为空、文本解析失败）的对话框传 `false`，自己在成功时
   /// `Navigator.pop`：不然校验没过也会被关掉，用户填的内容就没了。
   final bool autoPop = true,
+
+  /// 是否让 Enter 等同于点主按钮。
+  ///
+  /// 内容是多行输入框时要关掉：Enter 在那里是换行，不能被抢去保存。
+  final bool submitOnEnter = true,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -109,53 +114,60 @@ class const EasyDialog({
       if (autoPop) Navigator.of(context).pop();
     }
 
-    return EnterSubmit(
-      onSubmit: submit,
-      child: BaseDialog(
-        width: width ?? AppNumber.dialog,
-        child: Padding(
-          padding: const .symmetric(vertical: AppNumber.padding),
-          child: Column(
-            mainAxisSize: .min,
-            children: [
-              SizedBox(
-                height: AppNumber.widgetHeight,
-                child: BaseText(title, fontSize: 16),
+    final Widget dialog = BaseDialog(
+      width: width ?? AppNumber.dialog,
+      child: Padding(
+        padding: const .symmetric(vertical: AppNumber.padding),
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            Container(
+              padding: const .symmetric(horizontal: AppNumber.padding),
+              constraints: BoxConstraints(minHeight: AppNumber.widgetHeight),
+              child: BaseText(
+                title,
+                fontSize: 16,
+                maxLines: 2,
+                textAlign: .center,
               ),
-              const SizedBox(height: AppNumber.spaceMedium),
-              // Flexible：内容比窗口高时收缩，里面套的 SingleChildScrollView
-              // 才滚得起来；直接放的话长列表会把弹窗顶出屏幕。
-              Flexible(
-                child: padding == null
-                    ? child
-                    : Padding(padding: padding!, child: child),
+            ),
+            const SizedBox(height: AppNumber.spaceMedium),
+            // Flexible：内容比窗口高时收缩，里面套的 SingleChildScrollView
+            // 才滚得起来；直接放的话长列表会把弹窗顶出屏幕。
+            Flexible(
+              child: padding == null
+                  ? child
+                  : Padding(padding: padding!, child: child),
+            ),
+            const SizedBox(height: AppNumber.space),
+            Padding(
+              padding: const .symmetric(horizontal: AppNumber.padding),
+              child: Row(
+                children: [
+                  ?extraButton,
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () {
+                      onCancel?.call();
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(context.tr(AppL10n.dialogCancel)),
+                  ),
+                  const SizedBox(width: AppNumber.spaceSmall),
+                  TextButton(
+                    onPressed: submit,
+                    child: Text(saveLabel ?? context.tr(AppL10n.dialogSave)),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppNumber.space),
-              Padding(
-                padding: const .symmetric(horizontal: AppNumber.padding),
-                child: Row(
-                  children: [
-                    ?extraButton,
-                    const Spacer(),
-                    TextButton(
-                      onPressed: () {
-                        onCancel?.call();
-                        Navigator.of(context).pop();
-                      },
-                      child: Text(context.tr(AppL10n.dialogCancel)),
-                    ),
-                    const SizedBox(width: AppNumber.spaceSmall),
-                    TextButton(
-                      onPressed: submit,
-                      child: Text(saveLabel ?? context.tr(AppL10n.dialogSave)),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
+
+    return submitOnEnter
+        ? EnterSubmit(onSubmit: submit, child: dialog)
+        : dialog;
   }
 }

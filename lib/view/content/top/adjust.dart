@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/icon.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/core/dialog.dart';
 import 'package:once_power/provider/value.dart';
 import 'package:once_power/widget/base/dialog.dart';
-import 'package:once_power/widget/base/frosted_dialog.dart';
 import 'package:once_power/widget/base/icon.dart';
 import 'package:once_power/widget/base/input.dart';
 
@@ -25,13 +25,11 @@ class AdjustImage extends ConsumerWidget {
       onPressed: () => ref.read(viewImageWidthProvider.notifier).step(false),
       onSecondaryTap: () =>
           ref.read(viewImageWidthProvider.notifier).step(true),
-      onLongPress: () => showFrostedDialog<void>(
-        context: context,
-        builder: (_) => ImageSizeDialog(
-          initial: ref.read(viewImageWidthProvider),
-          onSave: (int value) =>
-              ref.read(viewImageWidthProvider.notifier).update(value),
-        ),
+      onLongPress: () => showImageSizeView(
+        context,
+        initial: ref.read(viewImageWidthProvider),
+        onSave: (int value) =>
+            ref.read(viewImageWidthProvider.notifier).update(value),
       ),
     );
   }

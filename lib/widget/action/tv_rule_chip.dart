@@ -102,7 +102,7 @@ class TVRuleChip extends StatelessWidget {
       // 在「宽度有界、没有 widthFactor」时会一路撑满，标签就变成整行宽。
       // Row 用 min 是按子宽收缩的。
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: .min,
         children: [Text(label, maxLines: 1, softWrap: false, style: textStyle)],
       ),
     );

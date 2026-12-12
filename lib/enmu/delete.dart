@@ -4,7 +4,6 @@ import 'package:once_power/constant/l10n.dart';
 enum DeleteMode { enter, part, type, extension }
 
 extension DeleteModeExtension on DeleteMode {
-  // TODO：删除 label
   String get label {
     switch (this) {
       case DeleteMode.enter:

@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/core/file_dialog.dart';
 import 'package:once_power/core/notification.dart';
 import 'package:once_power/core/preset.dart';
 import 'package:once_power/model/advance.dart';
@@ -16,8 +19,8 @@ import 'package:once_power/widget/base/text.dart';
 ///
 /// 边输边解析，下面实时显示「识别到几个预设」或者「为什么不是有效预设」，
 /// 用户不用等点了导入才知道格式不对。
-// TODO: 支持直接选/拖预设文件，读到内容后走同一个 PresetCodec.decode；
-// 选文件的库目前和现有依赖冲突，先只做粘贴。
+/// 除了粘贴，还能从 txt 文件导入：读出来先过一遍 [PresetCodec.decode]，
+/// 合规才填进输入框（复用同一套实时识别 / 合并逻辑），不合规当场提示。
 class PresetImportView extends ConsumerStatefulWidget {
   const PresetImportView({super.key});
 
@@ -52,6 +55,30 @@ class _PresetImportViewState extends ConsumerState<PresetImportView> {
     _parse();
   }
 
+  /// 从 txt 文件导入：读出来先验证是不是合规预设，合规则填入输入框。
+  ///
+  /// 这里先 decode 一次是为了「读进来就知道对不对」——不合规直接提示，
+  /// 不把一段无效文本塞进输入框让用户困惑；_save 时还会再 decode 一次。
+  Future<void> _importTxt() async {
+    final String? path = await pickFile(extensions: const <String>['txt']);
+    if (path == null) return; // 取消
+    final String text;
+    try {
+      text = await File(path).readAsString();
+    } catch (e) {
+      showPresetImportTxtErrorNotification('$e');
+      return;
+    }
+    if (!mounted) return;
+    final PresetDecode result = PresetCodec.decode(text);
+    if (!result.ok) {
+      showPresetImportErrorNotification(_errorText(context, result));
+      return;
+    }
+    controller.text = text;
+    _parse();
+  }
+
   @override
   Widget build(BuildContext context) {
     return EasyDialog(
@@ -79,6 +106,10 @@ class _PresetImportViewState extends ConsumerState<PresetImportView> {
                 child: Text(context.tr(AppL10n.presetPaste)),
               ),
               TextButton(
+                onPressed: _importTxt,
+                child: Text(context.tr(AppL10n.presetImportTxt)),
+              ),
+              TextButton(
                 onPressed: controller.text.isEmpty
                     ? null
                     : () {
@@ -87,8 +118,16 @@ class _PresetImportViewState extends ConsumerState<PresetImportView> {
                       },
                 child: Text(context.tr(AppL10n.presetClear)),
               ),
-              const Spacer(),
-              Flexible(child: _status(context)),
+              SizedBox(width: 64.0),
+              // 不能用 Spacer + Flexible：两者都是 flex: 1，剩余空间会被对半
+              // 分掉，状态文字只能落在四分之三处，看着像「没靠右」。这里让
+              // 状态独占剩余宽度，再靠右对齐。
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: _status(context),
+                ),
+              ),
             ],
           ),
         ],
@@ -111,6 +150,9 @@ class _PresetImportViewState extends ConsumerState<PresetImportView> {
         fontSize: 12,
         color: Colors.green,
         maxLines: 2,
+        // 长提示会把这块宽度占满，不加 textAlign 的话换行后的每一行都从左
+        // 边起，看着就不像是靠右的。
+        textAlign: .right,
       );
     }
     return BaseText(
@@ -118,6 +160,7 @@ class _PresetImportViewState extends ConsumerState<PresetImportView> {
       fontSize: 12,
       color: Colors.red,
       maxLines: 2,
+      textAlign: .right,
     );
   }
 

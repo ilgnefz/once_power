@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/core/context_menu.dart';
+import 'package:once_power/core/dialog.dart';
 import 'package:once_power/core/tv/tv_mix.dart';
 import 'package:once_power/core/tv/tv_reorder.dart';
 import 'package:once_power/enmu/tv.dart';
@@ -16,8 +17,6 @@ import 'package:once_power/src/rust/api/model.dart';
 import 'package:once_power/view/content/empty.dart';
 import 'package:once_power/view/content/tv/tv_group_header.dart';
 import 'package:once_power/view/content/tv/tv_item.dart';
-import 'package:once_power/view/content/tv/tv_rename_dialog.dart';
-import 'package:once_power/view/content/tv/tv_split_dialog.dart';
 
 /// 影视模式的内容区：视频按「剧集 / 番剧 / 电影 / 其他」分组摆开。
 ///

@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.14.0-beta.2";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 498263848;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -63803328;
 
 // Section: executor
 
@@ -681,6 +681,43 @@ fn wire__crate__api__av__read_video_meta_impl(
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok = Ok::<_, ()>(crate::api::av::read_video_meta(&api_p))?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__dialog__save_file_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "save_file",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_default_name = <String>::sse_decode(&mut deserializer);
+            let api_extensions = <Vec<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::dialog::save_file(
+                        api_default_name,
+                        api_extensions,
+                    ))?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -1333,10 +1370,11 @@ fn pde_ffi_dispatcher_primary_impl(
         17 => wire__crate__api__image__read_photo_meta_impl(port, ptr, rust_vec_len, data_len),
         18 => wire__crate__api__image__read_photo_meta_from_impl(port, ptr, rust_vec_len, data_len),
         19 => wire__crate__api__av__read_video_meta_impl(port, ptr, rust_vec_len, data_len),
-        25 => {
+        20 => wire__crate__api__dialog__save_file_impl(port, ptr, rust_vec_len, data_len),
+        26 => {
             wire__crate__api__model__video_meta_info_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        26 => wire__crate__api__model__visual_info_default_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__model__visual_info_default_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1354,11 +1392,11 @@ fn pde_ffi_dispatcher_sync_impl(
         4 => wire__crate__api__collate__collation_keys_impl(ptr, rust_vec_len, data_len),
         7 => wire__crate__api__simple__generate_id_impl(ptr, rust_vec_len, data_len),
         9 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__simple__set_atime_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__simple__set_ctime_impl(ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__simple__set_mtime_impl(ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__simple__simplified_to_traditional_impl(ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__simple__traditional_to_simplified_impl(ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__simple__set_atime_impl(ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__simple__set_ctime_impl(ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__simple__set_mtime_impl(ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__simple__simplified_to_traditional_impl(ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__simple__traditional_to_simplified_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

@@ -730,6 +730,33 @@ void showPresetCopiedNotification() {
   );
 }
 
+/// 预设文本已写进 [path] 对应的 txt 文件。
+void showPresetExportedNotification(String path) {
+  _show(
+    NotificationType.success,
+    tr(AppL10n.presetExported, namedArgs: <String, String>{'path': path}),
+    '',
+  );
+}
+
+/// 写盘失败，[err] 是底层错误。
+void showPresetExportFailedNotification(String err) {
+  _show(
+    NotificationType.error,
+    tr(AppL10n.presetExportFailed, namedArgs: <String, String>{'err': err}),
+    '',
+  );
+}
+
+/// 读取导入 txt 失败，[err] 是底层错误。
+void showPresetImportTxtErrorNotification(String err) {
+  _show(
+    NotificationType.error,
+    tr(AppL10n.presetImportTxtError, namedArgs: <String, String>{'err': err}),
+    '',
+  );
+}
+
 /// 导入了 [added] 套，[skipped] 套因为重名跳过。
 void showPresetImportedNotification({
   required int added,

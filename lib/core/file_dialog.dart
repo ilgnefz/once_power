@@ -19,3 +19,14 @@ Future<List<String>> pickFiles() async {
   if (!Platform.isWindows) return const <String>[];
   return rust_dialog.pickFiles();
 }
+
+/// 另存为：让用户选保存路径，取消时返回 null。
+///
+/// [defaultName] 预填文件名，[extensions] 是后缀过滤（不带点）。
+Future<String?> saveFile({
+  required String defaultName,
+  List<String> extensions = const <String>[],
+}) async {
+  if (!Platform.isWindows) return null;
+  return rust_dialog.saveFile(defaultName: defaultName, extensions: extensions);
+}

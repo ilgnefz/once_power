@@ -74,6 +74,13 @@ class AppL10n {
   static const String presetErrorEmpty = 'action.advance.presetErrorEmpty';
   static const String presetErrorNone = 'action.advance.presetErrorNone';
   static const String presetCopyEmpty = 'action.advance.presetCopyEmpty';
+  // 预设的 txt 文件导入 / 导出
+  static const String presetExportTxt = 'action.advance.presetExportTxt';
+  static const String presetImportTxt = 'action.advance.presetImportTxt';
+  static const String presetExported = 'action.advance.presetExported';
+  static const String presetExportFailed = 'action.advance.presetExportFailed';
+  static const String presetImportTxtError =
+      'action.advance.presetImportTxtError';
   /* ---------- Action Advance Delete---------- */
   static const String deleteAction = 'action.advance.delete.label';
   static const String deleteMenu = 'action.advance.delete.title';
@@ -90,7 +97,6 @@ class AppL10n {
   static const String deleteSpace = 'action.advance.delete.space';
   static const String deleteExtensionHint =
       'action.advance.delete.extensionHint';
-  // TODO: 改名
   static const String removeExtension = 'action.advance.delete.deleteExtension';
   /* ---------- Action Advance Add---------- */
   static const String addAction = 'action.advance.add.label';
@@ -431,6 +437,11 @@ class AppL10n {
   static const String csvDecodeErrorTitle = 'bottom.csvDecodeErrorTitle';
   static const String csvDecodeError = 'bottom.csvDecodeError';
   static const String logDecodeError = 'bottom.logDecodeError';
+  // CSV 面板（上传映射表后替换左侧功能区）
+  static const String csvTitle = 'csv.title';
+  static const String csvDelete = 'csv.delete';
+  static const String csvMatch = 'csv.match';
+  static const String csvExit = 'csv.exit';
   static const String tv = 'bottom.tv';
   static const String modifyDate = 'bottom.date';
   static const String export = 'bottom.export';
