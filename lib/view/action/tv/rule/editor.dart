@@ -111,7 +111,10 @@ class TVTemplateEditorState extends ConsumerState<TVTemplateEditor> {
         ),
         const SizedBox(height: AppNumber.spaceSmall),
         Container(
-          padding: const .symmetric(vertical: AppNumber.paddingSmall),
+          padding: const .symmetric(
+            vertical: AppNumber.paddingSmall,
+            horizontal: 4.0,
+          ),
           decoration: BoxDecoration(
             borderRadius: .circular(AppNumber.radius),
             border: .all(color: theme.colorScheme.outline),

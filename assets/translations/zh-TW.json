@@ -379,7 +379,7 @@
     },
     "removeUnchecked": "移除未勾選",
     "removeChecked": "移除已勾選",
-    "invertSelection": "反向選取",
+    "invertSelection": "反向勾選",
     "conditionFilter": "條件過濾",
     "menu": {
       "local": "打開位置",
@@ -426,8 +426,8 @@
     "filter": {
       "extension": "按副檔名",
       "folder": "按資料夾",
-      "select": "選中",
-      "unselect": "取消選中",
+      "select": "勾選",
+      "unselect": "取消勾選",
       "remove": "移除",
       "all": "全選",
       "close": "關閉",
@@ -588,7 +588,7 @@
     }
   },
   "dialog": {
-    "image": "自定義圖片大小",
+    "image": "左鍵放大檢視，右鍵縮小檢視，長按自訂大小",
     "imageHint": "請輸入圖片顯示寬度",
     "openError": "打開失敗",
     "fileNotExist": "檔案路徑不存在",

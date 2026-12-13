@@ -106,6 +106,10 @@ class TvInfoGroups extends _$TvInfoGroups {
       if (hits != null) {
         cached[group.id] = hits;
         _write(group.id, TVInfoState(fetched: true, items: hits));
+        // 候选一到就把名字改上，别等这一组（或后面各组）的详情请求：
+        // 片名 / 年份 / 原名已经在候选里了，先看得到文件名变化，集标题
+        // 等详情回来再补一次。
+        if (ref.read(isTVModeProvider)) updateNameBy(ref.container);
         if (hits.isNotEmpty) await _ensureDetail(group, hits.first);
         continue;
       }
@@ -143,6 +147,10 @@ class TvInfoGroups extends _$TvInfoGroups {
             fallback: result.fallback,
           ),
         );
+        // 候选已到位：先把名字改上，让用户立刻看到变化，不必等这一组
+        // （以及后面各组）的详情请求串行跑完。集标题要等详情，回来后
+        // _ensureDetail 会再改一次补上。
+        if (ref.read(isTVModeProvider)) updateNameBy(ref.container);
         if (result.items.isNotEmpty) {
           await _ensureDetail(group, result.items.first);
         }
@@ -150,7 +158,7 @@ class TvInfoGroups extends _$TvInfoGroups {
         _write(group.id, TVInfoState(fetched: true, error: result.error));
       }
     }
-    // 资料变了，影视模式的新名字跟着变。
+    // 收尾再统一改一次：详情失败 / 无候选的组这时也用最终状态定稿。
     if (ref.read(isTVModeProvider)) updateNameBy(ref.container);
   }
 

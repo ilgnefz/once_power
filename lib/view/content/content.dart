@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/core/update/update.dart';
 import 'package:once_power/core/upload.dart';
 import 'package:once_power/enmu/app.dart';
+import 'package:once_power/provider/controller.dart';
 import 'package:once_power/provider/file.dart';
 import 'package:once_power/provider/scan.dart';
 import 'package:once_power/provider/switch.dart';
@@ -81,9 +82,15 @@ class ContentView extends StatelessWidget {
                   body = ContentListView();
                 }
 
-                return DropTarget(
-                  onDrop: (DropDetails details) => dropFiles(details, ref),
-                  child: body,
+                return GestureDetector(
+                  // 点在列表末尾的留白 / 空态上：取消选中。条目自己的点击（行、
+                  // 格子里的手势）会先赢下手势竞技场，这里只在没点中条目时收到。
+                  behavior: HitTestBehavior.opaque,
+                  onTap: ref.read(selectionControllerProvider).clear,
+                  child: DropTarget(
+                    onDrop: (DropDetails details) => dropFiles(details, ref),
+                    child: body,
+                  ),
                 );
               },
             ),

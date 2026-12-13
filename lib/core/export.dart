@@ -4,26 +4,19 @@ import 'dart:io';
 import 'package:once_power/model/file.dart';
 import 'package:once_power/src/rust/api/model.dart';
 
-/// 把文件名列表拼成导出行：原文件名, 新文件名（新名和旧名相同则留空）。
+/// 把文件名列表拼成导出行：`原文件名, `（新名一列留空，供用户填完再导回）。
 ///
-/// 带扩展名时用 [FileInfoExtension] 的 fullOldName / fullNewName，
-/// 目录（ext 为空）和没有扩展名的文件天然只写名字，不会多个点。
+/// 保留逗号后的空列是必要的：CSV 导入侧要求每行恰好两列，只写原名会被判为
+/// 不合规。带扩展名时用 [FileInfoExtension] 的 fullOldName，目录（ext 为空）
+/// 和没有扩展名的文件天然只写名字，不会多个点。
 String buildExportContent(
   Iterable<FileInfo> files, {
   required bool includeExt,
 }) {
   final StringBuffer buffer = StringBuffer();
   for (final FileInfo file in files) {
-    // 旧版：a=原名, b=(新名==原名 ? '' : 新名)，再按 includeExt 补扩展名。
-    // 判断相等用不带扩展名的 name，和旧版一致。
-    final String newBase = file.newName == file.name ? '' : file.newName;
     final String a = includeExt ? file.fullOldName : file.name;
-    final String b = newBase.isEmpty
-        ? ''
-        : includeExt
-        ? file.fullNewName
-        : newBase;
-    buffer.writeln('$a, $b');
+    buffer.writeln('$a, ');
   }
   return buffer.toString();
 }

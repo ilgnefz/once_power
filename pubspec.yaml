@@ -30,8 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.11.1
-  cupertino_ui: ^1.1.7
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -60,7 +60,7 @@ dependencies:
     path: E:/Workspace/FlutterPackages/flutter_drag_expansion
   flutter_dropdown:
     path: E:/Workspace/FlutterPackages/flutter_dropdown
-  flutter_svg: ^2.5.0
+  flutter_svg: ^2.6.0
   flutter_multi_select_reorder:
     path: E:/Workspace/FlutterPackages/flutter_multi_select_reorder
   flutter_side_anchor_nav:
@@ -83,8 +83,8 @@ dependencies:
     path: E:/Workspace/FlutterPackages/flutter_time_picker
   freezed_annotation: ^3.1.0
   fvp: ^0.40.0
-  image: ^4.9.2
-  video_player: ^2.14.0
+  image: ^4.13.1
+  video_player: ^2.14.1
   url_launcher: ^6.3.3
 
 dev_dependencies:

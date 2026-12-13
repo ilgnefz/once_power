@@ -379,7 +379,7 @@
     },
     "removeUnchecked": "未チェックを削除",
     "removeChecked": "チェック済みを削除",
-    "invertSelection": "選択を反転",
+    "invertSelection": "チェックを反転",
     "conditionFilter": "条件フィルター",
     "menu": {
       "local": "場所を開く",
@@ -426,8 +426,8 @@
     "filter": {
       "extension": "拡張子で絞り込み",
       "folder": "フォルダーで絞り込み",
-      "select": "選択",
-      "unselect": "選択解除",
+      "select": "チェック",
+      "unselect": "チェック解除",
       "remove": "削除",
       "all": "すべて選択",
       "close": "閉じる",
@@ -588,7 +588,7 @@
     }
   },
   "dialog": {
-    "image": "画像サイズをカスタマイズ",
+    "image": "左クリックで拡大、右クリックで縮小、長押しでサイズ変更",
     "imageHint": "画像の表示幅を入力してください",
     "openError": "開けませんでした",
     "fileNotExist": "ファイルパスが存在しません",

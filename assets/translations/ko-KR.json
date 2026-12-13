@@ -379,7 +379,7 @@
     },
     "removeUnchecked": "선택 안 함 제거",
     "removeChecked": "선택함 제거",
-    "invertSelection": "선택 반전",
+    "invertSelection": "체크 반전",
     "conditionFilter": "조건 필터",
     "menu": {
       "local": "위치 열기",
@@ -426,8 +426,8 @@
     "filter": {
       "extension": "확장자로 필터",
       "folder": "폴더로 필터",
-      "select": "선택",
-      "unselect": "선택 해제",
+      "select": "체크",
+      "unselect": "체크 해제",
       "remove": "제거",
       "all": "전체 선택",
       "close": "닫기",
@@ -588,7 +588,7 @@
     }
   },
   "dialog": {
-    "image": "이미지 크기 사용자 지정",
+    "image": "왼쪽 클릭 확대, 오른쪽 클릭 축소, 길게 눌러 크기 지정",
     "imageHint": "이미지 표시 너비를 입력하세요",
     "openError": "열기 실패",
     "fileNotExist": "파일 경로가 없습니다",

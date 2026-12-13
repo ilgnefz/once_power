@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/constant/text.dart';
@@ -36,7 +34,10 @@ class WindowService {
     // 拖边缩放时影子跟不上（还显示上一次的尺寸），激活时也会闪一下经典
     // 标题栏。这里只藏标题栏、把阴影留给 DWM：阴影跟手，代价是左右 / 下边
     // 留一条合成器画的 sizing frame（上边由 WM_NCCALCSIZE 让给内容）。
-    if (!Platform.isMacOS) window.hasShadow = true;
+    // if (!Platform.isMacOS) {
+    //   window.setFrameless(true);
+    //   window.hasShadow = true;
+    // }
     // 这里不调 hide()：窗口在 runner 里创建时就不带 WS_VISIBLE，一直藏到
     // [reveal] 被调用。多一次 hide 只会在「谁先显示」上抢时序，表现就是窗口
     // 闪一下又消失，等下一次布局才重新露出来。

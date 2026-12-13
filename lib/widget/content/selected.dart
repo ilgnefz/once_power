@@ -39,7 +39,7 @@ class SelectedItem extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.primaryContainer
-                  .withValues(alpha: .4),
+                  .withValues(alpha: .3),
               borderRadius: borderRadius,
             ),
           ),

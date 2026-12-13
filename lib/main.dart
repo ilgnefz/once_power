@@ -26,6 +26,7 @@ import 'provider/value.dart';
 import 'widget/base/notification.dart';
 
 // TODO: 通过系统右键菜单启动有异常
+// TODO: 测试整理大文件
 
 Future<void> main(List<String> args) async {
   await AppConfig.init(args);

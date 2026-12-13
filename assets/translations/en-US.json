@@ -379,7 +379,7 @@
     },
     "removeUnchecked": "Drop uncheck",
     "removeChecked": "Drop checked",
-    "invertSelection": "Invert",
+    "invertSelection": "Invert check",
     "conditionFilter": "Condition",
     "menu": {
       "local": "Open Location",
@@ -426,8 +426,8 @@
     "filter": {
       "extension": "By extension",
       "folder": "By folder",
-      "select": "Select",
-      "unselect": "Unselect",
+      "select": "Check",
+      "unselect": "Uncheck",
       "remove": "Remove",
       "all": "Select all",
       "close": "Close",
@@ -588,7 +588,7 @@
     }
   },
   "dialog": {
-    "image": "Custom image size",
+    "image": "Left-click to zoom in, right-click to zoom out, long-press to set custom size",
     "imageHint": "Enter the image display width",
     "openError": "Open Error",
     "fileNotExist": "File path not exist",

@@ -96,6 +96,20 @@ class Scan extends _$Scan {
   void start(List<String> paths, {required int added, String? note}) {
     if (state.running || paths.isEmpty) return;
 
+    // 过滤重复路径：对齐旧版 addFileInfo —— 以当前列表里已有的 path 为准，
+    // 同一次拖入里重复的也只留第一条。追加模式下 clearList 不清列表，老文件
+    // 同样参与去重；FileInfo.path 就是传入的原始路径（Rust 侧 raw.to_string()），
+    // 所以这里直接按字符串比，不必等扫描结果回来。
+    final Set<String> seen = ref
+        .read(fileListProvider)
+        .map((e) => e.path)
+        .toSet();
+    final List<String> unique = <String>[
+      for (final String path in paths)
+        if (seen.add(path)) path,
+    ];
+    if (unique.isEmpty) return;
+
     // 新一批读取开始：上一批可能还在后台生成封面，先让它停下。
     cancelThumbnails();
     _buffer.clear();
@@ -104,17 +118,17 @@ class Scan extends _$Scan {
     _cancelled = false;
     _note = note;
     _insertAt = StorageService.getBoolDefault(AppKeys.addFirst) ? 0 : -1;
-    state = ScanState(running: true, added: added, total: paths.length);
+    state = ScanState(running: true, added: added, total: unique.length);
     // 用时交给 elapsedProvider：重命名也用同一个表，底部只有一个「用时」。
     // 凭据留给 _finish —— 边扫描边改名时，这里不能把重命名的表停掉。
     _timer = ref.read(elapsedProvider.notifier).start();
-    _notice = showScanNotification(total: paths.length, onCancel: stop);
+    _notice = showScanNotification(total: unique.length, onCancel: stop);
     _noticeAt = DateTime.fromMillisecondsSinceEpoch(0);
 
     // 一次调用把全部路径交给 Rust，批内 par_iter 8 路并行解析。
     // 之前拆成「前 20 条 chunk=1 + 剩下的大批」：chunk=1 那 20 条是串行读取，
     // 42 张 9MB 的图要 9s，而旧版 8 个 isolate 全并行只要 1s。
-    _sub = scanFiles(paths).listen(
+    _sub = scanFiles(unique).listen(
       (FileInfo info) {
         // 顺序由 Rust 保证（批内 collect 保序 + 单线程逐条 add），这里只 append。
         _buffer.add(info);

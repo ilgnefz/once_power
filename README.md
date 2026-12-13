@@ -1,106 +1,196 @@
-# once_power
+<div align="center"><img src="doc/logo.webp" alt="OncePower"></div>
 
-A new Flutter project.
+<!-- markdownlint-disable MD033 -->
 
-## Getting Started
+<p></p>
+<p align="center">简体中文 | <a href="README-EN.md" style="text-decoration:none;">English</a></p>
+<!-- markdownlint-enable MD033 -->
 
-This project is a starting point for a Flutter application.
+**OncePower** 是一款集**批量重命名文件**并**整理文件**于一身的桌面端工具。用户无需学习编写正则表达式就能对文件名称进行高级匹配并修改。软件开发的初衷是想要对图片进行批量重命名，因此拥有特别针对图片视频的功能——**视图模式**，来预览图片和视频。
 
-A few resources to get you started if this is your first Flutter project:
+# 语言平台支持
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- **English**、**简体中文**、**繁体中文**、**日本語**、**한국어**
+- **Windows**、**Linux**、**macOS**
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+# 快速上手
 
-## 图标字体
+目录：[基本操作](#基本操作)、[替换和保留模式](#替换和保留模式)、[CSV 文件命名](#csv-文件命名)、[影视重命名](#影视重命名)、[高级模式](#高级模式)、[整理模式](#整理模式)
 
-界面图标不直接用 `SvgPicture` 渲染，而是在构建期编译成一个图标字体，运行时走
-`Icon`。原因：每个 SVG 都要异步加载、逐帧把矢量路径栅格化，54 个图标在首帧能吃掉
-约 490ms，并且会先画出空白占位再补帧；字体的字形由引擎启动时一次性加载、只往共享
-字形图集里栅格化一次，首帧就是完整的。
+## 基本操作
 
-图标字体由 `tool/icons` 生成，**它是构建期工具，不参与 App 运行，也不会打进安装包**。
+### 添加文件
 
-### 产物
+通过左下角的按钮，或者直接拖动文件到软件内来进行添加
 
-| 产物 | 位置 | 说明 |
-| --- | --- | --- |
-| `app_icons.ttf` | `assets/fonts/` | 在 `pubspec.yaml` 里声明为 `AppIcons` 字体族 |
-| `icon_data.dart` | `lib/constant/` | `AppIconsData` 常量 + `appIconsByPath` 路径映射，生成物，勿手改 |
+![34](doc\\01.gif)
 
-运行时链路：`BaseIcon(svg: ...)` 拿资源路径查 `appIconsByPath`，命中就返回 `Icon`，
-没命中回落 `SvgPicture`。所以调用点不需要关心图标来自字体还是 SVG。
+### 添加文件夹
 
-### 首次准备
+选中添加文件夹后，如果添加的是文件夹，就添加文件夹本身
 
-需要 Node.js（本机 v22）和 npm。
+![17](doc\\02.gif)
 
-```bash
-cd tool/icons
-npm install
-```
+添加文件夹旁边的图标按钮，用来添加文件夹下的子文件夹（不添加文件夹本身）
 
-`node_modules/` 已在 `.gitignore` 里，换机器时重装即可。
+![18](doc\\03.gif)
 
-### 日常命令
+### 追加模式
 
-```bash
-cd tool/icons
-npm run gen      # assets/icons/*.svg → app_icons.ttf + icon_data.dart
-npm run verify   # 字形与原 SVG 逐像素比对，出报告和对比图
-```
+如果不选择追加模式，新添加的文件会替换原本的文件
 
-`verify` 会打印每个图标的差异比例（正常 0.1%~1.9%），末尾给最大值与均值，并生成
-`build/icon_font/diff.png`：每格左侧是原 SVG，右侧是字体字形，扫一眼就能看出哪个坏。
+![32](doc\\04.gif)
 
-### 修改已有图标
+选择了追加模式，之前的文件不会被移除
 
-1. 用 Inkscape / Figma 编辑 `assets/icons/xxx.svg`，保持文件名不变；
-2. `npm run gen`；
-3. `npm run verify`，检查 `build/icon_font/diff.png` 中对应的一格；
-4. 完全重启 App。
+![33](doc\\05.gif)
 
-不需要改动任何 Dart 文件。
+### 列表操作
 
-### 新增图标
+我们可以通过拖动列表项，来快速调整文件的位置
 
-路径常量类是手写的，生成器不管它，所以比改图标多一步：
+![35](doc\\06.gif)
 
-1. 把 `new-icon.svg` 放进 `assets/icons/`，文件名用小写 kebab-case；
-2. 在 `lib/constant/icon.dart` 中加一行
-   `static const String newIcon = '${basePath}new-icon.svg';`；
-3. `npm run gen`，自动生成 `AppIconsData.newIcon` 与映射条目；
-4. 用 `BaseIcon(svg: AppIcons.newIcon)` 调用。
+### 折叠原名称
 
-生成器会自动把文件名转成驼峰常量名。
+如果觉得原名称显示太宽，可以折叠原名称显示的宽度
 
-### 默认特例
+![43](doc\\07.gif)
 
-- `logo.svg` 在 `SKIP` 名单里。它是双色插画（浅紫底卡 + 白色闪电），压成单色字形会
-  丢掉底卡，因此始终留在 SVG 路径。
-- `case.svg` 的常量名被重映射为 `cases`，因为 `case` 是 Dart 关键字。
+### 列表项右键菜单
 
-### 为什么不能换第三方工具导出
+如果列表数量很多，可以通过右键菜单快速移动至首尾
 
-IcoMoon、iconfont、Fantasticon 这类工具都是「SVG 路径直转字形」，不处理两件事，而这
-两件恰好是本项目绕不开的：
+![36](doc\\08.gif)
 
-- **描边转填充**：6 个纯描边图标（`cycle`、`trash`、`ruler`、`screenshot`、`today`、
-  `file-up`）直转只剩一条中线，形状差 60%~76%；
-- **evenodd 转 nonzero**：一批图标靠 `fill-rule="evenodd"` 挖孔（`warning` 的感叹号、
-  `auto-run` 的开口），字体只有 nonzero 规则，孔会被填成实心。
+右键菜单根据不同的模式有不同的差异，可以自己试验一下每个选项的功能
 
-`gen.mjs` 的做法是先用 resvg 按 2000px 白底栅格化，再用 potrace 矢量化成填充轮廓，
-最后按轮廓嵌套深度修正绕向。这也是 `verify` 的意义：确认这一步没有把形状改坏。
+### 视图模式
 
-### 已知限制
+点击底部图标按钮，开启预览图片和视频功能，该功能会移除其他类型的文件
 
-- `gen.mjs` 与 `verify.mjs` 都把项目根硬编码为 `E:/Workspace/Desktop/once_power`，
-  换路径或在新机器上 clone 后需要修改这一行。
-- 字形码位按文件名排序后的序号分配（`0xe001 + i`），增删图标会让后续标号整体漂移，
-  `icon_data.dart` 会整份重写：可以正常编译，但 git diff 较大。
-- 字体在应用启动时加载，修改后需完全重启；热重载不会重新读取 ttf。
+![21](doc\\09.gif)
+
+可以双击预览大图
+
+![22](doc\\10.gif) 
+
+### 组
+
+组是高级模式和整理模式才有的功能
+
+通过组模式可以给不同组的文件应用不同的命名效果
+
+![40](doc\\11.gif) 
+
+### 更改图片显示大小
+
+如果在高分辨率屏幕中查看预览图片，觉得图片显示太小，可以长按视图模式右上角的图标按钮，更改图片显示的宽度
+
+![41](doc\\12.gif)
+
+## 替换和保留模式
+
+### 主要区别
+
+#### **默认状态**
+
+![1](doc\\13.gif)
+
+#### **匹配内容**
+
+![2](doc\\14.gif)
+
+匹配输入框右边的按钮点亮后会变成匹配长度：
+
+![5](doc\\15.gif)
+
+#### **修改内容**
+
+![3](doc\\16.gif)
+
+修改输入框里有一个日期按钮，点击会自动填入今天的日期，可以在设置里更改日期格式：
+
+![4](doc\\17.gif)
+
+修改输入框右边的按钮点亮后会变成不区分大小写：
+
+![6](doc\\18.gif)
+
+### 日期命名
+
+点击日期项最右边的按钮，使用文件日期重命名（要想更灵活的日期格式请使用高级模式）
+
+![9](doc\\19.gif)
+
+### 前缀和后缀
+
+通过输入
+
+![10](doc\\20.gif)
+
+通过上传文件
+
+![11](doc\\21.gif)
+
+也可以直接编辑文件上传的内容（不会更改文件本身内容）
+
+![12](doc\\22.gif)
+
+### 序列
+
+![13](doc\\23.gif)
+
+### 扩展
+
+批量修改文件扩展名
+
+![14](doc\\24.gif)
+
+### 区分选项
+
+分类进行序列添加
+
+![15](doc\\25.gif)
+
+如果使用日期命名，会将日期相同的文件添加为一组序列，再按照文件类型和扩展细区分添加序列
+
+## CSV 文件命名 
+
+点击底部上传 CSV 文件按钮，可以上传 CSV 文件，或者 CSV 格式的 TXT 文件，还可以上传本软件生成的日志文件，来批量重命名
+
+![23](doc\\26.gif)
+
+## 影视重命名 
+
+软件会文件夹分组，根据视频名称来识别视频是否是影视视频，你也可以主动将没识别出的视频修改影视视频
+
+![23](doc\\27.gif)
+
+## 高级模式
+
+可以根据需求使用 3 个不同功能的菜单
+
+![](doc\\28.gif)
+
+## 整理模式
+
+有时候修改好文件名后，我们需要将文件移动到其他文件夹。这时候就可以使用整理模式，它有以下几种移动选项：
+
+- 默认：将选中的文件全部移动到**目标文件夹**内
+- 组名分类：通过**设置组文件夹**按钮，为不同组设置不同的文件夹
+- 类型分类：通过设置**类型文件夹**按钮，为不同类型的文件设置不同的文件夹
+- 日期分类：根据日期来分类不同日期的文件，并创建以日期为名称的文件夹
+- 顶级文件夹、删除选中文件、删除空文件夹软件内有释义
+
+![image-20260423125925490](doc\\29.gif)
+
+# LICENSE
+
+[GPL 3.0 License](./LICENSE)
+
+
+
+
+
+
