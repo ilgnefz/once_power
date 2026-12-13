@@ -17,6 +17,18 @@ extension AdvanceTypeExtension on AdvanceType {
     }
   }
 
+  /// 菜单标题：新建这种菜单时弹窗的标题。
+  String get title {
+    switch (this) {
+      case AdvanceType.delete:
+        return tr(AppL10n.deleteMenu);
+      case AdvanceType.add:
+        return tr(AppL10n.addMenu);
+      case AdvanceType.replace:
+        return tr(AppL10n.replaceMenu);
+    }
+  }
+
   /// 条目开头的动词色：删红、增绿、改蓝。
   Color get color {
     switch (this) {

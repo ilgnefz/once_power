@@ -65,7 +65,6 @@ class AppL10n {
   static const String presetCopy = 'action.advance.presetCopy';
   static const String presetCopied = 'action.advance.presetCopied';
   static const String presetSelectAll = 'action.advance.presetSelectAll';
-  static const String presetSelectNone = 'action.advance.presetSelectNone';
   static const String presetApplied = 'action.advance.presetApplied';
   static const String presetAppended = 'action.advance.presetAppended';
   static const String presetErrorNot = 'action.advance.presetErrorNot';
@@ -87,7 +86,6 @@ class AppL10n {
   static const String deleteType = 'action.advance.delete.type';
   static const String deletePart = 'action.advance.delete.part';
   static const String deleteExtension = 'action.advance.delete.extension';
-  static const String positionLabel = 'action.advance.delete.positionLabel';
   static const String deleteTypeLabel = 'action.advance.delete.typeLabel';
   static const String deleteDigit = 'action.advance.delete.digit';
   static const String deleteCapital = 'action.advance.delete.capital';
@@ -237,7 +235,6 @@ class AppL10n {
   static const String dateTitle = 'action.date.title';
   static const String dateHint = 'action.date.hint';
   static const String dateNote = 'action.date.note';
-  static const String dateExit = 'action.date.exit';
   static const String dateInterval = 'action.date.interval';
   static const String dateFullReplace = 'action.date.fullReplace';
   static const String dateSelf = 'action.date.self';
@@ -423,7 +420,6 @@ class AppL10n {
   static const String menuRemove = 'content.menu.remove';
   static const String menuBatchRemove = 'content.menu.batchRemove';
   static const String menuToggle = 'content.menu.toggle';
-  static const String menuCancel = 'content.menu.cancel';
 
   /* ---------- Bottom ---------- */
   static const String save = 'bottom.save';
@@ -441,13 +437,11 @@ class AppL10n {
   static const String csvTitle = 'csv.title';
   static const String csvDelete = 'csv.delete';
   static const String csvMatch = 'csv.match';
-  static const String csvExit = 'csv.exit';
   static const String tv = 'bottom.tv';
   static const String modifyDate = 'bottom.date';
   static const String export = 'bottom.export';
   static const String setting = 'bottom.setting';
   static const String undo = 'bottom.undo';
-  static const String task = 'bottom.task';
   static const String added = 'bottom.added';
   static const String processed = 'bottom.processed';
   static const String time = 'bottom.time';
@@ -522,7 +516,6 @@ class AppL10n {
   static const String appearance = 'setting.appearance.label';
   static const String light = 'setting.appearance.light';
   static const String dark = 'setting.appearance.dark';
-  static const String system = 'setting.appearance.system';
   static const String color = 'setting.appearance.color';
   static const String background = 'setting.appearance.background';
   static const String icon = 'setting.appearance.icon';
@@ -545,9 +538,7 @@ class AppL10n {
   static const String logName = 'setting.log.name';
   static const String logCount = 'setting.log.count';
   static const String logAction = 'setting.log.action';
-  static const String logPreview = 'setting.log.preview';
   static const String logRestore = 'setting.log.restore';
-  static const String logDelete = 'setting.log.delete';
   static const String logClose = 'setting.log.close';
   static const String logOldPath = 'setting.log.oldPath';
   static const String logNewPath = 'setting.log.newPath';

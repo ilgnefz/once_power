@@ -2,8 +2,7 @@
   "csv": {
     "title": "已选择原名称列为:",
     "delete": "删除扩展",
-    "match": "匹配扩展",
-    "exit": "退出"
+    "match": "匹配扩展"
   },
   "action": {
     "addToApp": "添加到OncePower",
@@ -59,7 +58,6 @@
         "type": "类型",
         "part": "部分",
         "extension": "扩展",
-        "positionLabel": "删除位置",
         "typeLabel": "删除类型",
         "digit": "数字",
         "capital": "大写字母",
@@ -204,7 +202,6 @@
       "presetCopy": "复制",
       "presetCopied": "已复制到剪贴板",
       "presetSelectAll": "全选",
-      "presetSelectNone": "还没有勾选预设",
       "presetApplied": "已套用预设「{name}」",
       "presetAppended": "已追加 {count} 条指令",
       "presetErrorNot": "不是 OncePower 预设",
@@ -243,7 +240,6 @@
       "title": "修改文件日期",
       "hint": "请选择日期",
       "note": "1.默认\"0000-01-01\"和\"00:00:00.000\"分别表示不修改日期和时间\n2.完全替换: 当时分秒为\"00:00:00.000\"时，也会将文件的时分秒替换\n3.右键查看文件属性时，文件的访问日期会被更改为当前时间",
-      "exit": "退出",
       "interval": "间隔",
       "fullReplace": "完全替换",
       "self": "自身时间增减",
@@ -425,8 +421,7 @@
       "sameFolder": "同路径",
       "remove": "移出列表",
       "batchRemove": "批量移除",
-      "toggle": "切换状态",
-      "cancel": "取消选中"
+      "toggle": "切换状态"
     },
     "filter": {
       "extension": "按扩展名",
@@ -464,7 +459,6 @@
     "export": "导出列表原文件名",
     "setting": "设置",
     "undo": "撤销重命名",
-    "task": "任务",
     "added": "添加",
     "processed": "处理",
     "time": "用时"
@@ -537,7 +531,6 @@
       "label": "外观",
       "light": "浅色主题",
       "dark": "深色主题",
-      "system": "跟随系统",
       "color": "主题色",
       "background": "背景色",
       "icon": "图标色",
@@ -559,9 +552,7 @@
       "name": "名称",
       "count": "数量",
       "action": "操作",
-      "preview": "预览",
       "restore": "恢复",
-      "delete": "删除",
       "close": "关闭",
       "oldPath": "旧目录",
       "newPath": "新目录",

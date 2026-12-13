@@ -88,8 +88,8 @@ enum TVNumberFormat {
 /// 前三个下标和 [TVNumberFormat] 一一对应，所以已经存下的「裸数字 / 补零 /
 /// 中文序数」不用迁移；顺序同样不可改。
 enum TVSeasonFormat {
-  plain,
   padded,
+  plain,
   ordinal,
 
   /// 罗马数字：`I`、`II`、`IV`（即 `1`、`2`、`4`）。

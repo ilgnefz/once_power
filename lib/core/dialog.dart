@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/core/address.dart';
 import 'package:once_power/core/tv/tv_mix.dart';
+import 'package:once_power/enmu/advance.dart';
 import 'package:once_power/enmu/app.dart';
-import 'package:once_power/enmu/preset.dart';
 import 'package:once_power/enmu/tv.dart';
 import 'package:once_power/model/advance.dart';
 import 'package:once_power/model/rule.dart';
@@ -38,7 +38,7 @@ import 'package:once_power/widget/base/frosted_dialog.dart';
 
 import 'log.dart';
 
-void showAdvanceView(BuildContext context, PresetAction action) {
+void showAdvanceView(BuildContext context, AdvanceType action) {
   showFrostedDialog(
     context: context,
     builder: (BuildContext _) => AdvanceActionDialog(action),
@@ -50,9 +50,9 @@ void showAdvanceEditView(BuildContext context, AdvanceMenuModel menu) {
   showFrostedDialog(
     context: context,
     builder: (BuildContext _) => AdvanceActionDialog(switch (menu) {
-      AdvanceMenuDelete() => PresetAction.delete,
-      AdvanceMenuAdd() => PresetAction.add,
-      AdvanceMenuReplace() => PresetAction.replace,
+      AdvanceMenuDelete() => AdvanceType.delete,
+      AdvanceMenuAdd() => AdvanceType.add,
+      AdvanceMenuReplace() => AdvanceType.replace,
     }, menu: menu),
   );
 }

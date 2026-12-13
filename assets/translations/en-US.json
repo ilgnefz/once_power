@@ -2,8 +2,7 @@
   "csv": {
     "title": "Selected original column: ",
     "delete": "Delete Ext",
-    "match": "Match Ext",
-    "exit": "Exit"
+    "match": "Match Ext"
   },
   "action": {
     "addToApp": "Add to OncePower",
@@ -59,7 +58,6 @@
         "type": "Type",
         "part": "Part",
         "extension": "Extension",
-        "positionLabel": "Position",
         "typeLabel": "Delete type",
         "digit": "Digits",
         "capital": "Uppercase",
@@ -204,7 +202,6 @@
       "presetCopy": "Copy",
       "presetCopied": "Copied to clipboard",
       "presetSelectAll": "Select all",
-      "presetSelectNone": "No preset selected",
       "presetApplied": "Applied preset \"{name}\"",
       "presetAppended": "Appended {count} command(s)",
       "presetErrorNot": "Not an OncePower preset",
@@ -243,7 +240,6 @@
       "title": "Modify File Date",
       "hint": "Select date",
       "note": "1. \"0000-01-01\" and \"00:00:00.000\" leave the date and time unchanged\n2. Override All: also replaces the time part when it is \"00:00:00.000\"\n3. Viewing file properties via right-click updates the access date to the current time",
-      "exit": "Exit",
       "interval": "Interval",
       "fullReplace": "Override All",
       "self": "Self Date Adjust",
@@ -417,7 +413,6 @@
         "day": "Day",
         "week": "Week"
       },
-      "checked": "Check",
       "uncheck": "Uncheck",
       "batchSelect": "Select",
       "sameGroup": "Same group",
@@ -426,7 +421,7 @@
       "remove": "Remove item",
       "batchRemove": "Remove",
       "toggle": "Toggle",
-      "cancel": "Deselect"
+      "check": "Check"
     },
     "filter": {
       "extension": "By extension",
@@ -464,7 +459,6 @@
     "export": "Export original file names",
     "setting": "Setting",
     "undo": "Undo rename",
-    "task": "Task",
     "added": "Added",
     "processed": "Processed",
     "time": "Time"
@@ -537,7 +531,6 @@
       "label": "Appearance",
       "light": "Light",
       "dark": "Dark",
-      "system": "System",
       "color": "Theme color",
       "background": "Background color",
       "icon": "Icon color",
@@ -559,9 +552,7 @@
       "name": "Name",
       "count": "Files",
       "action": "Actions",
-      "preview": "Preview",
       "restore": "Restore",
-      "delete": "Delete",
       "close": "Close",
       "oldPath": "Old path",
       "newPath": "New path",

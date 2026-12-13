@@ -24,50 +24,6 @@ extension ThemeTypeExtension on ThemeType {
     }
   }
 
-  String get label {
-    switch (this) {
-      case ThemeType.light:
-        return tr(AppL10n.light);
-      case ThemeType.dark:
-        return tr(AppL10n.dark);
-      case ThemeType.system:
-        return tr(AppL10n.system);
-    }
-  }
-
-  IconData get icon {
-    switch (this) {
-      case ThemeType.light:
-        return Icons.light_mode_rounded;
-      case ThemeType.dark:
-        return Icons.dark_mode_rounded;
-      case ThemeType.system:
-        return Icons.brightness_4_rounded;
-    }
-  }
-
-  Color? get color {
-    switch (this) {
-      case ThemeType.light:
-        return Colors.white;
-      case ThemeType.dark:
-        return Colors.black;
-      case ThemeType.system:
-        return null;
-    }
-  }
-
-  Color? get borderColor {
-    switch (this) {
-      case ThemeType.light:
-        return Colors.white;
-      case ThemeType.dark:
-        return Colors.black;
-      case ThemeType.system:
-        return null;
-    }
-  }
-
   bool get isLight => this == ThemeType.light;
   bool get isDark => this == ThemeType.dark;
   bool get isSystem => this == ThemeType.system;
@@ -97,7 +53,10 @@ extension FunctionModeExtension on FunctionMode {
 
 enum LanguageType {
   english('English', 'en-US'),
-  chinese('中文', 'zh-CN');
+  chinese('简体中文', 'zh-CN'),
+  chineseTraditional('繁體中文', 'zh-TW'),
+  japanese('日本語', 'ja-JP'),
+  korean('한국어', 'ko-KR');
 
   final String label;
 
@@ -118,6 +77,12 @@ extension LanguageTypeExtension on LanguageType {
         return const Locale('en', 'US');
       case LanguageType.chinese:
         return const Locale('zh', 'CN');
+      case LanguageType.chineseTraditional:
+        return const Locale('zh', 'TW');
+      case LanguageType.japanese:
+        return const Locale('ja', 'JP');
+      case LanguageType.korean:
+        return const Locale('ko', 'KR');
     }
   }
 

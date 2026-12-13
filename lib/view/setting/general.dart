@@ -42,9 +42,13 @@ class _GeneralViewState extends ConsumerState<GeneralView> {
     super.initState();
     // 与启动时 EasyLocalization.startLocale 用同一份配置，避免下拉选中项
     // 和界面实际语言不一致（没设置过时下拉跟随系统语言）。
-    final String code = LanguageConfig.initialLocale.languageCode;
+    // 用 languageCode + countryCode 精确匹配：简体与繁体的 languageCode 都是
+    // zh，只按 languageCode 会把繁体误选成简体。
+    final Locale current = LanguageConfig.initialLocale;
     language = LanguageType.values.firstWhere(
-      (LanguageType e) => e.locale.languageCode == code,
+      (LanguageType e) =>
+          e.locale.languageCode == current.languageCode &&
+          e.locale.countryCode == current.countryCode,
       orElse: () => LanguageType.english,
     );
     _values = {

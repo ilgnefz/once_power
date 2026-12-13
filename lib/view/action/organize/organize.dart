@@ -45,7 +45,6 @@ class OrganizeView extends StatelessWidget {
           DeleteGroup(),
           _space,
           PickerGroup(isOrganize: true),
-          _space,
         ],
       ),
     );

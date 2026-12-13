@@ -10,6 +10,9 @@ class LanguageConfig {
   static const List<Locale> supportedLocales = [
     Locale('en', 'US'),
     Locale('zh', 'CN'),
+    Locale('zh', 'TW'),
+    Locale('ja', 'JP'),
+    Locale('ko', 'KR'),
   ];
 
   static const Locale fallbackLocale = Locale('en', 'US');
