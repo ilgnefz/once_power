@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:once_power/constant/icon.dart';
+import 'package:once_power/widget/base/icon.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class RepoButton extends StatefulWidget {
@@ -15,6 +16,20 @@ class RepoButton extends StatefulWidget {
 class _RepoButtonState extends State<RepoButton> {
   bool isHover = false;
 
+  // 悬停时露出品牌色。这两个图标已经打进 AppIcons 字体（gen.mjs 会把它们转成
+  // 字形），运行时不再读 assets/icons/*.svg —— 那些源文件不进安装包，之前这里用
+  // SvgPicture.asset 直接读路径，结果就是设置页最底部两个图标空白。
+  static const Color _giteeRed = Color(0xFFC71D23);
+  static const Color _githubBlack = Color(0xFF181717);
+
+  Color _brandColor(BuildContext context) {
+    if (widget.icon == AppIcons.gitee) return _giteeRed;
+    // GitHub 标识是纯黑，深色主题下得反过来用白色，否则跟背景糊在一起。
+    return Theme.of(context).brightness == Brightness.dark
+        ? Colors.white
+        : _githubBlack;
+  }
+
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
@@ -26,16 +41,10 @@ class _RepoButtonState extends State<RepoButton> {
         highlightColor: Colors.transparent,
         hoverColor: Colors.transparent,
         onTap: () async => await launchUrl(Uri.parse(widget.url)),
-        child: SvgPicture.asset(
-          widget.icon,
-          height: 24,
-          width: 24,
-          colorFilter: isHover
-              ? null
-              : ColorFilter.mode(
-                  Theme.of(context).iconTheme.color!,
-                  BlendMode.srcIn,
-                ),
+        child: BaseIcon(
+          svg: widget.icon,
+          size: 24,
+          color: isHover ? _brandColor(context) : null,
         ),
       ),
     );
