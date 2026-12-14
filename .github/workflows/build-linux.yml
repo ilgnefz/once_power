@@ -99,30 +99,33 @@ jobs:
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 
       # flutter_app_packager 0.6.13（fastforge 0.6.14 依赖它）在 AppImage 阶段把
-      # `ldd -d` 的输出直接当路径用：`libfoo.so => not found` 会被解析成 "not"，
-      # 于是拼出 `cp liba.so not <AppDir>/usr/lib`，报 cp: cannot stat 'not'。
-      # 这里给那段解析补一层「只保留绝对路径」的过滤。缺的库是构建机没装的，
-      # 本来就复制不了，跳过即可。上游修好后删掉这一步。
-      - name: Patch AppImage ldd parsing
+      # `ldd -d` 的输出直接当路径用：`libfoo.so.1 => not found` 会被解析成字符串
+      # "not"，于是拼出 `cp <libs> not <AppDir>/usr/lib`，报 cp: cannot stat 'not'。
+      # `dart pub global activate` 会把它编译进 JIT snapshot，改 pub cache 里的源码
+      # 不生效，所以这里往 PATH 前面放一个同名 cp 包装脚本，把 "not" 占位符滤掉。
+      # 缺的库构建机上本来就没有，运行时由目标系统的包管理器提供。上游修好后删。
+      - name: Shim cp to drop ldd placeholders
         run: |
-          F=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*flutter_app_packager-*/lib/src/makers/appimage/app_package_maker_appimage.dart' | head -1)
-          test -n "$F" || { echo 'appimage maker source not found'; exit 1; }
-          python3 - "$F" <<'PY'
-          import io
-          import sys
-
-          path = sys.argv[1]
-          src = io.open(path, encoding='utf-8').read()
-          needle = ".first.trim())\n            .toList()"
-          if needle not in src:
-              sys.exit('patch target not found in ' + path)
-          replacement = (".first.trim())\n"
-                         "            .where((p) => p.startsWith('/'))\n"
-                         "            .toList()")
-          io.open(path, 'w', encoding='utf-8').write(src.replace(needle, replacement, 1))
-          print('patched', path)
-          PY
-          grep -n "startsWith('/')" "$F"
+          mkdir -p "$HOME/.ci-bin"
+          cat > "$HOME/.ci-bin/cp" <<'SH'
+          #!/usr/bin/env bash
+          # fastforge 的 AppImage 打包器会把 ldd 的 "not found" 当成文件路径传进来，
+          # 这里丢掉字面量 "not"，其余参数原样交给真正的 cp。
+          args=()
+          dropped=0
+          for a in "$@"; do
+            if [ "$a" = "not" ]; then dropped=$((dropped + 1)); continue; fi
+            args+=("$a")
+          done
+          if [ "$dropped" -gt 0 ]; then
+            echo "cp shim: dropped $dropped unresolved-dependency placeholder(s)" >&2
+          fi
+          exec /usr/bin/cp "${args[@]}"
+          SH
+          chmod +x "$HOME/.ci-bin/cp"
+          echo "$HOME/.ci-bin" >> "$GITHUB_PATH"
+          # 自检：确认包装脚本能透传到真正的 cp。
+          "$HOME/.ci-bin/cp" --version | head -1
 
       # 把构建产物里 ldd 解析不到的依赖打印出来：这些库会被上面的过滤跳过，
       # 运行时由目标机器的系统提供。先构建一次，失败时日志里也能看到缺了什么。
