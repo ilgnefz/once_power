@@ -16,7 +16,7 @@ part 'switch.g.dart';
 class CurrentMode extends _$CurrentMode {
   @override
   FunctionMode build() =>
-      FunctionMode.values[StorageService.getInt(AppKeys.mode) ?? 0];
+      StorageService.getEnum(AppKeys.mode, FunctionMode.values);
 
   void update(FunctionMode value) {
     state = value;
@@ -28,7 +28,7 @@ class CurrentMode extends _$CurrentMode {
 @riverpod
 class CurrentDate extends _$CurrentDate {
   @override
-  DateType build() => DateType.values[StorageService.getInt(AppKeys.date) ?? 0];
+  DateType build() => StorageService.getEnum(AppKeys.date, DateType.values);
 
   void update(DateType value) {
     state = value;
@@ -42,7 +42,7 @@ class CurrentDate extends _$CurrentDate {
 class CurrentOrganize extends _$CurrentOrganize {
   @override
   OrganizeMode build() =>
-      OrganizeMode.values[StorageService.getInt(AppKeys.organize) ?? 0];
+      StorageService.getEnum(AppKeys.organize, OrganizeMode.values);
 
   void update(OrganizeMode value) {
     state = value;
@@ -55,7 +55,7 @@ class CurrentOrganize extends _$CurrentOrganize {
 @riverpod
 class CurrentSort extends _$CurrentSort {
   @override
-  SortType build() => SortType.values[StorageService.getInt(AppKeys.sort) ?? 0];
+  SortType build() => StorageService.getEnum(AppKeys.sort, SortType.values);
 
   void update(SortType value) {
     state = value;
@@ -83,8 +83,7 @@ class LatinFirst extends _$LatinFirst {
 @riverpod
 class CurrentTheme extends _$CurrentTheme {
   @override
-  ThemeType build() =>
-      ThemeType.values[StorageService.getInt(AppKeys.theme) ?? 0];
+  ThemeType build() => StorageService.getEnum(AppKeys.theme, ThemeType.values);
 
   void update(ThemeType value) {
     state = value;
