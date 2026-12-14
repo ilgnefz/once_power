@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/config/theme/title_bar.dart';
 import 'package:once_power/constant/icon.dart';
 import 'package:once_power/constant/number.dart';
 import 'package:once_power/constant/text.dart';
-import 'package:once_power/service/window.dart';
 import 'package:once_power/widget/base/icon.dart';
+import 'package:window_manager/window_manager.dart';
 
 class TitleBarView extends StatefulWidget {
   const TitleBarView({super.key});
@@ -13,31 +15,48 @@ class TitleBarView extends StatefulWidget {
   State<TitleBarView> createState() => _TitleBarViewState();
 }
 
-class _TitleBarViewState extends State<TitleBarView> {
+class _TitleBarViewState extends State<TitleBarView> with WindowListener {
   bool isMax = false;
   late TitleBarTheme? theme;
 
   @override
   void initState() {
     super.initState();
-    // 新版是同步读，不用再等一帧；窗口还没有就当没最大化。
-    isMax = WindowService.window?.isMaximized ?? false;
+    // 最大化状态跟着窗口事件走，不再靠点击时自己取反：双击标题栏、拖到屏幕
+    // 顶端吸附、系统快捷键都会改到它，自己记的那份会和实际状态分叉。
+    windowManager.addListener(this);
+    // 启动时可能已经是最大化（设置里开了）：异步读一次补上初始值。
+    unawaited(
+      windowManager.isMaximized().then((bool value) {
+        if (mounted && value != isMax) setState(() => isMax = value);
+      }),
+    );
   }
 
-  void minimize() => WindowService.window?.minimize();
-
-  void maximizeOrUnmaximize() {
-    final window = WindowService.window;
-    if (window == null) return;
-    if (isMax) {
-      window.unmaximize();
-    } else {
-      window.maximize();
-    }
-    setState(() => isMax = !isMax);
+  @override
+  void dispose() {
+    windowManager.removeListener(this);
+    super.dispose();
   }
 
-  void close() => WindowService.window?.close();
+  @override
+  void onWindowMaximize() {
+    if (mounted) setState(() => isMax = true);
+  }
+
+  @override
+  void onWindowUnmaximize() {
+    if (mounted) setState(() => isMax = false);
+  }
+
+  void minimize() => unawaited(windowManager.minimize());
+
+  void maximizeOrUnmaximize() =>
+      unawaited(isMax ? windowManager.unmaximize() : windowManager.maximize());
+
+  void close() => unawaited(windowManager.close());
+
+  void startDragging() => unawaited(windowManager.startDragging());
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +65,7 @@ class _TitleBarViewState extends State<TitleBarView> {
     final Color? color = titleBarTheme?.iconColor;
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onPanStart: (details) => WindowService.window?.startDragging(),
+      onPanStart: (details) => startDragging(),
       onDoubleTap: maximizeOrUnmaximize,
       child: Container(
         width: double.infinity,

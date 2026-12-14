@@ -47,9 +47,12 @@ dependencies:
   # file_picker: ^13.5.0
   # tray_manager: ^0.9.1
   win32_registry: ^3.0.3
-  window_manager: ^0.7.2
-  # window_manager 的底层实现，用来枚举显示器（还原窗口位置时判断还在不在屏幕里）。
-  nativeapi: ^0.6.3
+  # 固定 0.5.2：0.7 起窗口由原生核心建、接口换成同步属性，那一版的标题栏 /
+  # 缩放行为不如旧版稳，退回来用 windowManager 这套老 API。
+  window_manager: 0.5.2
+  # 枚举显示器（还原窗口位置时判断还在不在屏幕里）。0.5.2 自带这一家，直接依赖
+  # 一份，省得靠传递依赖。
+  screen_retriever: ^0.2.2
   # ----- UI ----- 
   # E:/Workspace/FlutterPackages 仓库地址 https://github.com/ilgnefz/FlutterPackages
   flutter_anchored_overlay:

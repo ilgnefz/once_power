@@ -6,7 +6,6 @@ import 'package:once_power/constant/key.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/text.dart';
 import 'package:once_power/service/storage.dart';
-import 'package:once_power/service/window.dart';
 
 /// 系统通知：任务在后台跑完时发一条，让切走的顾客知道回来看看。
 ///
@@ -49,11 +48,11 @@ class NotificationService {
   static Future<void> notifyIfBackground() async {
     if (!StorageService.getBoolDefault(AppKeys.sendNotification)) return;
 
-    final Window? window = WindowService.window;
-    if (window == null) return;
-    final bool inBackground =
-        !window.isVisible || window.isMinimized || !window.isFocused;
-    if (!inBackground) return;
+    // 0.5.x 的窗口状态都是异步读的。
+    final bool visible = await windowManager.isVisible();
+    final bool minimized = await windowManager.isMinimized();
+    final bool focused = await windowManager.isFocused();
+    if (visible && !minimized && focused) return;
 
     if (!_initialized) await init();
     await _plugin.show(

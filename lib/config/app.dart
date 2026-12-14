@@ -39,10 +39,10 @@ class AppConfig {
     // 改名规则、整理目标、查询缓存）每次启动都从默认值开始。
     await _resetUnlessSaved();
     await LanguageConfig.init();
-    // 设尺寸 / 位置 / 最大化 / 标题栏：开了「记住窗口大小 / 位置」就套用上次
-    // 关窗时的矩形。不 show：窗口由 runner 在首帧画完后显示，提前 show 会先
-    // 冒出一个空白窗口，再等组件和图标画上来。
-    WindowService.init();
+    // 设尺寸 / 位置 / 标题栏：开了「记住窗口大小 / 位置」就套用上次关窗时的
+    // 矩形。不 show：窗口由首帧之后的 reveal 显示，提前 show 会先冒出一个空白
+    // 窗口，再等组件和图标画上来。
+    await WindowService.init();
   }
 
   /// 首帧之后再做的初始化。

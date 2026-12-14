@@ -7,9 +7,10 @@ import 'package:once_power/service/window.dart';
 
 /// 退出前收尾。
 ///
-/// 由关窗请求触发（见 `view/window.dart`）：新 API 下窗口的关闭会等监听回调
-/// 走完，所以这里的异步清理能写完；不再需要旧版那套 `setPreventClose` +
-/// `destroy`。`exit(0)` 放最后 —— 有托盘时关掉窗口不一定退出应用。
+/// 由关窗请求触发（见 `view/window.dart`）。window_manager 0.5.x 下窗口默认
+/// 一收到 WM_CLOSE 就销毁，所以启动时调了 `setPreventClose(true)`：原生侧只
+/// 通知一声、不销毁窗口，这里的异步清理才写得完。`exit(0)` 放最后 —— 有托盘
+/// 时关掉窗口不一定退出应用。
 Future<void> closeWindow() async {
   // 窗口还活着的时候才能读到尺寸和坐标，先记下来给下次启动用。
   await WindowService.saveBounds();
