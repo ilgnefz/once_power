@@ -627,6 +627,9 @@ class AppL10n {
   static const String notifyRenameBusy = 'notify.renameBusy';
   static const String notifyOrganizing = 'notify.organizing';
   static const String notifyOrganizeProgress = 'notify.organizeProgress';
+  static const String notifyOrganizeBytes = 'notify.organizeBytes';
+  static const String notifyOrganizeCancelled = 'notify.organizeCancelled';
+  static const String notifyOrganizeCancelNum = 'notify.organizeCancelNum';
   static const String notifyOrganizeSuccess = 'notify.organizeSuccess';
   static const String notifyOrganizeSuccessNum = 'notify.organizeSuccessNum';
   static const String notifyOrganizeError = 'notify.organizeError';

@@ -69,6 +69,8 @@ Widget _content(
   String title,
   String message, {
   bool loading = false,
+  String? progressText,
+  double? progress,
 }) {
   return Row(
     spacing: AppNumber.spaceSmall,
@@ -95,12 +97,20 @@ Widget _content(
             // 只有标题的通知很常见（错误提示的正文就是标题），别留一行空白。
             if (message.isNotEmpty)
               BaseText(message, maxLines: null, fontSize: 13),
+            // 字节进度：大文件跨盘复制时条在动，用户才不会以为卡死了。
+            if (progressText != null && progress != null) ...<Widget>[
+              BaseText(progressText, fontSize: 12),
+              LinearProgressIndicator(value: progress, minHeight: 4),
+            ],
           ],
         ),
       ),
     ],
   );
 }
+
+/// 字节数格式化成 MB 文案里的数字（一位小数，避免长尾抖动）。
+String _mbText(int bytes) => (bytes / (1024 * 1024)).toStringAsFixed(1);
 
 /// 三种语义的默认时长：成功 = 普通结果，失败 = 不自动关，提示 = 整句说明。
 Duration _defaultDuration(NotificationType type) {
@@ -401,37 +411,70 @@ const String _organizeId = 'organize';
 
 /// 开始整理。
 ///
-/// 和读取一样没有中间页 —— 列表一直摆在那里，进度只能在卡片上看。整理不能
-/// 中途取消（一个文件已经搬走了，停在一半更糟），所以这里不带 action。
-NotificationHandle showOrganizeNotification({required int total}) =>
-    NotificationCenter.custom(
-      _content(
-        NotificationType.info,
-        tr(AppL10n.notifyOrganizing),
-        tr(
-          AppL10n.notifyOrganizeProgress,
-          namedArgs: <String, String>{'count': '0', 'total': '$total'},
-        ),
-        loading: true,
-      ),
-      id: _organizeId,
-      duration: NotificationTime.loading,
-    );
+/// 和读取一样没有中间页 —— 列表一直摆在那里，进度只能在卡片上看。带「取消」
+/// 按钮：跨盘搬大文件可能要几十秒，得让人能喊停。取消是「停止后续」，已经
+/// 搬走的不回滚（回滚更难、也更容易误删），语义和读取取消一致。
+NotificationHandle showOrganizeNotification({
+  required int total,
+  VoidCallback? onCancel,
+}) => NotificationCenter.custom(
+  _organizeContent(done: 0, total: total),
+  id: _organizeId,
+  duration: NotificationTime.loading,
+  actions: onCancel == null
+      ? null
+      : <NotificationAction>[
+          NotificationAction(
+            label: tr(AppL10n.dialogCancel),
+            onPressed: onCancel,
+            closeOnTap: false,
+          ),
+        ],
+);
+
+/// 整理卡片的正文：文件数进度；正在搬的那个文件有字节进度时再带进度条。
+Widget _organizeContent({
+  required int done,
+  required int total,
+  int? copied,
+  int? size,
+}) {
+  // size <= 0 的多是文件夹 / 空文件，没有可比的字节总量，就不画进度条。
+  final bool hasBytes = size != null && size > 0 && copied != null;
+  return _content(
+    NotificationType.info,
+    tr(AppL10n.notifyOrganizing),
+    tr(
+      AppL10n.notifyOrganizeProgress,
+      namedArgs: <String, String>{'count': '$done', 'total': '$total'},
+    ),
+    loading: true,
+    progressText: hasBytes
+        ? tr(
+            AppL10n.notifyOrganizeBytes,
+            namedArgs: <String, String>{
+              'copied': _mbText(copied),
+              'total': _mbText(size),
+            },
+          )
+        : null,
+    progress: hasBytes ? (copied / size).clamp(0.0, 1.0) : null,
+  );
+}
 
 void updateOrganizeProgress(
   NotificationHandle handle, {
   required int done,
   required int total,
+  int? copied,
+  int? size,
 }) {
   handle.update(
-    content: _content(
-      NotificationType.info,
-      tr(AppL10n.notifyOrganizing),
-      tr(
-        AppL10n.notifyOrganizeProgress,
-        namedArgs: <String, String>{'count': '$done', 'total': '$total'},
-      ),
-      loading: true,
+    content: _organizeContent(
+      done: done,
+      total: total,
+      copied: copied,
+      size: size,
     ),
   );
 }
@@ -441,8 +484,23 @@ void finishOrganizeNotification(
   required int total,
   required int moved,
   required List<RenameFailure> failures,
+  bool cancelled = false,
 }) {
   unawaited(NotificationService.notifyIfBackground());
+  if (cancelled) {
+    // 取消是主动喊停，不算失败；已搬走的数量照实报，让人知道停在了哪。
+    _update(
+      handle,
+      NotificationType.info,
+      tr(AppL10n.notifyOrganizeCancelled),
+      tr(
+        AppL10n.notifyOrganizeCancelNum,
+        namedArgs: <String, String>{'count': '$moved'},
+      ),
+      actions: const <NotificationAction>[],
+    );
+    return;
+  }
   if (failures.isEmpty) {
     _update(
       handle,
@@ -452,6 +510,8 @@ void finishOrganizeNotification(
         AppL10n.notifyOrganizeSuccessNum,
         namedArgs: <String, String>{'count': '$moved'},
       ),
+      // 清掉进行中的「取消」按钮，免得完成后还挂着一个没用的按钮。
+      actions: const <NotificationAction>[],
     );
     return;
   }
@@ -461,6 +521,7 @@ void finishOrganizeNotification(
     NotificationType.error,
     tr(AppL10n.notifyOrganizeError),
     '${tr(AppL10n.notifyOrganizeErrorNum, namedArgs: <String, String>{'total': '$total', 'count': '${failures.length}'})}\n${first.original}: ${first.message}',
+    actions: const <NotificationAction>[],
   );
 }
 

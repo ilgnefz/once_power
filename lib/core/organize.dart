@@ -29,6 +29,10 @@ import 'package:path/path.dart' as p;
 /// 正在整理就忽略再次点击：整理是异步的，重入会把同一批文件搬两遍。
 bool _running = false;
 
+/// 「取消」按钮置位。[organize] 在每个文件之间、以及跨盘复制的每一块数据
+/// 之后都会看它；置位后停止搬后续文件，已搬走的不回滚。
+bool _cancelled = false;
+
 /// 按当前模式把勾选的文件搬进各自的文件夹。
 ///
 /// 先把「谁去哪个文件夹」整张表算出来（[_plan]），配置不全就一条错误提示结束，
@@ -76,11 +80,15 @@ Future<void> organize(WidgetRef ref) async {
   }
 
   _running = true;
+  _cancelled = false;
   final FileList notifier = ref.read(fileListProvider.notifier);
   final Elapsed timer = ref.read(elapsedProvider.notifier);
   final ElapsedToken token = timer.start();
   final int total = targets.length;
-  final NotificationHandle handle = showOrganizeNotification(total: total);
+  final NotificationHandle handle = showOrganizeNotification(
+    total: total,
+    onCancel: () => _cancelled = true,
+  );
   final List<RenameFailure> failures = <RenameFailure>[];
   final Map<String, RenamedFile> moved = <String, RenamedFile>{};
   final Map<String, int> serials = <String, int>{};
@@ -89,13 +97,43 @@ Future<void> organize(WidgetRef ref) async {
   final AutoFormat format = AutoFormat.load();
   DateTime noticeAt = DateTime.fromMillisecondsSinceEpoch(0);
   int done = 0;
+
+  // 跨盘复制时由 _moveInto 回调：已复制字节 / 文件总字节。节流到 100ms，
+  // 流式复制每块才几十 KB，逐块刷卡片会让测量布局白跑。
+  void tick(int copied, int size) {
+    final DateTime now = DateTime.now();
+    if (now.difference(noticeAt) < const Duration(milliseconds: 100)) return;
+    noticeAt = now;
+    updateOrganizeProgress(
+      handle,
+      done: done,
+      total: total,
+      copied: copied,
+      size: size,
+    );
+  }
+
+  bool cancelled() => _cancelled;
+
   try {
     for (final FileInfo file in files) {
+      // 取消在文件之间生效：后续文件一个都不再动。
+      if (_cancelled) break;
       final String? folder = targets[file.id];
       if (folder == null || badFolders.contains(folder)) continue;
       try {
-        final String path = await _moveInto(file, folder, format, serials);
+        final String path = await _moveInto(
+          file,
+          folder,
+          format,
+          serials,
+          onProgress: tick,
+          isCancelled: cancelled,
+        );
         moved[file.id] = splitPath(path);
+      } on _MoveCancelled {
+        // 复制中途被取消：半成品已由 _copyFile 删掉，源文件没动，直接收尾。
+        break;
       } on _CreateFolderError catch (error) {
         badFolders.add(folder);
         failures.add(
@@ -118,6 +156,7 @@ Future<void> organize(WidgetRef ref) async {
       final DateTime now = DateTime.now();
       if (now.difference(noticeAt) >= const Duration(milliseconds: 100)) {
         noticeAt = now;
+        // 这条搬完了，进度条撤掉，只留文件数进度。
         updateOrganizeProgress(handle, done: done, total: total);
       }
     }
@@ -139,6 +178,7 @@ Future<void> organize(WidgetRef ref) async {
     total: total,
     moved: moved.length,
     failures: failures,
+    cancelled: _cancelled,
   );
 
   // 和重命名共用一套日志：旧路径 → 新路径，恢复就是反过来搬回去。
@@ -313,16 +353,26 @@ class _CreateFolderError implements Exception {
   final String message;
 }
 
+/// 跨盘复制中途被取消。和真正的失败区分开：不记失败、不回滚已搬的。
+class _MoveCancelled implements Exception {
+  const _MoveCancelled();
+}
+
 /// 把 [file] 搬进 [folder]，返回落地的完整路径。
 ///
 /// 目标已有同名条目时按「同名时自动重命名」的格式加序号 —— 整理不能给人
 /// 「覆盖掉一个文件」的机会，所以这里不像重命名那样可以配成失败。
+///
+/// [onProgress] 只在跨盘流式复制时回调（copied / size 字节）；[isCancelled]
+/// 在复制每一块之后检查，让用户能在大文件移动中途喊停。
 Future<String> _moveInto(
   FileInfo file,
   String folder,
   AutoFormat format,
-  Map<String, int> serials,
-) async {
+  Map<String, int> serials, {
+  required void Function(int copied, int size) onProgress,
+  required bool Function() isCancelled,
+}) async {
   final Directory dir = Directory(folder);
   if (!await dir.exists()) {
     try {
@@ -342,7 +392,13 @@ Future<String> _moveInto(
   if (await _exists(path)) {
     path = await _uniquePath(file, folder, format, serials);
   }
-  await _moveEntity(file, file.path, path);
+  await _moveEntity(
+    file,
+    file.path,
+    path,
+    onProgress: onProgress,
+    isCancelled: isCancelled,
+  );
   return path;
 }
 
@@ -371,8 +427,15 @@ Future<String> _uniquePath(
   }
 }
 
-/// 实际搬动。同一个盘直接 rename（不动数据）；跨盘只能复制再删源。
-Future<void> _moveEntity(FileInfo file, String from, String to) async {
+/// 实际搬动。同一个盘直接 rename（不动数据，也没有字节进度）；跨盘只能复制
+/// 再删源 —— 这一步对大文件很慢，改成流式逐块复制以便报进度、响应取消。
+Future<void> _moveEntity(
+  FileInfo file,
+  String from,
+  String to, {
+  required void Function(int copied, int size) onProgress,
+  required bool Function() isCancelled,
+}) async {
   if (_sameRoot(from, to)) {
     if (file.fileType == FileType.folder) {
       await Directory(from).rename(to);
@@ -382,22 +445,86 @@ Future<void> _moveEntity(FileInfo file, String from, String to) async {
     return;
   }
   if (file.fileType == FileType.folder) {
-    await _copyFolder(Directory(from), Directory(to));
+    await _copyFolder(
+      Directory(from),
+      Directory(to),
+      onProgress: onProgress,
+      isCancelled: isCancelled,
+    );
     await Directory(from).delete(recursive: true);
     return;
   }
-  await File(from).copy(to);
+  await _copyFile(
+    File(from),
+    File(to),
+    onProgress: onProgress,
+    isCancelled: isCancelled,
+  );
+  // 复制完整才删源：中途取消 / 出错时源文件都还在。
   await File(from).delete();
 }
 
-Future<void> _copyFolder(Directory source, Directory target) async {
+/// 跨盘流式复制单个文件：逐块写目标，边写边报字节进度，每块查一次取消。
+///
+/// 不用 [File.copy] 是因为它没有进度回调，大文件搬几十秒通知卡在 0 不动。
+/// 取消时删掉半成品目标（源文件由调用方保留），这样重试不会撞上残文件。
+Future<void> _copyFile(
+  File source,
+  File target, {
+  required void Function(int copied, int size) onProgress,
+  required bool Function() isCancelled,
+}) async {
+  final int size = await source.length();
+  final IOSink sink = target.openWrite();
+  int copied = 0;
+  bool done = false;
+  try {
+    // openRead 默认按块流出（约 64KB）：逐块写目标，边写边报进度，每块查取消。
+    await for (final List<int> chunk in source.openRead()) {
+      if (isCancelled()) throw const _MoveCancelled();
+      sink.add(chunk);
+      copied += chunk.length;
+      onProgress(copied, size);
+    }
+    await sink.flush();
+    done = true;
+  } finally {
+    await sink.close();
+    // 没写完就是取消或出错：删掉半成品，源文件保持原样。
+    if (!done) {
+      try {
+        if (await target.exists()) await target.delete();
+      } catch (_) {
+        // 删不掉也不覆盖原错误：下次整理会用 _uniquePath 绕开它。
+      }
+    }
+  }
+}
+
+Future<void> _copyFolder(
+  Directory source,
+  Directory target, {
+  required void Function(int copied, int size) onProgress,
+  required bool Function() isCancelled,
+}) async {
   await target.create(recursive: true);
   await for (final FileSystemEntity entity in source.list()) {
+    if (isCancelled()) throw const _MoveCancelled();
     final String to = p.join(target.path, p.basename(entity.path));
     if (entity is Directory) {
-      await _copyFolder(entity, Directory(to));
+      await _copyFolder(
+        entity,
+        Directory(to),
+        onProgress: onProgress,
+        isCancelled: isCancelled,
+      );
     } else if (entity is File) {
-      await entity.copy(to);
+      await _copyFile(
+        entity,
+        File(to),
+        onProgress: onProgress,
+        isCancelled: isCancelled,
+      );
     }
   }
 }
