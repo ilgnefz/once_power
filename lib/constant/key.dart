@@ -100,6 +100,10 @@ class AppKeys {
   static const String sendNotification = 'sendNotification';
   static const String size = 'size';
   static const String sort = 'sort';
+  // 列表左右两栏的分割比例：存左侧占的万分之一万（5000 = 一半），右侧是
+  // 10000 减它。会话键，不在 [settingKeys] 里：底部的「保存」关着时下次启动
+  // 会被清掉，回到 1:1（见 AppConfig._resetUnlessSaved）。
+  static const String splitValues = 'splitValues';
   // 使用统计：共处理过的不同文件数（按路径去重），以及三类操作各处理了多少个。
   static const String statFiles = 'statFiles';
   static const String statRename = 'statRename';

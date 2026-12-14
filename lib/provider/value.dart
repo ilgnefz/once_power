@@ -53,10 +53,20 @@ class SelectedKeepType extends _$SelectedKeepType {
 }
 
 /// 分隔条比例是会话级偏好：没有监听者时也要留着，否则切走再回来就回到 1:1。
+///
+/// 落盘的时机是「一次调整结束」而不是拖动中（[SplitPane.onRatiosCommitted]
+/// 那条链路），所以不会每帧写一次 prefs。底部的「保存」关着时，这个键会在下次
+/// 启动被 `removeAllExcept(settingKeys)` 清掉 —— 所以这里不用判断开关，照常写
+/// 即可，存档里留着的旧值也永远不会顶替掉默认的 1:1。
 @Riverpod(keepAlive: true)
 class SplitValues extends _$SplitValues {
   @override
-  (int, int) build() => (1, 1);
+  (int, int) build() {
+    final int? left = StorageService.getInt(AppKeys.splitValues);
+    if (left == null) return (1, 1);
+    final int clamped = left.clamp(0, 10000);
+    return (clamped, 10000 - clamped);
+  }
 
   void update(List<double> ratios) {
     if (ratios.length < 2) return;
@@ -64,6 +74,7 @@ class SplitValues extends _$SplitValues {
     final (int, int) next = (left, 10000 - left);
     if (state == next) return;
     state = next;
+    unawaited(StorageService.setInt(AppKeys.splitValues, left));
   }
 }
 
