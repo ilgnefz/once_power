@@ -155,6 +155,10 @@ jobs:
         # 报「Cannot mount AppImage」；让它自解压运行即可。
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
+          # flutter_app_packager 0.6.13 起不再给 appimagetool 传 ARCH（改成让它自己
+          # 探测），而这个 AppDir 会被判成「More than one architectures were found」
+          # 直接失败。runner 固定 ubuntu-22.04 x86_64，这里显式给上。
+          ARCH: x86_64
         run: fastforge package --platform linux --targets appimage,deb,rpm
 
       - name: Collect and rename packages
