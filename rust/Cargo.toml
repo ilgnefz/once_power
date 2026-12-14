@@ -29,13 +29,18 @@ trash = "5.4.0"
 uuid = { version = "1.29.3", features = ["v4"] }
 zhconv = "0.4.2"
 
+# 文件 / 文件夹选择框：三个平台共用 rfd 的原生对话框（`file_picker` 被上游
+# `cross_file` 版本卡住装不上，先用 rfd 顶上）。
+# Linux 走 XDG 桌面门户（默认 features = xdg-portal + async-std），构建不需要
+# gtk3-dev，运行时靠系统的 xdg-desktop-portal 服务。
+rfd = "0.15"
+
 # macOS 的创建时间只能走 setattrlist(ATTR_CMN_CRTIME)，没有现成 crate。
 [target.'cfg(target_os = "macos")'.dependencies]
 libc = "0.2"
 
-# 文件夹选择框。`file_picker` 被上游 `cross_file` 版本卡住装不上，先用 rfd 顶上。
+# Windows 把对话框绑到前台窗口，需要拿 HWND 给 rfd。
 [target.'cfg(target_os = "windows")'.dependencies]
-rfd = "0.15"
 raw-window-handle = "0.6"
 windows-sys = { version = "0.59", features = [
     "Win32_Foundation",

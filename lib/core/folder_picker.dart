@@ -34,11 +34,21 @@ Future<String?> _pickOnMacos() async {
 }
 
 Future<String?> _pickOnLinux() async {
-  final ProcessResult result = await Process.run('zenity', <String>[
-    '--file-selection',
-    '--directory',
-  ]);
-  return _firstLine(result.stdout);
+  // GNOME 系自带 zenity，KDE 系默认只有 kdialog：先试 zenity，命令不存在
+  // 时抛 ProcessException 再换 kdialog。取消时 zenity 退出码非 0 且没有
+  // 输出，这里当作取消，不能接着弹第二个框。
+  for (final (String bin, List<String> args) in <(String, List<String>)>[
+    ('zenity', <String>['--file-selection', '--directory']),
+    ('kdialog', <String>['--getexistingdirectory', '.']),
+  ]) {
+    try {
+      final ProcessResult result = await Process.run(bin, args);
+      return _firstLine(result.stdout);
+    } on ProcessException {
+      continue;
+    }
+  }
+  return null;
 }
 
 String? _firstLine(Object? stdout) {

@@ -1,0 +1,94 @@
+name: Build Flutter macOS App
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read  # 不发 Release，只读即可
+
+env:
+  # pubspec.yaml 里 9 个 UI 包指向本地路径 E:/Workspace/FlutterPackages，
+  # macOS runner 上没有那个盘，克隆到工作区外再改写成绝对路径。
+  FLUTTER_PACKAGES_DIR: ${{ github.workspace }}/../FlutterPackages
+  FLUTTER_PACKAGES_REPO: https://github.com/ilgnefz/FlutterPackages.git
+
+jobs:
+  build:
+    # macos-latest 是 Apple Silicon。Release 配置没设 ONLY_ACTIVE_ARCH，Xcode 会按
+    # ARCHS_STANDARD 编出 arm64 + x86_64 的通用包，cargokit 也会据此为两个架构
+    # 各编一遍 Rust，所以产物能同时跑在 Intel 和 M 系列上。
+    runs-on: macos-latest
+    # Rust 双架构编译 + CocoaPods + Xcode，给足余量。
+    timeout-minutes: 60
+
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+
+      - name: Clone local UI packages
+        run: |
+          git clone --depth 1 "$FLUTTER_PACKAGES_REPO" "$FLUTTER_PACKAGES_DIR"
+          # BSD sed 的 -i 必须带一个备份后缀参数，用 '' 表示不留备份。
+          sed -i '' "s#E:/Workspace/FlutterPackages#${FLUTTER_PACKAGES_DIR}#g" pubspec.yaml pubspec.lock
+          grep -n "FlutterPackages/flutter_" pubspec.yaml | head -3
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # cargokit 只调 rustup，不装工具链；通用包要两个 target 都就位。
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rust/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Get Flutter dependencies
+        run: flutter pub get
+
+      - name: Install fastforge
+        run: |
+          dart pub global activate fastforge
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+
+      - name: Package DMG
+        # fastforge 自带 DMG 制作，不依赖 create-dmg / appdmg；没有签名证书时
+        # flutter 用 ad-hoc 签名（CODE_SIGN_IDENTITY = "-"），产物可直接拖进
+        # 应用程序目录运行，首次启动需右键打开绕过 Gatekeeper。
+        run: fastforge package --platform macos --targets dmg
+
+      - name: Collect and rename DMG
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          mkdir -p dist
+          find dist -mindepth 2 -type f -name "*.dmg" -exec mv {} dist/ \;
+          SRC=$(ls dist/*.dmg 2>/dev/null | head -1)
+          if [ -n "$SRC" ]; then
+            mv "$SRC" "dist/OncePower-v${VERSION}-macOS.dmg"
+          else
+            echo "未找到 DMG 产物" >&2
+            exit 1
+          fi
+          ls -lh dist/
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: OncePower-macOS-DMG
+          path: dist/*.dmg
+          if-no-files-found: error
+          retention-days: 7

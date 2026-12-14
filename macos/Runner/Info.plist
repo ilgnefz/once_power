@@ -28,5 +28,17 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<!-- 非沙盒也要走 TCC：首次访问这些受保护目录时系统会弹授权框，
+	     没有对应说明会直接被拒（应用表现为「选不到文件 / 操作失败」）。 -->
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>OncePower needs access to your Desktop to rename and organize files.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>OncePower needs access to your Documents to rename and organize files.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>OncePower needs access to your Downloads to rename and organize files.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>OncePower needs access to network volumes to rename and organize files.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>OncePower needs access to removable volumes to rename and organize files.</string>
 </dict>
 </plist>

@@ -2,7 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- 批量改名 / 整理要读写用户任意目录，App Sandbox 会把这些路径全部挡在
+	     容器外，所以正式包必须关掉沙盒（走 Developer ID 直接分发，不上 App
+	     Store）。开启时表现为：文件列表能读但因权限失败，搬 / 改名一律报错。 -->
 	<key>com.apple.security.app-sandbox</key>
-	<true/>
+	<false/>
 </dict>
 </plist>
