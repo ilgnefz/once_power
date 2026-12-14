@@ -65,6 +65,14 @@ jobs:
           dart pub global activate fastforge
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 
+      # fastforge 的 DMG 打包器把 appdmg 当外部依赖，缺了会自己去跑
+      # `pnpm install -g appdmg`。pnpm 的全局 bin 目录不一定在 PATH 上，
+      # 这里用 npm 装（二进制落在 node 同目录，一定在 PATH），省掉这层不确定性。
+      - name: Install appdmg
+        run: |
+          npm install -g appdmg
+          appdmg --version
+
       - name: Package DMG
         # fastforge 自带 DMG 制作，不依赖 create-dmg / appdmg；没有签名证书时
         # flutter 用 ad-hoc 签名（CODE_SIGN_IDENTITY = "-"），产物可直接拖进

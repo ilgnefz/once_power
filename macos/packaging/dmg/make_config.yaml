@@ -1,0 +1,28 @@
+# fastforge 的 macOS DMG 配置。0.6.14 起这个文件是**必须**存在的：
+# 缺了会在构建完成后抛 PathNotFoundException: Cannot open file
+# 'macos/packaging/dmg/make_config.yaml'（warning 都没有，直接从 config 读取处崩）。
+#
+# 打包器会先把 once_power.app 和本目录的全部内容拷进同一个临时目录，再把
+# 这份配置写成 make_config.json 交给 appdmg；所以 contents 里的 path 都是
+# 相对本目录的（.app 就是产物里的文件名，目录名改了这里要一起改）。
+#
+# 卷名（title）不要带版本号：DMG 文件名已经由 CI 重命名成
+# OncePower-v<version>-macOS.dmg，挂载后卷名保持品牌名更干净。
+title: OncePower
+icon-size: 96
+window:
+  position:
+    x: 200
+    y: 120
+  size:
+    width: 640
+    height: 400
+contents:
+  - x: 180
+    y: 200
+    type: file
+    path: once_power.app
+  - x: 460
+    y: 200
+    type: link
+    path: /Applications
