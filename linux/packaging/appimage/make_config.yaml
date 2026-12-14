@@ -1,0 +1,14 @@
+# fastforge 的 AppImage 打包配置（linux/packaging/appimage/make_config.yaml）。
+#
+# 图标会被复制到 AppDir 根目录（appimagetool 认这个当 .DirIcon）和 hicolor 的
+# 128/256 目录，文件名都取 appName（once_power）。
+#
+# 改图标的流程同 deb：换 assets/images/logo.png，跑
+# `node tool/icons/gen_app_icons.mjs`。
+display_name: OncePower
+icon: linux/packaging/icons/logo_256.png
+categories:
+  - Utility
+  - FileTools
+generic_name: File Organizer
+startup_notify: true

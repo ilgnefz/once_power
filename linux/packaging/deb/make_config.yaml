@@ -1,0 +1,28 @@
+# fastforge 的 deb 打包配置（linux/packaging/deb/make_config.yaml）。
+#
+# 图标：打包器会把这一个文件同时复制到 hicolor 的 128x128 和 256x256 两个目录，
+# 文件名统一取二进制名 once_power，.desktop 里的 Icon= 也用这个名字。所以源图
+# 给 256 就够，给 512 只是让 128 那个目录里塞了张过大的图。
+#
+# 图标不在这份配置里改，改 assets/images/logo.png 后跑
+# `node tool/icons/gen_app_icons.mjs` 重新生成 linux/packaging/icons/logo_256.png。
+display_name: OncePower
+# Debian 的包名只能是小写字母、数字和 -+.
+package_name: once-power
+maintainer:
+  name: ilgnefz
+  email: ilgnefz@users.noreply.github.com
+priority: optional
+section: utils
+# 安装后占用的 KB 数，只用于 apt 估算，不参与校验。
+installed_size: 70000
+icon: linux/packaging/icons/logo_256.png
+categories:
+  - Utility
+  - FileTools
+generic_name: File Organizer
+startup_notify: true
+# 窗口的 WM_CLASS 由 my_application.cc 的 g_set_prgname(APPLICATION_ID) 决定，
+# 即 io.github.ilgnefz.once_power；不写这条，Dock 里正在运行的窗口和图标对不上号，
+# 会出现「开着两个图标」。
+startup_wm_class: io.github.ilgnefz.once_power

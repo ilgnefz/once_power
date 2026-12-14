@@ -16,6 +16,26 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
 }
 
+// 窗口图标：任务栏、Alt-Tab、最小化时显示。
+//
+// X11 下窗口管理器直接用窗口自己的图标；Wayland 下合成器忽略窗口图标，改由
+// 安装的 .desktop + hicolor 图标决定，所以读不到也不用管，别让它影响启动。
+// 路径从 /proc/self/exe 反推：从桌面菜单启动时 cwd 是 /，相对路径会找不到。
+// 图片用的是 bundle 里已有的 assets/images/logo.png（pubspec 的 assets/images/
+// 会打进 data/flutter_assets），不额外带一份图标。
+static void set_window_icon(GtkWindow* window) {
+  g_autofree gchar* exe = g_file_read_link("/proc/self/exe", nullptr);
+  if (exe == nullptr) return;
+
+  g_autofree gchar* dir = g_path_get_dirname(exe);
+  g_autofree gchar* path = g_build_filename(
+      dir, "data", "flutter_assets", "assets", "images", "logo.png", nullptr);
+  g_autoptr(GdkPixbuf) pixbuf = gdk_pixbuf_new_from_file(path, nullptr);
+  if (pixbuf != nullptr) {
+    gtk_window_set_icon(window, pixbuf);
+  }
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -34,6 +54,7 @@ static void my_application_activate(GApplication* application) {
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
   gtk_window_set_title(window, "once_power");
+  set_window_icon(window);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(

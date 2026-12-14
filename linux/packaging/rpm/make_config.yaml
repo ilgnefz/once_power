@@ -1,0 +1,16 @@
+# fastforge 的 rpm 打包配置（linux/packaging/rpm/make_config.yaml）。
+#
+# 图标会被复制到 BUILD 目录并装成 %{_datadir}/pixmaps/<package_name>.png，
+# .desktop 里 Icon= 也用 package_name —— 和 deb 那边（用二进制名）不同，别改乱。
+#
+# 改图标的流程同 deb：换 assets/images/logo.png，跑
+# `node tool/icons/gen_app_icons.mjs`。
+display_name: OncePower
+package_name: once-power
+license: GPL-3.0-or-later
+icon: linux/packaging/icons/logo_256.png
+categories:
+  - Utility
+  - FileTools
+generic_name: File Organizer
+startup_notify: true

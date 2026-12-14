@@ -32,6 +32,8 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+# 安装包输出（Inno Setup 的 OutputDir、fastforge 的打包产物）
+/dist/
 
 # Symbolication related
 app.*.symbols

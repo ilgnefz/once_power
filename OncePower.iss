@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "OncePower"
-#define MyAppVersion "3.2.5"
+#define MyAppVersion "4.0.0"
 #define MyAppPublisher "ilgnefz"
 #define MyAppURL "https://github.com/ilgnefz/once_power"
 #define MyAppExeName "once_power.exe"
@@ -35,9 +35,15 @@ DisableProgramGroupPage=yes
 ; Uncomment the following line to run in non administrative install mode (install for current user only.)
 ;PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
-OutputDir=E:\Workspace\Desktop
+; 安装包输出到项目下的 dist，相对 .iss 所在目录，换机器 / 换盘符不用改。
+OutputDir=dist
 OutputBaseFilename=OncePower-v{#MyAppVersion}-Windows-x64-Install
-SetupIconFile=E:\WorkSpace\Desktop\once_power\windows\runner\resources\app_icon.ico
+; 安装向导、控制面板里的图标。exe 的内嵌图标由 Runner.rc 指向同一个 ico，
+; 快捷方式和 .myp 关联（DefaultIcon 取 {app}\exe,0）都跟着它走。
+SetupIconFile=windows\runner\resources\app_icon.ico
+; 与 windows/runner/main.cpp 里 CreateMutexW 的名字完全一致（大小写敏感）。
+; 程序在跑时安装/卸载会先提示关闭，而不是装到一半发现文件被占用。
+AppMutex=Local\OncePower.SingleInstance
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
@@ -49,26 +55,12 @@ Name: "chinesesimplified"; MessagesFile: "compiler:Languages\chinesesimplified.i
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\data\*"; DestDir: "{app}\data"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\desktop_drop_plugin.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\ffmpeg-9.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\file_selector_windows_plugin.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\flutter_avif.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\flutter_avif_windows_plugin.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\flutter_windows.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\fvp.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\libass.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\mdk.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\mdk-braw.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\mdk-nvjp2k.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\mdk-r3d.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\rust_lib_once_power.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\screen_retriever_windows_plugin.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\shortcut_menu_extender_windows_plugin.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\tray_manager_plugin.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\url_launcher_windows_plugin.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "E:\WorkSpace\Desktop\once_power\build\windows\x64\runner\Release\window_manager_plugin.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "build\windows\x64\runner\Release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+; 插件 DLL 用通配，不再逐个手写：写死的那 17 条里漏了 dartjni.dll 和
+; flutter_local_notifications_windows.dll，还留着已删除的 file_selector /
+; shortcut_menu_extender / tray_manager 三个，编译时直接报找不到源文件。
+Source: "build\windows\x64\runner\Release\*.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "build\windows\x64\runner\Release\data\*"; DestDir: "{app}\data"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
