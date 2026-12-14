@@ -6,13 +6,10 @@ import 'package:once_power/service/storage.dart';
 import 'package:once_power/src/rust/api/file.dart' as rust;
 import 'package:once_power/src/rust/api/model.dart';
 
-/// 分批大小：批内 par_iter 并行解析、批间保序后逐条 sink.add。
+/// Rust 扫描签名的占位参数（FFI 兼容）。
 ///
-/// 每批必须明显大于 CPU 核心数才有并行度：设 1 就是严格串行，42 张 9MB 的图
-/// 要 9s；16 张一批、8 路并行时约 0.4s 出一批，进度条十几地涨，取消最多等一批。
-///
-/// 所有文件走同一个批大小 —— 不要再拆「前 N 条逐条」的细粒度段：那 N 条会
-/// 串行读完整文件，正是旧版 1s / 新版 9s 的差距来源。
+/// Rust 侧现在按条流式回传：8 路并行解析，谁先完成谁先进入缓冲，再按原下标
+/// 顺序逐条 sink.add，不再等一整批。这个值仍会传给 Rust，但已不参与分批。
 const int scanChunkSize = 16;
 
 /// 拖入 / 选择之后的统一入口：先滤掉 ini、以及（除非用户开了
@@ -74,8 +71,7 @@ List<String> filterPaths(List<String> paths, {bool keepLnk = false}) {
 
 /// 建 Rust 扫描流。`rules` 是当次快照：改分类只影响之后新添加的文件。
 ///
-/// [chunkSize] 是 Rust 侧每批并行解析的条数，用 [scanChunkSize] 即可。
-/// 不要传 1 —— 那会让文件逐个串行读取，比 8 路并行慢一个数量级。
+/// [chunkSize] 只为兼容 Rust 函数签名保留，Rust 侧已改为按条流式回传。
 Stream<FileInfo> scanFiles(
   List<String> paths, {
   int chunkSize = scanChunkSize,

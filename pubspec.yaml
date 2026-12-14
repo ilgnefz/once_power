@@ -121,7 +121,10 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/icons/
+    # 图标运行时只剩 logo（双色插画，没有字形）走 SVG；其余都打进了
+    # AppIcons 字体。assets/icons 下的源文件只在 tool/icons/gen.mjs 生成字体
+    # 时用，不进安装包。
+    - assets/icons/logo.svg
     - assets/images/
     - assets/translations/
 

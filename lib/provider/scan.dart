@@ -125,12 +125,12 @@ class Scan extends _$Scan {
     _notice = showScanNotification(total: unique.length, onCancel: stop);
     _noticeAt = DateTime.fromMillisecondsSinceEpoch(0);
 
-    // 一次调用把全部路径交给 Rust，批内 par_iter 8 路并行解析。
+    // 一次调用把全部路径交给 Rust，8 路并行解析；Rust 按条流式回传，不等整批。
     // 之前拆成「前 20 条 chunk=1 + 剩下的大批」：chunk=1 那 20 条是串行读取，
     // 42 张 9MB 的图要 9s，而旧版 8 个 isolate 全并行只要 1s。
     _sub = scanFiles(unique).listen(
       (FileInfo info) {
-        // 顺序由 Rust 保证（批内 collect 保序 + 单线程逐条 add），这里只 append。
+        // 顺序由 Rust 保证（按原下标顺序吐出连续前缀），这里只 append。
         _buffer.add(info);
         // 数据到达 ≠ 刷新：16ms 合帧，几十万条也不会打爆 rebuild。
         _flush ??= Timer(const Duration(milliseconds: 16), _emit);

@@ -1,5 +1,5 @@
 use std::{
-    collections::HashMap,
+    collections::{BTreeMap, HashMap},
     path::Path,
     sync::{
         atomic::{AtomicBool, Ordering},
@@ -139,14 +139,6 @@ fn process_one(raw: &str, rules: &HashMap<String, FileType>) -> FileInfo {
         .as_ref()
         .and_then(|f| f.metadata().ok())
         .or_else(|| std::fs::metadata(p).ok());
-    let mut head = Vec::new();
-    if let Some(f) = opened.as_mut() {
-        let mut buf = vec![0u8; SCAN_HEAD_BYTES];
-        if let Ok(len) = f.read(&mut buf) {
-            buf.truncate(len);
-            head = buf;
-        }
-    }
     let is_folder = md.as_ref().map(|m| m.is_dir()).unwrap_or(false);
     let full_name = p
         .file_name()
@@ -168,6 +160,19 @@ fn process_one(raw: &str, rules: &HashMap<String, FileType>) -> FileInfo {
             .cloned()
             .unwrap_or(FileType::Other)
     };
+    // 只有图片的 EXIF / 尺寸从文件头里解析；视频、音频、其他类型不需要这 256KB
+    // 头部：拖入一批几百 MB 的视频时对每个文件先白读 256KB，机械盘上光这一下
+    // 就要多花好几百毫秒。仍然复用上面那一次 open，不再单独 open。
+    let mut head = Vec::new();
+    if file_type == FileType::Image {
+        if let Some(f) = opened.as_mut() {
+            let mut buf = vec![0u8; SCAN_HEAD_BYTES];
+            if let Ok(len) = f.read(&mut buf) {
+                buf.truncate(len);
+                head = buf;
+            }
+        }
+    }
     let (visual, meta) = read_visual_meta(raw, file_type, &head);
 
     let folder = p
@@ -223,7 +228,14 @@ fn process_one(raw: &str, rules: &HashMap<String, FileType>) -> FileInfo {
 /// })
 /// ```
 ///
-/// 顺序保证：批内 par_iter().collect() 按下标写回 → 单线程逐条 sink.add
+/// 顺序保证：每个文件在下标里有序号，单线程按下标顺序 sink.add；先完成的
+/// 后面文件先放进缓冲，等它前面的下标都到了再一起吐出去。
+///
+/// 按条流出，不再等一整批（旧版 `chunk_size=16` 的批）解析完才发：拖入几个
+/// 视频时，第一个视频 20ms 就能出现在列表里，不用等剩下 15 个（尤其是机械盘
+/// / 网络盘上慢的那个）都读完。`chunk_size` 保留在签名里兼容旧绑定，已不再
+/// 参与分批。
+///
 /// 进度：Dart 侧 done / paths.length，不需要额外进度事件
 #[flutter_rust_bridge::frb]
 pub fn get_file_info(
@@ -235,30 +247,47 @@ pub fn get_file_info(
     ensure_rayon_pool();
     let cancel = cancel_flag();
     cancel.store(false, Ordering::Relaxed);
+    let _ = chunk_size;
     let rules: HashMap<String, FileType> = rules
         .into_iter()
         .map(|r| (r.ext.to_ascii_lowercase(), r.file_type))
         .collect();
-    let chunk = (chunk_size as usize).clamp(1, 4096);
 
-    'groups: for group in paths.chunks(chunk) {
-        if cancel.load(Ordering::Relaxed) {
-            break;
-        }
-        let batch: Vec<FileInfo> = group
-            .par_iter()
-            .map(|raw| process_one(raw, &rules))
-            .collect();
-        for info in batch {
+    let (tx, rx) = std::sync::mpsc::channel::<(usize, FileInfo)>();
+    let mut pending: BTreeMap<usize, FileInfo> = BTreeMap::new();
+    let mut next = 0usize;
+    rayon::scope(|scope| {
+        let worker_cancel = cancel.clone();
+        scope.spawn(move |_| {
+            paths.par_iter().enumerate().for_each(|(i, raw)| {
+                if worker_cancel.load(Ordering::Relaxed) {
+                    return;
+                }
+                let info = process_one(raw, &rules);
+                // 接收端已经走了（取消 / 取消订阅）就丢掉，别再排队。
+                let _ = tx.send((i, info));
+            });
+            // tx 在这里 drop，主线程的 for 循环随之结束。
+        });
+        for (i, info) in rx {
             if cancel.load(Ordering::Relaxed) {
-                break 'groups;
+                break;
             }
-            if sink.add(info).is_err() {
-                // 接收端没了（Dart 取消订阅）：连后面的批一起停，别再白解析。
-                break 'groups;
+            pending.insert(i, info);
+            // 只吐连续的前缀：第 0 个到了就先发第 0 个，不用等第 1 个。
+            while let Some(info) = pending.remove(&next) {
+                if sink.add(info).is_err() {
+                    // 接收端没了（Dart 取消订阅）：连后面的文件一起停，别再白解析。
+                    cancel.store(true, Ordering::Relaxed);
+                    break;
+                }
+                next += 1;
+            }
+            if cancel.load(Ordering::Relaxed) {
+                break;
             }
         }
-    }
+    });
 
     Ok(())
 }
