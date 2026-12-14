@@ -98,19 +98,22 @@ jobs:
           # cargokit 之外用的 dart 全局 bin 不在默认 PATH 里，显式补上。
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 
-      # flutter_app_packager 0.6.13（fastforge 0.6.14 依赖它）在 AppImage 阶段把
-      # `ldd -d` 的输出直接当路径用：`libfoo.so.1 => not found` 会被解析成字符串
-      # "not"，于是拼出 `cp <libs> not <AppDir>/usr/lib`，报 cp: cannot stat 'not'。
-      # `dart pub global activate` 会把它编译进 JIT snapshot，改 pub cache 里的源码
-      # 不生效，所以这里往 PATH 前面放一个同名 cp 包装脚本，把 "not" 占位符滤掉。
-      # 缺的库构建机上本来就没有，运行时由目标系统的包管理器提供。上游修好后删。
+      # flutter_app_packager 0.6.13（fastforge 0.6.14 依赖它）在 AppImage 阶段有两个
+      # 坑，都在它自己那侧，改 pub cache 源码没用（`dart pub global activate` 会把包
+      # 编译进 JIT snapshot），所以这里往 PATH 前面放一个同名 cp 包装脚本：
+      #   1. `ldd -d` 里 `libfoo.so.1 => not found` 被解析成字符串 "not"，拼进 cp 的
+      #      参数，报 cp: cannot stat 'not'；
+      #   2. 它用 `Future.wait` 并发复制每个 .so 的依赖，libdrm.so.2 / libgbm.so.1
+      #      这种被多个 .so 共用的库会被两个 cp 同时复制——两者都 stat 到「不存在」，
+      #      随后都带 O_EXCL 打开，后到的报 cannot create regular file: File exists。
+      # 包装脚本丢掉 "not" 占位符，再用 flock 串行化，两个问题一起消掉。上游修好可删。
       - name: Shim cp to drop ldd placeholders
         run: |
           mkdir -p "$HOME/.ci-bin"
           cat > "$HOME/.ci-bin/cp" <<'SH'
           #!/usr/bin/env bash
           # fastforge 的 AppImage 打包器会把 ldd 的 "not found" 当成文件路径传进来，
-          # 这里丢掉字面量 "not"，其余参数原样交给真正的 cp。
+          # 这里丢掉字面量 "not"；它还会并发复制同一目标，所以加锁串行化。
           args=()
           dropped=0
           for a in "$@"; do
@@ -120,12 +123,22 @@ jobs:
           if [ "$dropped" -gt 0 ]; then
             echo "cp shim: dropped $dropped unresolved-dependency placeholder(s)" >&2
           fi
+          lock="${TMPDIR:-/tmp}/fastforge-cp.lock"
+          if command -v flock >/dev/null 2>&1; then
+            exec flock -x "$lock" /usr/bin/cp "${args[@]}"
+          fi
           exec /usr/bin/cp "${args[@]}"
           SH
           chmod +x "$HOME/.ci-bin/cp"
-          echo "$HOME/.ci-bin" >> "$GITHUB_PATH"
-          # 自检：确认包装脚本能透传到真正的 cp。
+          echo "$HOME/.ci-bin" >> "${GITHUB_PATH:?GITHUB_PATH not set}"
+          # 自检：包装脚本能透传到真正的 cp，且丢 "not" 后仍能正常复制。
           "$HOME/.ci-bin/cp" --version | head -1
+          selftest=$(mktemp -d)
+          echo ok > "$selftest/a"
+          mkdir "$selftest/out"
+          "$HOME/.ci-bin/cp" "$selftest/a" not "$selftest/out/"
+          cat "$selftest/out/a"
+          rm -rf "$selftest"
 
       # 把构建产物里 ldd 解析不到的依赖打印出来：这些库会被上面的过滤跳过，
       # 运行时由目标机器的系统提供。先构建一次，失败时日志里也能看到缺了什么。
