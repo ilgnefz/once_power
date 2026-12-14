@@ -7,6 +7,7 @@ import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/csv.dart';
 import 'package:once_power/provider/switch.dart';
 import 'package:once_power/provider/toggle.dart';
+import 'package:once_power/provider/value.dart';
 import 'package:once_power/widget/base/tab_bar.dart';
 
 import 'advanced/advanced.dart';
@@ -82,41 +83,59 @@ class _ActionViewState extends ConsumerState<ActionView>
     // 上传 CSV 后整块替换左侧面板（不占用页签），对齐旧版 action.dart：
     // 数据一进来就显示映射表，退出按钮在面板顶部，清完数据自动切回这里。
     // 三者互斥由各按钮负责关掉别人，这里只按优先级选一块显示。
+    //
+    // 宽度在外面统一管：CSV / 影视 / 日期都是整块替换，宽度得跟页签面板一致，
+    // 之前三处各自写死 AppNumber.actionWidth，改一处就有一条不跟。
+    return SizedBox(
+      width: _actionWidth(context, ref),
+      child: _body(context, ref),
+    );
+  }
+
+  /// 这一帧该用的面板宽度。
+  ///
+  /// 「一直」：不管窗口多宽都用用户设的值；「窗口 > N」：窗口够宽才用 ——
+  /// 窗口本来就窄的时候，面板再占一大块，留给内容的就没多少了。
+  double _actionWidth(BuildContext context, WidgetRef ref) {
+    final int custom = ref.watch(actionPanelWidthProvider);
+    final ActionWidthMode mode = ref.watch(actionPanelWidthModeProvider);
+    if (mode == ActionWidthMode.always) return custom.toDouble();
+    final double width = MediaQuery.sizeOf(context).width;
+    return width > AppNumber.actionWidthBreakpoint
+        ? custom.toDouble()
+        : AppNumber.actionWidth;
+  }
+
+  /// 面板内容：三种整块替换的模式优先，其余走页签。
+  Widget _body(BuildContext context, WidgetRef ref) {
     if (ref.watch(cSVDataProvider).isNotEmpty) return const CSVView();
-    // 影视模式、修改日期模式都是整块替换左侧面板（不占用页签）。
-    // 影视优先：从影视模式退出来时，日期页如果还开着会原样回来。
-    if (ref.watch(isTVModeProvider)) {
-      return const SizedBox(width: AppNumber.actionWidth, child: TVAction());
-    }
+    if (ref.watch(isTVModeProvider)) return const TVAction();
     if (ref.watch(isDateModeProvider)) return const DateView();
     Localizations.localeOf(context);
-    return SizedBox(
-      width: AppNumber.actionWidth,
-      child: Column(
-        children: [
-          SizedBox(
-            height: AppNumber.topHeight,
-            child: EasyTabBar(
-              controller: _tab,
-              labels: FunctionMode.values.map((e) => e.label).toList(),
-              onTap: (index) => ref
-                  .read(currentModeProvider.notifier)
-                  .update(FunctionMode.values[index]),
-            ),
+    return Column(
+      children: [
+        SizedBox(
+          height: AppNumber.topHeight,
+          child: EasyTabBar(
+            controller: _tab,
+            labels: FunctionMode.values.map((e) => e.label).toList(),
+            onTap: (index) => ref
+                .read(currentModeProvider.notifier)
+                .update(FunctionMode.values[index]),
           ),
-          Expanded(
-            child: TabBarView(
-              controller: _tab,
-              children: const [
-                ActionNormal(true),
-                ActionNormal(false),
-                AdvancedView(),
-                OrganizeView(),
-              ],
-            ),
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: _tab,
+            children: const [
+              ActionNormal(true),
+              ActionNormal(false),
+              AdvancedView(),
+              OrganizeView(),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -4,7 +4,19 @@ class AppNumber {
   static const double titleBarHeight = 32.0;
   static const double titleBarIcon = 12.0;
   static const double titleBarIconWidth = 48.0;
+
+  /// 侧边菜单（左侧 action 面板）的默认宽度。
   static const double actionWidth = 320.0;
+
+  /// 自定义侧边菜单宽度的可设范围：最窄就是默认的 320（再窄面板里的下拉 /
+  /// 输入框会挤出去），再宽内容区就没地方看图了。
+  static const int actionWidthMin = 320;
+  static const int actionWidthMax = 560;
+
+  /// 「窗口 > N」里的 N：窗口宽度超过它才用用户设的面板宽度。
+  ///
+  /// 1200 是实测挑出来的：窗口默认 1000×600，再宽一点才值得给面板加宽。
+  static const double actionWidthBreakpoint = 1200.0;
   static const double bottomBarHeight = 32.0;
   static const double logo = 24.0;
   static const double topHeight = 36.0;

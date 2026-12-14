@@ -1,6 +1,11 @@
 class AppKeys {
   static const String addFolder = 'addFolder';
 
+  /// 侧边菜单（左侧 action 面板）的宽度，以及它什么时候生效
+  /// （「一直」/「窗口 > N」，存枚举下标）。
+  static const String actionWidth = 'actionWidth';
+  static const String actionWidthMode = 'actionWidthMode';
+
   /// 新扫描到的文件排在列表前面（默认 false = 排在后面）。
   static const String addFirst = 'addFirst';
 
@@ -27,7 +32,6 @@ class AppKeys {
   static const String autoRenameNum = 'autoRenameNum';
   static const String autoRenamePrefix = 'autoRenamePrefix';
   static const String autoRenameSuffix = 'autoRenameSuffix';
-  static const String autoRun = 'autoRun';
   static const String cancelRename = 'cancelRename';
   static const String caseExtension = 'caseExtension';
   static const String caseType = 'caseType';
@@ -128,6 +132,9 @@ class AppKeys {
   static const String tmdbKey = 'tmdbKey';
   static const String omdbKey = 'omdbKey';
   static const String viewMode = 'viewMode';
+  // 上次关窗时的窗口矩形，存成 `x,y,宽,高` 的字符串。是否套用由上面三个
+  // 开关（size / position / maximize）决定，见 service/window.dart。
+  static const String windowBounds = 'windowBounds';
   /*---------- Group ----------*/
   static const String image = 'image';
   static const String video = 'video';
@@ -158,11 +165,13 @@ class AppKeys {
     size,
     position,
     maximize,
-    autoRun,
+    windowBounds,
     contextMenu,
     sendNotification,
     language,
     imageWidth,
+    actionWidth,
+    actionWidthMode,
 
     /*----- 外观 -----*/
     theme,

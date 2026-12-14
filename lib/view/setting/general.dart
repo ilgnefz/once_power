@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_dropdown/flutter_dropdown.dart';
@@ -7,11 +8,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/config/language.dart';
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/constant/number.dart';
 import 'package:once_power/enmu/app.dart';
 import 'package:once_power/provider/address.dart';
 import 'package:once_power/provider/tv_info.dart';
+import 'package:once_power/provider/value.dart';
 import 'package:once_power/service/registry.dart';
 import 'package:once_power/service/storage.dart';
+import 'package:once_power/widget/action/number_input.dart';
+import 'package:once_power/widget/base/dropdown.dart';
 import 'package:once_power/widget/setting/card.dart';
 import 'package:once_power/widget/setting/menu.dart';
 
@@ -23,16 +28,25 @@ class GeneralView extends ConsumerStatefulWidget {
 }
 
 class _GeneralViewState extends ConsumerState<GeneralView> {
-  /// 通用页的布尔开关：key 是落盘用的键，label 是 l10n 键。
+  /// 通用页的布尔开关：key 是落盘用的键，label 是 l10n 键，
+  /// [windowsOnly] 的项只在 Windows 上显示。
   /// 新增开关只在这里加一行，读初值、渲染、落盘都由下面的循环统一处理。
-  static const List<({String key, String label})> _toggles = [
-    (key: AppKeys.size, label: AppL10n.size),
-    (key: AppKeys.position, label: AppL10n.position),
-    (key: AppKeys.maximize, label: AppL10n.maximize),
-    (key: AppKeys.autoRun, label: AppL10n.autoRun),
-    (key: AppKeys.contextMenu, label: AppL10n.contextMenu),
-    (key: AppKeys.sendNotification, label: AppL10n.notification),
+  static const List<({String key, String label, bool windowsOnly})> _toggles = [
+    (key: AppKeys.size, label: AppL10n.size, windowsOnly: false),
+    (key: AppKeys.position, label: AppL10n.position, windowsOnly: false),
+    (key: AppKeys.maximize, label: AppL10n.maximize, windowsOnly: false),
+    // 注册表里的资源管理器菜单只有 Windows 有，其它平台不显示这个开关。
+    (key: AppKeys.contextMenu, label: AppL10n.contextMenu, windowsOnly: true),
+    (
+      key: AppKeys.sendNotification,
+      label: AppL10n.notification,
+      windowsOnly: false,
+    ),
   ];
+
+  /// 当前平台是否显示这一项。
+  static bool _visible(({String key, String label, bool windowsOnly}) item) =>
+      !item.windowsOnly || Platform.isWindows;
 
   LanguageType language = .english;
   late final Map<String, bool> _values;
@@ -52,8 +66,8 @@ class _GeneralViewState extends ConsumerState<GeneralView> {
       orElse: () => LanguageType.english,
     );
     _values = {
-      for (final ({String key, String label}) item in _toggles)
-        item.key: StorageService.getBoolDefault(item.key),
+      for (final item in _toggles)
+        if (_visible(item)) item.key: StorageService.getBoolDefault(item.key),
     };
   }
 
@@ -62,7 +76,7 @@ class _GeneralViewState extends ConsumerState<GeneralView> {
     unawaited(StorageService.setBool(key, value));
     // 右键菜单是系统级状态，光存开关没用：开着就写注册表，关掉就删干净。
     // 免安装版 exe 挪过位置也靠这里重写一次 command 里的绝对路径。
-    if (key == AppKeys.contextMenu) {
+    if (key == AppKeys.contextMenu && Platform.isWindows) {
       if (value) {
         AppRegistry.register(title: context.tr(AppL10n.addToApp));
       } else {
@@ -99,21 +113,59 @@ class _GeneralViewState extends ConsumerState<GeneralView> {
                 .read(addressLookupProvider.notifier)
                 .switchLanguage(value.locale.languageCode);
             // 右键菜单标题存在注册表里，换语言后要按新语言重写一遍；等这一帧
-            // 重建完再取，tr 才是新语言。
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!mounted) return;
-              if (StorageService.getBoolDefault(AppKeys.contextMenu)) {
-                AppRegistry.register(title: context.tr(AppL10n.addToApp));
-              }
-            });
+            // 重建完再取，tr 才是新语言。非 Windows 没有注册表菜单，跳过。
+            if (Platform.isWindows) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted) return;
+                if (StorageService.getBoolDefault(AppKeys.contextMenu)) {
+                  AppRegistry.register(title: context.tr(AppL10n.addToApp));
+                }
+              });
+            }
           },
         ),
-        for (final ({String key, String label}) item in _toggles)
-          SettingMenu.toggle(
-            label: context.tr(item.label),
-            value: _values[item.key]!,
-            onChanged: (bool value) => _setBool(item.key, value),
+        for (final item in _toggles)
+          if (_visible(item))
+            SettingMenu.toggle(
+              label: context.tr(item.label),
+              value: _values[item.key]!,
+              onChanged: (bool value) => _setBool(item.key, value),
+            ),
+        // 侧边菜单宽度：条件和值排一行（先条件，后值）。两个都放 provider 里
+        // 而不是本页 state —— 改了面板立刻跟着变（设置弹窗盖在主页上，能直接
+        // 看效果），关掉再打开也不会回到默认值。
+        SettingMenu(
+          label: context.tr(AppL10n.actionWidth),
+          action: Row(
+            spacing: AppNumber.spaceMedium,
+            children: [
+              EasyTextDropdown<ActionWidthMode>(
+                value: ref.watch(actionPanelWidthModeProvider),
+                width: 168.0,
+                items: ActionWidthMode.values.map((ActionWidthMode value) {
+                  return TextDropdownItem<ActionWidthMode>(
+                    value,
+                    label: value.label,
+                  );
+                }).toList(),
+                onChanged: (ActionWidthMode value) => ref
+                    .read(actionPanelWidthModeProvider.notifier)
+                    .update(value),
+              ),
+              SizedBox(
+                width: 116.0,
+                child: NumberInput(
+                  unit: 'px',
+                  value: ref.watch(actionPanelWidthProvider),
+                  min: AppNumber.actionWidthMin,
+                  max: AppNumber.actionWidthMax,
+                  onChanged: (int value) =>
+                      ref.read(actionPanelWidthProvider.notifier).update(value),
+                ),
+              ),
+            ],
           ),
+        ),
       ],
     );
   }

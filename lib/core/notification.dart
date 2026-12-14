@@ -182,6 +182,52 @@ void _update(
   );
 }
 
+/// 「取消」按钮：点了不关卡片，由收尾把它改成「已取消」。
+List<NotificationAction>? _cancelActions(VoidCallback? onCancel) =>
+    onCancel == null
+    ? null
+    : <NotificationAction>[
+        NotificationAction(
+          label: tr(AppL10n.dialogCancel),
+          onPressed: onCancel,
+          closeOnTap: false,
+        ),
+      ];
+
+/// 「正在搬文件」类卡片的正文：文件数进度 + 当前文件的字节进度条。
+///
+/// 整理、日志恢复、底部撤销都在搬文件，版式是同一套，只有标题不同，所以
+/// 文案的差异只留了这一个参数。
+Widget _movingContent(
+  String title, {
+  required int done,
+  required int total,
+  int? copied,
+  int? size,
+}) {
+  // size <= 0 的多是文件夹 / 空文件，没有可比的字节总量，就不画进度条。
+  final bool hasBytes = size != null && size > 0 && copied != null;
+  return _content(
+    NotificationType.info,
+    title,
+    tr(
+      AppL10n.notifyOrganizeProgress,
+      namedArgs: <String, String>{'count': '$done', 'total': '$total'},
+    ),
+    loading: true,
+    progressText: hasBytes
+        ? tr(
+            AppL10n.notifyOrganizeBytes,
+            namedArgs: <String, String>{
+              'copied': _mbText(copied),
+              'total': _mbText(size),
+            },
+          )
+        : null,
+    progress: hasBytes ? (copied / size).clamp(0.0, 1.0) : null,
+  );
+}
+
 /* ------------------------------ 读取文件 ------------------------------ */
 
 /// 读取固定用一个 id：上一次还没走完就被新一批顶掉时，卡片是就地改写，
@@ -277,6 +323,19 @@ void finishScanNotification(
   );
 }
 
+/// 另一条批量操作（重命名 / 整理 / 撤销 / 恢复）正在搬文件。
+///
+/// 这几件事都要动同一批文件，一条在跑时另一条会被直接挡掉；不提示的话
+/// 用户只会觉得「点了没反应」。
+void showFileBusyNotification() {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.notifyFileBusy),
+    '',
+    duration: NotificationTime.brief,
+  );
+}
+
 /// 读取还没走完就点「应用」：先到的文件会改掉，后到的还是原名，
 /// 撤销记录也对不上后面的条目。
 void showRenameBusyNotification() {
@@ -312,8 +371,38 @@ void showDateBusyNotification() {
 /// 恢复完的文件还要走一遍读取才能进列表，而读取卡片用的是同一个 id，会就地
 /// 接手这张卡 —— 屏幕上只有「正在恢复 → 读取中 → 读取完成」一条，不会先闪
 /// 一句「恢复完成」再叠一张读取卡片。
-NotificationHandle showRestoreNotification(String name) =>
-    _loading(tr(AppL10n.logRestoring), name, id: _scanId);
+///
+/// 带「取消」：恢复就是反向搬文件，跨盘搬一个几 GB 的片子和整理一样慢，
+/// 没进度条、没法喊停的话只能干等。
+NotificationHandle showRestoreNotification({
+  required String name,
+  required int total,
+  VoidCallback? onCancel,
+}) => NotificationCenter.custom(
+  _movingContent(tr(AppL10n.logRestoring), done: 0, total: total),
+  id: _scanId,
+  duration: NotificationTime.loading,
+  actions: _cancelActions(onCancel),
+);
+
+/// 推恢复进度：第几个文件 + 当前文件的字节进度。
+void updateRestoreProgress(
+  NotificationHandle handle, {
+  required int done,
+  required int total,
+  int? copied,
+  int? size,
+}) {
+  handle.update(
+    content: _movingContent(
+      tr(AppL10n.logRestoring),
+      done: done,
+      total: total,
+      copied: copied,
+      size: size,
+    ),
+  );
+}
 
 /// 一个文件都没恢复成功（日志里的文件都删了，或者原名都被占）。
 void finishRestoreFailedNotification(NotificationHandle handle) => _update(
@@ -324,13 +413,29 @@ void finishRestoreFailedNotification(NotificationHandle handle) => _update(
   actions: const <NotificationAction>[],
 );
 
+/// 恢复被取消：另起一条，报清已搬回的数量。
+///
+/// 不复用进行中那张卡片：取消后已经搬回去的文件要重新读进列表，读取要用
+/// 同一个 id 的卡片，就地改写会把「已取消」这句冲掉。
+void showRestoreCancelledNotification({required int restored}) {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.logRestoreCancelled),
+    tr(
+      AppL10n.logRestoreCancelNum,
+      namedArgs: <String, String>{'count': '$restored'},
+    ),
+    duration: NotificationTime.result,
+  );
+}
+
 /// 正在读取文件时不接日志恢复：恢复出来的文件要再读一遍才能进列表，
 /// 而读取同一时间只有一个，硬塞会被忽略。
 void showLogRestoreBusyNotification() {
   _show(NotificationType.info, tr(AppL10n.logRestoreBusy), '');
 }
 
-/* ------------------------------ 重命名 / 撤销 ------------------------------ */
+/* ------------------------------ 重命名 ------------------------------ */
 
 /// 重命名通知固定用这个 id：连点两下 / 上一批还没收尾时不会叠出两张卡片。
 const String _renameId = 'rename';
@@ -340,12 +445,9 @@ String _renameProgress(int done, int total) => tr(
   namedArgs: <String, String>{'count': '$done', 'total': '$total'},
 );
 
-/// 开始重命名（[isUndo] 为 true 时是撤销）：一张「进行中」卡片。
-NotificationHandle showRenameNotification({
-  required bool isUndo,
-  required int total,
-}) => _loading(
-  tr(isUndo ? AppL10n.notifyUndoing : AppL10n.notifyRenaming),
+/// 开始重命名：一张「进行中」卡片。
+NotificationHandle showRenameNotification({required int total}) => _loading(
+  tr(AppL10n.notifyRenaming),
   _renameProgress(0, total),
   id: _renameId,
 );
@@ -353,13 +455,12 @@ NotificationHandle showRenameNotification({
 /// 推进度：`已处理 M / 总数`。
 void updateRenameProgress(
   NotificationHandle handle, {
-  required bool isUndo,
   required int done,
   required int total,
 }) {
   _updateLoading(
     handle,
-    tr(isUndo ? AppL10n.notifyUndoing : AppL10n.notifyRenaming),
+    tr(AppL10n.notifyRenaming),
     _renameProgress(done, total),
   );
 }
@@ -367,7 +468,6 @@ void updateRenameProgress(
 /// 收尾：全成功给成功提示，有失败给失败提示并带上第一条原因。
 void finishRenameNotification(
   NotificationHandle handle, {
-  required bool isUndo,
   required int total,
   required List<RenameFailure> failures,
 }) {
@@ -376,9 +476,9 @@ void finishRenameNotification(
     _update(
       handle,
       NotificationType.success,
-      tr(isUndo ? AppL10n.notifyUndoSuccess : AppL10n.notifyRenameSuccess),
+      tr(AppL10n.notifyRenameSuccess),
       tr(
-        isUndo ? AppL10n.notifyUndoSuccessNum : AppL10n.notifyRenameSuccessNum,
+        AppL10n.notifyRenameSuccessNum,
         namedArgs: <String, String>{'count': '$total'},
       ),
     );
@@ -388,17 +488,115 @@ void finishRenameNotification(
   _update(
     handle,
     NotificationType.error,
-    tr(isUndo ? AppL10n.notifyUndoError : AppL10n.notifyRenameError),
+    tr(AppL10n.notifyRenameError),
     // 具体原因只带第一条：通知是一张卡片，多几条就没地方看了。
-    '${tr(isUndo ? AppL10n.notifyUndoErrorNum : AppL10n.notifyRenameErrorNum, namedArgs: <String, String>{'total': '$total', 'count': '${failures.length}'})}\n${first.original}: ${first.message}',
+    '${tr(AppL10n.notifyRenameErrorNum, namedArgs: <String, String>{'total': '$total', 'count': '${failures.length}'})}\n${first.original}: ${first.message}',
   );
 }
 
-/// 没得改 / 没得撤：一条蓝色提示。
-void showRenameNothingNotification({required bool isUndo}) {
+/// 没得改：一条蓝色提示。
+void showRenameNothingNotification() {
   _show(
     NotificationType.info,
-    tr(isUndo ? AppL10n.notifyUndoNothing : AppL10n.notifyRenameNothing),
+    tr(AppL10n.notifyRenameNothing),
+    '',
+    duration: NotificationTime.brief,
+  );
+}
+
+/* ------------------------------ 撤销（重命名 / 整理） ------------------------------ */
+
+/// 撤销也固定一个 id。
+const String _undoId = 'undo';
+
+/// 开始撤销：和整理一样带文件数与字节进度、带「取消」。
+///
+/// 撤销整理就是把文件从分类文件夹搬回原目录，跨度可能是两个盘，跟整理一样慢，
+/// 所以卡片也用同一套版式。
+NotificationHandle showUndoNotification({
+  required int total,
+  VoidCallback? onCancel,
+}) => NotificationCenter.custom(
+  _movingContent(tr(AppL10n.notifyUndoing), done: 0, total: total),
+  id: _undoId,
+  duration: NotificationTime.loading,
+  actions: _cancelActions(onCancel),
+);
+
+void updateUndoProgress(
+  NotificationHandle handle, {
+  required int done,
+  required int total,
+  int? copied,
+  int? size,
+}) {
+  handle.update(
+    content: _movingContent(
+      tr(AppL10n.notifyUndoing),
+      done: done,
+      total: total,
+      copied: copied,
+      size: size,
+    ),
+  );
+}
+
+/// 撤销收尾。
+///
+/// [skipped] 是没撤成的（文件被挪走 / 原名被占 / 搬不动）：只要有一个就不说
+/// 「已全部撤销」，但也不把它们当成错误页面去吓人 —— 用 error 语义是因为
+/// 用户确实得知道有一批没回去。
+void finishUndoNotification(
+  NotificationHandle handle, {
+  required int total,
+  required int restored,
+  required int skipped,
+  required bool cancelled,
+}) {
+  unawaited(NotificationService.notifyIfBackground());
+  if (cancelled) {
+    _update(
+      handle,
+      NotificationType.info,
+      tr(AppL10n.notifyUndoCancelled),
+      tr(
+        AppL10n.notifyUndoCancelNum,
+        namedArgs: <String, String>{'count': '$restored'},
+      ),
+      actions: const <NotificationAction>[],
+    );
+    return;
+  }
+  if (skipped == 0) {
+    _update(
+      handle,
+      NotificationType.success,
+      tr(AppL10n.notifyUndoSuccess),
+      tr(
+        AppL10n.notifyUndoSuccessNum,
+        namedArgs: <String, String>{'count': '$total'},
+      ),
+      actions: const <NotificationAction>[],
+    );
+    return;
+  }
+  _update(
+    handle,
+    NotificationType.error,
+    tr(AppL10n.notifyUndoError),
+    tr(
+      AppL10n.notifyUndoErrorNum,
+      namedArgs: <String, String>{'total': '$total', 'count': '$skipped'},
+    ),
+    actions: const <NotificationAction>[],
+  );
+}
+
+/// 没有可撤销的操作（记录都在，但勾选的那几个没动过 / 一个都没勾）。
+void showUndoNothingNotification() {
+  _show(
+    NotificationType.info,
+    tr(AppL10n.notifyUndoNothing),
     '',
     duration: NotificationTime.brief,
   );
@@ -418,49 +616,11 @@ NotificationHandle showOrganizeNotification({
   required int total,
   VoidCallback? onCancel,
 }) => NotificationCenter.custom(
-  _organizeContent(done: 0, total: total),
+  _movingContent(tr(AppL10n.notifyOrganizing), done: 0, total: total),
   id: _organizeId,
   duration: NotificationTime.loading,
-  actions: onCancel == null
-      ? null
-      : <NotificationAction>[
-          NotificationAction(
-            label: tr(AppL10n.dialogCancel),
-            onPressed: onCancel,
-            closeOnTap: false,
-          ),
-        ],
+  actions: _cancelActions(onCancel),
 );
-
-/// 整理卡片的正文：文件数进度；正在搬的那个文件有字节进度时再带进度条。
-Widget _organizeContent({
-  required int done,
-  required int total,
-  int? copied,
-  int? size,
-}) {
-  // size <= 0 的多是文件夹 / 空文件，没有可比的字节总量，就不画进度条。
-  final bool hasBytes = size != null && size > 0 && copied != null;
-  return _content(
-    NotificationType.info,
-    tr(AppL10n.notifyOrganizing),
-    tr(
-      AppL10n.notifyOrganizeProgress,
-      namedArgs: <String, String>{'count': '$done', 'total': '$total'},
-    ),
-    loading: true,
-    progressText: hasBytes
-        ? tr(
-            AppL10n.notifyOrganizeBytes,
-            namedArgs: <String, String>{
-              'copied': _mbText(copied),
-              'total': _mbText(size),
-            },
-          )
-        : null,
-    progress: hasBytes ? (copied / size).clamp(0.0, 1.0) : null,
-  );
-}
 
 void updateOrganizeProgress(
   NotificationHandle handle, {
@@ -470,7 +630,8 @@ void updateOrganizeProgress(
   int? size,
 }) {
   handle.update(
-    content: _organizeContent(
+    content: _movingContent(
+      tr(AppL10n.notifyOrganizing),
       done: done,
       total: total,
       copied: copied,

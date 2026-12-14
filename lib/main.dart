@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' show FrameTiming;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -111,11 +112,13 @@ class _StartupGateState extends State<_StartupGate> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // 免安装版 exe 挪过位置后，注册表里的 command 还是旧路径；开关开着就
       // 每次启动重写一遍（顺带把标题刷成当前语言），关着就确保清掉，防止
-      // 上次没删干净留下死菜单。
-      if (StorageService.getBoolDefault(AppKeys.contextMenu)) {
-        AppRegistry.register(title: context.tr(AppL10n.addToApp));
-      } else {
-        AppRegistry.unregister();
+      // 上次没删干净留下死菜单。资源管理器菜单只有 Windows 有，其它平台跳过。
+      if (Platform.isWindows) {
+        if (StorageService.getBoolDefault(AppKeys.contextMenu)) {
+          AppRegistry.register(title: context.tr(AppL10n.addToApp));
+        } else {
+          AppRegistry.unregister();
+        }
       }
       SchedulerBinding.instance.addTimingsCallback(_onTimings);
       // 兜底：万一这帧的 timing 没回报，也别让窗口一直不出来。

@@ -48,6 +48,8 @@ dependencies:
   # tray_manager: ^0.9.1
   win32_registry: ^3.0.3
   window_manager: ^0.7.2
+  # window_manager 的底层实现，用来枚举显示器（还原窗口位置时判断还在不在屏幕里）。
+  nativeapi: ^0.6.3
   # ----- UI ----- 
   # E:/Workspace/FlutterPackages 仓库地址 https://github.com/ilgnefz/FlutterPackages
   flutter_anchored_overlay:

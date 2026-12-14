@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/constant/number.dart';
 import 'package:once_power/view/setting/appearance/appearance.dart';
 import 'package:once_power/view/setting/general.dart';
 import 'package:once_power/view/setting/log/log.dart';
@@ -30,6 +31,30 @@ extension ThemeTypeExtension on ThemeType {
 }
 
 enum FunctionMode { replace, keep, advanced, organize }
+
+/// 自定义侧边菜单宽度在什么时候生效。
+///
+/// - [always]：不管窗口多宽都用用户设的值；
+/// - [wider]：只有窗口宽度超过 [AppNumber.actionWidthBreakpoint] 才用，窗口窄的
+///   时候回落到默认宽度 —— 窗口本来就小，面板再占一大块，内容区就没了。
+enum ActionWidthMode { always, wider }
+
+extension ActionWidthModeExtension on ActionWidthMode {
+  String get label {
+    switch (this) {
+      case ActionWidthMode.always:
+        return tr(AppL10n.actionWidthAlways);
+      case ActionWidthMode.wider:
+        // 阈值放进文案里，用户不用去猜 N 是多少。
+        return tr(
+          AppL10n.actionWidthWider,
+          namedArgs: <String, String>{
+            'width': '${AppNumber.actionWidthBreakpoint.toInt()}',
+          },
+        );
+    }
+  }
+}
 
 extension FunctionModeExtension on FunctionMode {
   String get label {

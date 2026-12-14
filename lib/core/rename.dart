@@ -7,6 +7,7 @@ import 'package:flutter_notification/flutter_notification.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/constant/l10n.dart';
+import 'package:once_power/core/busy.dart';
 import 'package:once_power/core/log.dart';
 import 'package:once_power/core/notification.dart';
 import 'package:once_power/core/stats.dart';
@@ -22,16 +23,15 @@ import 'package:once_power/service/storage.dart';
 import 'package:once_power/src/rust/api/model.dart';
 import 'package:path/path.dart' as p;
 
-/// 正在跑就忽略再次点击。重命名是异步的，连点两下会把同一批文件搬两遍。
-bool _running = false;
-
-/// 执行重命名。[isUndo] 为 true 时按 [originPathsProvider] 搬回原路径。
+/// 执行重命名。
 ///
 /// 整个过程分两步：先全部改成临时名，再改成目标名。一步到位的话，
 /// `a→b` 和 `b→a` 这种互换会互相踩 —— 先改的那个把后面那个的目标名占了，
 /// 后面那个只能被判成「已存在」，明明两个文件都在列表里。
-Future<void> rename(WidgetRef ref, {bool isUndo = false}) async {
-  if (_running) return;
+///
+/// 撤销不在这里：撤销和日志恢复是同一件事（按旧路径反向搬文件），走
+/// `core/undo.dart`，这样整理之后也能一键撤销。
+Future<void> rename(WidgetRef ref) async {
   // 读取还没走完时列表只有一半：这时改名，先到的那些会改掉、后到的还是原名，
   // 等于改了一半，撤销记录也对不上后面的条目。等读完再说。
   if (ref.read(scanProvider).running) {
@@ -54,19 +54,11 @@ Future<void> rename(WidgetRef ref, {bool isUndo = false}) async {
   final bool autoRename = StorageService.getBoolDefault(AppKeys.autoRename);
   final AutoFormat format = AutoFormat.load();
 
-  final Map<String, String> recorded = ref.read(originPathsProvider);
   // 要动的那批：id → 目标路径，以及 id → 此刻的路径（撤销记录要用，
   // 回写之后 file.path 就变成新的了，不能那时候再取）。
   final Map<String, String> targets = <String, String>{};
   final Map<String, String> origins = <String, String>{};
   for (final FileInfo file in files) {
-    if (isUndo) {
-      final String? origin = recorded[file.id];
-      if (origin == null || origin == file.path) continue;
-      targets[file.id] = origin;
-      origins[file.id] = file.path;
-      continue;
-    }
     if (cancelEmpty && file.newName.isEmpty) continue;
     final String target = _targetPath(file);
     if (target == file.path) continue;
@@ -79,19 +71,21 @@ Future<void> rename(WidgetRef ref, {bool isUndo = false}) async {
   }
 
   if (targets.isEmpty) {
-    showRenameNothingNotification(isUndo: isUndo);
+    showRenameNothingNotification();
     return;
   }
 
-  _running = true;
   // 底部「用时」跟着这次重命名走：不起表的话它还停在扫描用的那几秒。
+  // 别的批量操作（整理 / 撤销 / 恢复）正在搬文件时不接：这批文件可能正卡在
+  // 临时名上，改出来的名字和日志都会对不上。
+  if (!beginFileTask()) {
+    showFileBusyNotification();
+    return;
+  }
   final Elapsed timer = ref.read(elapsedProvider.notifier);
   final ElapsedToken token = timer.start();
   final int total = targets.length;
-  final NotificationHandle handle = showRenameNotification(
-    isUndo: isUndo,
-    total: total,
-  );
+  final NotificationHandle handle = showRenameNotification(total: total);
   final List<RenameFailure> failures = <RenameFailure>[];
   final Map<String, String> temps = <String, String>{};
   final Map<String, RenamedFile> done = <String, RenamedFile>{};
@@ -118,10 +112,9 @@ Future<void> rename(WidgetRef ref, {bool isUndo = false}) async {
       final String? target = targets[file.id];
       if (temp == null || target == null) continue;
       String path = target;
-      // 目标被占了：开了「同名时自动重命名」就往后找空位。撤销不加序号 ——
-      // 要的就是原来那个位置，加个 `_01` 不叫撤销。
+      // 目标被占了：开了「同名时自动重命名」就往后找空位。
       if (await _exists(path)) {
-        if (isUndo || !autoRename) {
+        if (!autoRename) {
           failures.add(_existsFailure(file.path, path));
           // 临时名不能留着：搬回原名，至少在列表里的这条还找得到。
           await _move(file, temp, file.path);
@@ -136,22 +129,19 @@ Future<void> rename(WidgetRef ref, {bool isUndo = false}) async {
         continue;
       }
       done[file.id] = splitPath(path);
-      updateRenameProgress(handle, isUndo: isUndo, done: ++count, total: total);
+      updateRenameProgress(handle, done: ++count, total: total);
     }
   } finally {
-    _running = false;
+    endFileTask();
     timer.stop(token);
     notifier.applyRenamed(done);
     // 统计只算成功的那些：失败 / 跳过的没换过名字，不该算进「重命名」。
-    // 撤销不算 —— 那是把名字放回去，不是用户在这一页点的应用。
-    if (!isUndo) {
-      unawaited(
-        AppStats.record(StatAction.rename, <String>[
-          for (final FileInfo file in files)
-            if (done.containsKey(file.id)) file.path,
-        ]),
-      );
-    }
+    unawaited(
+      AppStats.record(StatAction.rename, <String>[
+        for (final FileInfo file in files)
+          if (done.containsKey(file.id)) file.path,
+      ]),
+    );
     // 没落地的那几条临时路径要清掉，不然状态里留着已经不存在的路径。
     notifier.clearTempPaths(<String>[
       for (final String id in temps.keys)
@@ -159,33 +149,24 @@ Future<void> rename(WidgetRef ref, {bool isUndo = false}) async {
     ]);
   }
 
-  // 撤销记录：改成功的记住原路径，撤销成功的把记录删掉。
+  // 撤销记录：改成功的记住原路径。
   //
   // 只在真有变化时才动 provider：全部失败时列表要原样停着，撤销按钮
   // 也不该因为一次失败的操作冒出来。
   final OriginPaths history = container.read(originPathsProvider.notifier);
   for (final MapEntry<String, String> entry in origins.entries) {
     if (!done.containsKey(entry.key)) continue;
-    if (isUndo) {
-      history.removeAll(<String>[entry.key]);
-    } else {
-      history.putIfAbsent(entry.key, entry.value);
-    }
+    history.putIfAbsent(entry.key, entry.value);
   }
 
   // 原名变了，面板里的匹配 / 前缀这些要按新名字重新算一遍。
   updateNameBy(container);
-  finishRenameNotification(
-    handle,
-    isUndo: isUndo,
-    total: total,
-    failures: failures,
-  );
+  finishRenameNotification(handle, total: total, failures: failures);
 
   // 日志只记「改名」这一件事：撤销不记 —— 一份日志里全是改过去又改回来，
   // 既没法恢复也看不出用户到底做过什么。写文件失败不该影响重命名结果，
   // 所以不 await。
-  if (!isUndo && StorageService.getBoolDefault(AppKeys.saveLog)) {
+  if (StorageService.getBoolDefault(AppKeys.saveLog)) {
     unawaited(
       writeRenameLog(<RenameRecord>[
         for (final MapEntry<String, String> entry in origins.entries)

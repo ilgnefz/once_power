@@ -928,3 +928,132 @@ abstract class _$ViewImageWidth extends $Notifier<int> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// 侧边菜单（左侧 action 面板）的宽度，用户在「设置 → 常规」里填。
+///
+/// 只存用户想要的值，「什么时候用」交给 [actionPanelWidthModeProvider]：
+/// 选了「窗口大于 N」而窗口不够宽时，ActionView 仍旧用默认宽度。
+
+@ProviderFor(ActionPanelWidth)
+final actionPanelWidthProvider = ActionPanelWidthProvider._();
+
+/// 侧边菜单（左侧 action 面板）的宽度，用户在「设置 → 常规」里填。
+///
+/// 只存用户想要的值，「什么时候用」交给 [actionPanelWidthModeProvider]：
+/// 选了「窗口大于 N」而窗口不够宽时，ActionView 仍旧用默认宽度。
+final class ActionPanelWidthProvider
+    extends $NotifierProvider<ActionPanelWidth, int> {
+  /// 侧边菜单（左侧 action 面板）的宽度，用户在「设置 → 常规」里填。
+  ///
+  /// 只存用户想要的值，「什么时候用」交给 [actionPanelWidthModeProvider]：
+  /// 选了「窗口大于 N」而窗口不够宽时，ActionView 仍旧用默认宽度。
+  ActionPanelWidthProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'actionPanelWidthProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$actionPanelWidthHash();
+
+  @$internal
+  @override
+  ActionPanelWidth create() => ActionPanelWidth();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$actionPanelWidthHash() => r'997d93709c3f41864f53b0e5ae32e3b6054f9ecf';
+
+/// 侧边菜单（左侧 action 面板）的宽度，用户在「设置 → 常规」里填。
+///
+/// 只存用户想要的值，「什么时候用」交给 [actionPanelWidthModeProvider]：
+/// 选了「窗口大于 N」而窗口不够宽时，ActionView 仍旧用默认宽度。
+
+abstract class _$ActionPanelWidth extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// 自定义宽度什么时候生效：一直用 / 窗口宽于 N 时才用。
+
+@ProviderFor(ActionPanelWidthMode)
+final actionPanelWidthModeProvider = ActionPanelWidthModeProvider._();
+
+/// 自定义宽度什么时候生效：一直用 / 窗口宽于 N 时才用。
+final class ActionPanelWidthModeProvider
+    extends $NotifierProvider<ActionPanelWidthMode, ActionWidthMode> {
+  /// 自定义宽度什么时候生效：一直用 / 窗口宽于 N 时才用。
+  ActionPanelWidthModeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'actionPanelWidthModeProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$actionPanelWidthModeHash();
+
+  @$internal
+  @override
+  ActionPanelWidthMode create() => ActionPanelWidthMode();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ActionWidthMode value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ActionWidthMode>(value),
+    );
+  }
+}
+
+String _$actionPanelWidthModeHash() =>
+    r'568ac2b9e9f54d25d3fbffc66dcfd40e1e6260d4';
+
+/// 自定义宽度什么时候生效：一直用 / 窗口宽于 N 时才用。
+
+abstract class _$ActionPanelWidthMode extends $Notifier<ActionWidthMode> {
+  ActionWidthMode build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<ActionWidthMode, ActionWidthMode>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<ActionWidthMode, ActionWidthMode>,
+              ActionWidthMode,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

@@ -30,7 +30,8 @@ class DateView extends ConsumerWidget {
     const double space = AppNumber.spaceSmall;
 
     return SizedBox(
-      width: AppNumber.actionWidth,
+      // 宽度由 ActionView 统一决定（设置里可自定义），这里只撑满。
+      width: double.infinity,
       child: Column(
         children: [
           const DateTop(),

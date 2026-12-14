@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:once_power/core/app_dir.dart';
+import 'package:once_power/core/file_move.dart';
 import 'package:path/path.dart' as p;
 
 /// 操作流水：可恢复的「旧路径 → 新路径」，**不是**诊断日志。
@@ -68,6 +69,7 @@ class RestoreResult {
     this.missing = 0,
     this.conflict = 0,
     this.failed = 0,
+    this.cancelled = false,
   });
 
   /// 恢复成功的旧路径，调用方可以直接拿去重新加进列表。
@@ -82,8 +84,23 @@ class RestoreResult {
   /// 改名本身出错（占用中、没权限）。
   final int failed;
 
+  /// 用户中途点了取消：已经搬回去的照算，剩下的留在原处。
+  final bool cancelled;
+
   int get skipped => missing + conflict + failed;
 }
+
+/// 恢复过程中的进度回调。
+///
+/// `done / total` 是文件数（跨盘复制一个文件也可能几十秒）；`copied / size`
+/// 是当前正在搬的那个文件的字节数，同盘 `rename` 时一直是 0，界面上据此决定
+/// 要不要画进度条。
+typedef RestoreProgress = void Function(
+  int done,
+  int total,
+  int copied,
+  int size,
+);
 
 /// 一行记录的格式，和旧版的日志文件保持一致：`旧路径 <=====> 新路径`。
 ///
@@ -233,10 +250,33 @@ Future<bool> deleteRenameLog(String path) async {
 
 /// 按日志把文件恢复成改名前。
 ///
+/// [onProgress] / [isCancelled] 交给 [restoreRecords]：跨盘恢复一个几 GB 的
+/// 文件要几十秒，界面上得能看见条在走、也能喊停。
+Future<RestoreResult> restoreRenameLog(
+  String path, {
+  RestoreProgress? onProgress,
+  bool Function()? isCancelled,
+}) async {
+  final List<RenameRecord> items = await readRenameLog(path);
+  return restoreRecords(
+    items,
+    onProgress: onProgress,
+    isCancelled: isCancelled,
+  );
+}
+
+/// 按「旧路径 → 新路径」的记录反向搬回去。
+///
 /// 只看磁盘此刻的状态，不信任记录：目标还在才可能恢复，旧名字被别的文件占了
 /// 就跳过（宁可不恢复也不覆盖）。
-Future<RestoreResult> restoreRenameLog(String path) async {
-  final List<RenameRecord> items = await readRenameLog(path);
+///
+/// 入口有两个：日志恢复（记录从文件里读）和底部撤销（记录在内存里，整理
+/// 之后没有日志也能撤）。两者做的事完全一样，所以共用这一份。
+Future<RestoreResult> restoreRecords(
+  List<RenameRecord> items, {
+  RestoreProgress? onProgress,
+  bool Function()? isCancelled,
+}) async {
   if (items.isEmpty) return const RestoreResult();
 
   // 这一批自己会腾出来的位置。A→B、B→A 互换时，B 虽然此刻还在，但它属于
@@ -261,13 +301,23 @@ Future<RestoreResult> restoreRenameLog(String path) async {
     ready.add(item);
   }
 
+  final int total = ready.length;
+  onProgress?.call(0, total, 0, 0);
+  if (ready.isEmpty) {
+    return RestoreResult(missing: missing, conflict: conflict);
+  }
+
   // 先全改成临时名再往旧名搬：直接搬的话互换成对的文件会互相覆盖。
-  final List<(RenameRecord, String)> temps = <(RenameRecord, String)>[];
+  // 临时名和原文件同目录，这一步永远是同盘 rename，不复制数据。
+  final List<(RenameRecord, String, bool)> temps =
+      <(RenameRecord, String, bool)>[];
   int failed = 0;
   for (final RenameRecord item in ready) {
+    final bool directory =
+        await FileSystemEntity.type(item.to) == FileSystemEntityType.directory;
     final String temp = _tempPath(item.to);
-    if (await _move(item.to, temp) == null) {
-      temps.add((item, temp));
+    if (await _rename(item.to, temp) == null) {
+      temps.add((item, temp, directory));
     } else {
       failed++;
     }
@@ -276,20 +326,59 @@ Future<RestoreResult> restoreRenameLog(String path) async {
   final List<String> restored = <String>[];
   // 整理搬进去的那个文件夹：文件搬回来之后那边可能就空了，收尾时一并清掉。
   final Set<String> emptied = <String>{};
-  for (final (RenameRecord item, String temp) in temps) {
-    // 整理是把文件搬进别的文件夹，恢复时那个文件夹可能已经被删掉了，得先建回来；
-    // 重命名的目录一定还在，create 对自己已存在的目录是空操作。
+  bool cancelled = false;
+  bool Function() stopped = isCancelled ?? () => false;
+
+  /// 取消 / 出错时把临时名放回新名字：宁可停在整理后的位置，也不能让文件
+  /// 顶着 `.once-power.restore.tmp` 留在磁盘上。
+  Future<void> putBack(int from) async {
+    for (int i = from; i < temps.length; i++) {
+      await _rename(temps[i].$2, temps[i].$1.to);
+    }
+  }
+
+  int done = 0;
+  for (int i = 0; i < temps.length; i++) {
+    final (RenameRecord item, String temp, bool directory) = temps[i];
+    if (stopped()) {
+      await putBack(i);
+      cancelled = true;
+      break;
+    }
+    // 整理是把文件搬进别的文件夹，恢复时那个文件夹可能已经被删掉了，得先建
+    // 回来；重命名的目录一定还在，create 对自己已存在的目录是空操作。
     final Object? folderError = await _ensureParent(item.from);
-    if (folderError == null && await _move(temp, item.from) == null) {
+    if (folderError != null) {
+      await _rename(temp, item.to);
+      failed++;
+      done++;
+      onProgress?.call(done, total, 0, 0);
+      continue;
+    }
+    try {
+      await moveEntity(
+        temp,
+        item.from,
+        directory: directory,
+        onProgress: (int copied, int size) =>
+            onProgress?.call(done, total, copied, size),
+        isCancelled: stopped,
+      );
       restored.add(item.from);
       final String dir = p.dirname(item.to);
       // 重命名两边是同一个目录，搬完还是原来那些文件，不该进这个集合。
       if (!p.equals(dir, p.dirname(item.from))) emptied.add(dir);
-      continue;
+    } on MoveCancelled {
+      // 半成品已由复制过程删掉，临时名还在：放回新名字，连同后面没动的。
+      await putBack(i);
+      cancelled = true;
+      break;
+    } catch (_) {
+      await _rename(temp, item.to);
+      failed++;
     }
-    // 搬不回去就留在新名字上，别把文件卡在临时名里。
-    await _move(temp, item.to);
-    failed++;
+    done++;
+    onProgress?.call(done, total, 0, 0);
   }
 
   // 一次整理只往「一层」目标文件夹里搬（日期、分组、类型都是单层名），所以只清
@@ -303,6 +392,7 @@ Future<RestoreResult> restoreRenameLog(String path) async {
     missing: missing,
     conflict: conflict,
     failed: failed,
+    cancelled: cancelled,
   );
 }
 
@@ -377,7 +467,8 @@ Future<Object?> _ensureParent(String path) async {
   }
 }
 
-Future<Object?> _move(String from, String to) async {
+/// 同目录改名（恢复第一步改成临时名、失败时放回原名都走它）。
+Future<Object?> _rename(String from, String to) async {
   try {
     final FileSystemEntityType type = await FileSystemEntity.type(from);
     if (type == FileSystemEntityType.directory) {

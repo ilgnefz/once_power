@@ -507,10 +507,13 @@ class AppL10n {
   static const String size = 'setting.general.size';
   static const String position = 'setting.general.position';
   static const String maximize = 'setting.general.maximize';
-  static const String autoRun = 'setting.general.autoRun';
   static const String contextMenu = 'setting.general.contextMenu';
   static const String language = 'setting.general.language';
   static const String notification = 'setting.general.notification';
+  // 侧边菜单自定义宽度：值，以及两个生效条件（「一直」/「窗口 > N」）。
+  static const String actionWidth = 'setting.general.actionWidth';
+  static const String actionWidthAlways = 'setting.general.actionWidthAlways';
+  static const String actionWidthWider = 'setting.general.actionWidthWider';
 
   /* ---------- Setting Appearance ---------- */
   static const String appearance = 'setting.appearance.label';
@@ -544,6 +547,8 @@ class AppL10n {
   static const String logNewPath = 'setting.log.newPath';
   static const String logRestoring = 'setting.log.restoring';
   static const String logRestoreFailed = 'setting.log.restoreFailed';
+  static const String logRestoreCancelled = 'setting.log.restoreCancelled';
+  static const String logRestoreCancelNum = 'setting.log.restoreCancelNum';
   static const String logRestoreMissing = 'setting.log.restoreMissing';
   static const String logRestoreSkippedNum = 'setting.log.restoreSkippedNum';
   static const String logRestoreBusy = 'setting.log.restoreBusy';
@@ -617,6 +622,8 @@ class AppL10n {
   static const String notifyUndoSuccessNum = 'notify.undoSuccessNum';
   static const String notifyUndoError = 'notify.undoError';
   static const String notifyUndoErrorNum = 'notify.undoErrorNum';
+  static const String notifyUndoCancelled = 'notify.undoCancelled';
+  static const String notifyUndoCancelNum = 'notify.undoCancelNum';
   static const String notifyUndoNothing = 'notify.undoNothing';
   static const String notifyReading = 'notify.reading';
   static const String notifyReadProgress = 'notify.readProgress';
@@ -625,6 +632,7 @@ class AppL10n {
   static const String notifyReadCancelled = 'notify.readCancelled';
   static const String notifyReadError = 'notify.readError';
   static const String notifyRenameBusy = 'notify.renameBusy';
+  static const String notifyFileBusy = 'notify.fileBusy';
   static const String notifyOrganizing = 'notify.organizing';
   static const String notifyOrganizeProgress = 'notify.organizeProgress';
   static const String notifyOrganizeBytes = 'notify.organizeBytes';

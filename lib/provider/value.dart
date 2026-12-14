@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:once_power/constant/color.dart';
 import 'package:once_power/constant/key.dart';
 import 'package:once_power/constant/number.dart';
+import 'package:once_power/enmu/app.dart';
 import 'package:once_power/enmu/match.dart';
 import 'package:once_power/model/appearance.dart';
 import 'package:once_power/service/storage.dart';
@@ -273,5 +274,50 @@ class ViewImageWidth extends _$ViewImageWidth {
         return;
       }
     }
+  }
+}
+
+/// 侧边菜单（左侧 action 面板）的宽度，用户在「设置 → 常规」里填。
+///
+/// 只存用户想要的值，「什么时候用」交给 [actionPanelWidthModeProvider]：
+/// 选了「窗口 > N」而窗口不够宽时，ActionView 仍旧用默认宽度。
+@Riverpod(keepAlive: true)
+class ActionPanelWidth extends _$ActionPanelWidth {
+  @override
+  int build() {
+    final int value =
+        StorageService.getInt(AppKeys.actionWidth) ??
+        AppNumber.actionWidth.toInt();
+    return value.clamp(AppNumber.actionWidthMin, AppNumber.actionWidthMax);
+  }
+
+  void update(int value) {
+    final int next = value.clamp(
+      AppNumber.actionWidthMin,
+      AppNumber.actionWidthMax,
+    );
+    if (next == state) return;
+    state = next;
+    unawaited(StorageService.setInt(AppKeys.actionWidth, next));
+  }
+}
+
+/// 自定义宽度什么时候生效：一直用 / 窗口宽于 N 时才用。
+@Riverpod(keepAlive: true)
+class ActionPanelWidthMode extends _$ActionPanelWidthMode {
+  @override
+  ActionWidthMode build() =>
+      StorageService.getEnum(AppKeys.actionWidthMode, ActionWidthMode.values);
+
+  void update(ActionWidthMode value) {
+    if (value == state) return;
+    state = value;
+    unawaited(
+      StorageService.setEnum(
+        AppKeys.actionWidthMode,
+        ActionWidthMode.values,
+        value,
+      ),
+    );
   }
 }
