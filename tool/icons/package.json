@@ -5,7 +5,8 @@
   "description": "Generate assets/fonts/app_icons.ttf from assets/icons/*.svg",
   "scripts": {
     "gen": "node gen.mjs",
-    "verify": "node verify.mjs"
+    "verify": "node verify.mjs",
+    "app-icons": "node gen_app_icons.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
@@ -13,6 +14,7 @@
     "opentype.js": "^1.3.4",
     "pngjs": "^7.0.0",
     "potrace": "^2.1.8",
+    "sharp": "^0.33.5",
     "svg2ttf": "^6.0.3",
     "svgpath": "^2.7.0"
   }
