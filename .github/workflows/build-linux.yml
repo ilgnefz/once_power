@@ -98,6 +98,41 @@ jobs:
           # cargokit 之外用的 dart 全局 bin 不在默认 PATH 里，显式补上。
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 
+      # flutter_app_packager 0.6.13（fastforge 0.6.14 依赖它）在 AppImage 阶段把
+      # `ldd -d` 的输出直接当路径用：`libfoo.so => not found` 会被解析成 "not"，
+      # 于是拼出 `cp liba.so not <AppDir>/usr/lib`，报 cp: cannot stat 'not'。
+      # 这里给那段解析补一层「只保留绝对路径」的过滤。缺的库是构建机没装的，
+      # 本来就复制不了，跳过即可。上游修好后删掉这一步。
+      - name: Patch AppImage ldd parsing
+        run: |
+          F=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*flutter_app_packager-*/lib/src/makers/appimage/app_package_maker_appimage.dart' | head -1)
+          test -n "$F" || { echo 'appimage maker source not found'; exit 1; }
+          python3 - "$F" <<'PY'
+          import io
+          import sys
+
+          path = sys.argv[1]
+          src = io.open(path, encoding='utf-8').read()
+          needle = ".first.trim())\n            .toList()"
+          if needle not in src:
+              sys.exit('patch target not found in ' + path)
+          replacement = (".first.trim())\n"
+                         "            .where((p) => p.startsWith('/'))\n"
+                         "            .toList()")
+          io.open(path, 'w', encoding='utf-8').write(src.replace(needle, replacement, 1))
+          print('patched', path)
+          PY
+          grep -n "startsWith('/')" "$F"
+
+      # 把构建产物里 ldd 解析不到的依赖打印出来：这些库会被上面的过滤跳过，
+      # 运行时由目标机器的系统提供。先构建一次，失败时日志里也能看到缺了什么。
+      - name: Report unresolved shared library deps
+        run: |
+          flutter build linux --release
+          for so in build/linux/x64/release/bundle/lib/*.so*; do
+            ldd -d "$so" 2>/dev/null | grep 'not found' | sed "s|^|$(basename "$so"): |" || true
+          done
+
       - name: Package (AppImage / DEB / RPM)
         # fastforge 直接输出到 dist/<version>/，后面统一搬运，省掉先清空目录那步。
         # runner 默认没有 /dev/fuse，appimagetool 自己也是 AppImage，直接执行会
