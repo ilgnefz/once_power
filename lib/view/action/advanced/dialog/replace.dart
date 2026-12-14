@@ -10,6 +10,7 @@ import 'complete.dart';
 import 'frame.dart';
 import 'match_part.dart';
 import 'replace_convert.dart';
+import 'replace_content_position.dart';
 import 'replace_format.dart';
 import 'replace_inserter.dart';
 import 'replace_swap.dart';
@@ -127,12 +128,12 @@ class _ReplaceDialogState extends ConsumerState<ReplaceDialog> {
           ),
           const SizedBox(height: AppNumber.spaceMedium),
           ReplaceInputGroup(
-            selected: mode.isEnter,
+            selected: mode.isEnter || mode.isFormat,
             format: mode.isFormat,
             match: match,
             onMatchChanged: (value) {
               match = value;
-              mode = .enter;
+              if (!mode.isFormat) mode = .enter;
               setState(() {});
             },
             regex: regex,
@@ -144,7 +145,7 @@ class _ReplaceDialogState extends ConsumerState<ReplaceDialog> {
             modify: modify,
             onModifyChanged: (value) {
               modify = value;
-              mode = .enter;
+              if (!mode.isFormat) mode = .enter;
               setState(() {});
             },
             extension: extension,
@@ -153,6 +154,10 @@ class _ReplaceDialogState extends ConsumerState<ReplaceDialog> {
               mode = .enter;
               setState(() {});
             },
+          ),
+          const SizedBox(height: AppNumber.spaceMedium),
+          ReplaceContentPositionGroup(
+            selected: mode.isEnter,
             content: content,
             onContentChanged: (value) {
               content = value;

@@ -3,13 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:once_power/constant/icon.dart';
 import 'package:once_power/constant/l10n.dart';
 import 'package:once_power/constant/number.dart';
-import 'package:once_power/enmu/advance.dart';
-import 'package:once_power/view/action/advanced/dialog/match_content.dart';
-import 'package:once_power/view/action/advanced/dialog/match_position.dart';
 import 'package:once_power/widget/action/dialog_item.dart';
 import 'package:once_power/widget/action/input.dart';
 import 'package:once_power/widget/action/item.dart';
 
+/// 替换弹窗的前两行：匹配内容、修改内容。
+///
+/// 内容 / 位置那一组拆到了 [ReplaceContentPositionGroup]
+/// （`replace_content_position.dart`），两边各自带一个 [SelectedBox]，
+/// 所以这里只留自己的参数。
 class ReplaceInputGroup extends StatelessWidget {
   const ReplaceInputGroup({
     super.key,
@@ -23,16 +25,6 @@ class ReplaceInputGroup extends StatelessWidget {
     required this.onModifyChanged,
     required this.extension,
     required this.onExtensionPressed,
-    required this.content,
-    required this.onContentChanged,
-    required this.number,
-    required this.onNumberChanged,
-    required this.position,
-    required this.onPositionChanged,
-    required this.front,
-    required this.onFrontChanged,
-    required this.behind,
-    required this.onBehindChanged,
   });
 
   final bool selected;
@@ -47,16 +39,6 @@ class ReplaceInputGroup extends StatelessWidget {
   final void Function(String) onModifyChanged;
   final bool extension;
   final void Function() onExtensionPressed;
-  final MatchContent content;
-  final void Function(MatchContent) onContentChanged;
-  final int number;
-  final void Function(int) onNumberChanged;
-  final MatchPosition position;
-  final void Function(MatchPosition) onPositionChanged;
-  final int front;
-  final void Function(int) onFrontChanged;
-  final int behind;
-  final void Function(int) onBehindChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -97,20 +79,6 @@ class ReplaceInputGroup extends StatelessWidget {
               value: modify,
               onChanged: onModifyChanged,
             ),
-          ),
-          MatchContentGroup(
-            content: content,
-            onChanged: onContentChanged,
-            number: number,
-            onNumberChanged: onNumberChanged,
-          ),
-          MatchPositionGroup(
-            position: position,
-            onChanged: onPositionChanged,
-            front: front,
-            onFrontChanged: onFrontChanged,
-            behind: behind,
-            onBehindChanged: onBehindChanged,
           ),
         ],
       ),
