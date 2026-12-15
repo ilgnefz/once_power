@@ -63,6 +63,16 @@ class WindowService {
     // 那一串异步收尾就来不及跑。真正退出由它最后的 `exit(0)` 完成。
     await windowManager.setPreventClose(true);
 
+    // 无边框 + 阴影在隐藏状态设好：frameless 会触发一次 SWP_FRAMECHANGED，
+    // 客户区四边少掉 hidden 样式预留的 8px，等窗口可见后再设就会看到一帧重排。
+    //
+    // 顺序不能换：setTitleBarStyle 里会把 is_frameless_ 复位；setHasShadow
+    // 更是只有 is_frameless_ 为 true 时才生效（否则直接 return）。
+    if (Platform.isWindows) {
+      await windowManager.setAsFrameless();
+      await windowManager.setHasShadow(true);
+    }
+
     // 这里不调 hide()：窗口在 runner 里创建时就不带 WS_VISIBLE，一直藏到
     // [reveal] 被调用。多一次 hide 只会在「谁先显示」上抢时序，表现就是窗口
     // 闪一下又消失，等下一次布局才重新露出来。
@@ -76,10 +86,6 @@ class WindowService {
     if (_maximizeOnReveal) {
       _maximizeOnReveal = false;
       await windowManager.maximize();
-    }
-    if (Platform.isWindows) {
-      await windowManager.setAsFrameless();
-      await windowManager.setHasShadow(true);
     }
     await windowManager.show();
     await windowManager.focus();
