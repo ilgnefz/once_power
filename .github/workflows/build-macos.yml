@@ -2,7 +2,7 @@ name: Build Flutter macOS App
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
   workflow_dispatch:
 
 permissions:
@@ -16,12 +16,24 @@ env:
 
 jobs:
   build:
-    # macos-latest 是 Apple Silicon。Release 配置没设 ONLY_ACTIVE_ARCH，Xcode 会按
-    # ARCHS_STANDARD 编出 arm64 + x86_64 的通用包，cargokit 也会据此为两个架构
-    # 各编一遍 Rust，所以产物能同时跑在 Intel 和 M 系列上。
+    name: macOS ${{ matrix.arch }}
+    # 分架构各打一个 DMG，不再出双架构通用包：
+    # - 产物体积约减半，用户按芯片下载对应版本即可（M 系列选 arm64，Intel 选 x64）。
+    # - 两个任务都跑在 Apple Silicon runner 上（x86_64 靠 Xcode 交叉编译），
+    #   通过 FLUTTER_XCODE_ARCHS 传 ARCHS 给 xcodebuild；cargokit 读取 Xcode
+    #   传入的 ARCHS，只为该架构编译一次 Rust。
     runs-on: macos-latest
-    # Rust 双架构编译 + CocoaPods + Xcode，给足余量。
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            rust_target: aarch64-apple-darwin
+            suffix: arm64
+          - arch: x86_64
+            rust_target: x86_64-apple-darwin
+            suffix: x64
 
     steps:
       - name: Clone repository
@@ -40,11 +52,11 @@ jobs:
           channel: stable
           cache: true
 
-      # cargokit 只调 rustup，不装工具链；通用包要两个 target 都就位。
+      # cargokit 只调 rustup，不装工具链；单架构包只装对应的 target。
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
+          targets: ${{ matrix.rust_target }}
 
       - name: Cache cargo
         uses: actions/cache@v4
@@ -53,9 +65,9 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             rust/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('rust/Cargo.lock') }}
+          key: ${{ runner.os }}-${{ matrix.arch }}-cargo-${{ hashFiles('rust/Cargo.lock') }}
           restore-keys: |
-            ${{ runner.os }}-cargo-
+            ${{ runner.os }}-${{ matrix.arch }}-cargo-
 
       - name: Get Flutter dependencies
         run: flutter pub get
@@ -74,10 +86,31 @@ jobs:
           appdmg --version
 
       - name: Package DMG
-        # fastforge 自带 DMG 制作，不依赖 create-dmg / appdmg；没有签名证书时
-        # flutter 用 ad-hoc 签名（CODE_SIGN_IDENTITY = "-"），产物可直接拖进
-        # 应用程序目录运行，首次启动需右键打开绕过 Gatekeeper。
+        # FLUTTER_XCODE_ARCHS 会被 Flutter tool 转成 xcodebuild 的 ARCHS=<值>。
+        # 没有签名证书时 flutter 用 ad-hoc 签名（CODE_SIGN_IDENTITY = "-"），
+        # 产物可直接拖进应用程序目录运行，首次启动需右键打开绕过 Gatekeeper。
+        env:
+          FLUTTER_XCODE_ARCHS: ${{ matrix.arch }}
         run: fastforge package --platform macos --targets dmg
+
+      - name: Verify architecture
+        # 确认产物确实是单架构，避免 FLUTTER_XCODE_ARCHS 失效时悄悄上传通用包。
+        run: |
+          BIN="build/macos/Build/Products/Release/once_power.app/Contents/MacOS/once_power"
+          if [ ! -f "$BIN" ]; then
+            echo "未找到主程序：$BIN" >&2
+            exit 1
+          fi
+          FOUND=$(lipo -archs "$BIN")
+          echo "主程序架构：$FOUND"
+          if [ "$FOUND" != "${{ matrix.arch }}" ]; then
+            echo "期望单架构 ${{ matrix.arch }}，实际为：$FOUND" >&2
+            exit 1
+          fi
+          FW="build/macos/Build/Products/Release/once_power.app/Contents/Frameworks/FlutterMacOS.framework/FlutterMacOS"
+          if [ -f "$FW" ]; then
+            echo "FlutterMacOS.framework 架构：$(lipo -archs "$FW")"
+          fi
 
       - name: Collect and rename DMG
         run: |
@@ -86,7 +119,7 @@ jobs:
           find dist -mindepth 2 -type f -name "*.dmg" -exec mv {} dist/ \;
           SRC=$(ls dist/*.dmg 2>/dev/null | head -1)
           if [ -n "$SRC" ]; then
-            mv "$SRC" "dist/OncePower-v${VERSION}-macOS.dmg"
+            mv "$SRC" "dist/OncePower-v${VERSION}-macOS-${{ matrix.suffix }}.dmg"
           else
             echo "未找到 DMG 产物" >&2
             exit 1
@@ -96,7 +129,7 @@ jobs:
       - name: Upload DMG
         uses: actions/upload-artifact@v4
         with:
-          name: OncePower-macOS-DMG
+          name: OncePower-macOS-${{ matrix.suffix }}-DMG
           path: dist/*.dmg
           if-no-files-found: error
           retention-days: 7
