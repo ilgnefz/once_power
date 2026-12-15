@@ -1,8 +1,7 @@
 name: Build Flutter macOS App
 
 on:
-  push:
-    branches: [ master ]
+  # 仅手动触发（Actions 页面 Run workflow），避免只改文档或别的平台也跑完整构建。
   workflow_dispatch:
 
 permissions:
