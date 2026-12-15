@@ -107,6 +107,8 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   freezed: ^4.0.3
+  # 微软商店打包：dart run msix:create
+  msix: ^3.18.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -139,6 +141,33 @@ flutter:
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
+
+# 微软商店（MSIX）配置。
+# 当前用占位身份值 + 自签名证书，产出的是本地测试包，可安装验证，但不能上架。
+# 正式上架前：在 Partner Center 预留应用名后，把下面三处 <> 占位换成 Product identity 页
+# 的逐字符原值，并把 store 设为 true（商店会用自己的证书重签，无需购买 CA 证书）：
+#   identity_name           -> Package/Identity/Name
+#   publisher               -> Package/Identity/Publisher（CN=... 那一串）
+#   publisher_display_name  -> Package/Properties/PublisherDisplayName
+# display_name 必须与 Partner Center 预留名称一致；msix_version 四段、末段固定 0、首段非 0。
+msix_config:
+  display_name: OncePower
+  identity_name: ilgnefz.OncePower
+  publisher: CN=15D36414-6B08-4F11-BC91-7F9CB09A2AF8
+  publisher_display_name: ilgnefz
+  msix_version: 4.0.0.0
+  logo_path: assets\images\logo.png
+  capabilities: internetClient
+  output_path: build\store
+  output_name: OncePower-v4.0.0-Windows-Store
+  # 本地测试阶段不设 store:true，由 msix 用自签名证书签名，可直接安装。
+  # 上架时改为 store: true，产出未签名包交由商店重签。
+  store: true
+  # 打包时不弹交互提示把测试证书装进本机证书库（CI / 非交互终端必需）。
+  # 仅对本地自签名包有效：store: true 时 msix 不签名，此项不起作用。
+  # 自签名包要本地安装时，需手动信任 msix 内置测试证书：
+  #   D:\env\PubCache\hosted\pub.dev\msix-3.18.0\lib\assets\test_certificate.pfx（密码 1234）
+  install_certificate: false
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
