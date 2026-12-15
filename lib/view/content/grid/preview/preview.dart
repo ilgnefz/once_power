@@ -44,6 +44,10 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
   /// 就初始化完，先闪一张封面反而怪，这时让封面延迟出现。
   bool _switched = false;
 
+  /// 上一张：淡入新图时垫在底下并保持不透明，避免交叉淡化时透出黑底。
+  /// 淡入结束后清掉。
+  FileInfo? _previous;
+
   /// 预加载预算：留 1/4 给当前图和列表滚动，其余给邻近几张。
   /// 512MB 缓存下是 384MB ≈ 3 张 25MP，和原来的张数一致；
   /// 换成 50MP 大图就自动只剩 1 张，而不是整张不预加载。
@@ -179,6 +183,7 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
 
   void next() {
     index = index < list.length - 1 ? index + 1 : 0;
+    _previous = file;
     file = list[index];
     _forward = true;
     _switched = true;
@@ -188,6 +193,7 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
 
   void prev() {
     index = index > 0 ? index - 1 : list.length - 1;
+    _previous = file;
     file = list[index];
     _forward = false;
     _switched = true;
@@ -207,6 +213,7 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
     }
     list = rest;
     index = at.clamp(0, rest.length - 1);
+    _previous = file;
     file = rest[index];
     _switched = true;
     setState(() {});
@@ -231,8 +238,14 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
     return KeyEventResult.handled;
   }
 
+  /// 淡入结束：丢掉垫底的上一张，之后只留当前这张。
+  void _onFadeEnd() {
+    if (!mounted || _previous == null) return;
+    setState(() => _previous = null);
+  }
+
   /// 视频 / svg / 位图各走各的渲染。key 用文件 id，切换文件时
-  /// AnimatedSwitcher 才认得出换了内容。
+  /// 淡入动画才认得出换了内容。
   Widget _preview(FileInfo file, Uint8List? videoCover) {
     if (file.fileType == FileType.video) {
       return PreviewVideo(
@@ -309,9 +322,29 @@ class _PreviewViewState extends ConsumerState<PreviewView> {
             child: Stack(
               children: [
                 Center(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 150),
-                    child: _preview(current, videoCover),
+                  // 不用 AnimatedSwitcher：交叉淡化时新旧两张都半透明，
+                  // 叠在黑底上会暗一下。这里让上一张保持不透明垫底，
+                  // 只把新图从 0 淡到 1，全程亮度不变。
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      if (_previous != null)
+                        _preview(_previous!, null),
+                      TweenAnimationBuilder<double>(
+                        key: ValueKey(current.id),
+                        tween: Tween<double>(begin: 0, end: 1),
+                        duration: const Duration(milliseconds: 150),
+                        curve: Curves.easeOut,
+                        onEnd: _onFadeEnd,
+                        builder:
+                            (
+                              BuildContext context,
+                              double opacity,
+                              Widget? child,
+                            ) => Opacity(opacity: opacity, child: child),
+                        child: _preview(current, videoCover),
+                      ),
+                    ],
                   ),
                 ),
                 AnimatedOpacity(
