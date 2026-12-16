@@ -10,8 +10,17 @@
 
 # Language and Platform Support
 
-- **English**, **简体中文**, **繁体中文**, **日本語**, **한국어**
+- **English**, **简体中文**, **繁體中文**, **日本語**, **한국어**
 - **Windows**, **Linux**, **macOS**
+
+# Download
+
+<p align="center">
+  <a href="https://apps.microsoft.com/store/detail/9PF8PV2QJ60N"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get OncePower from Microsoft Store" height="56"></a>
+</p>
+
+- **Microsoft Store (Windows)**: [OncePower - Microsoft Store](https://apps.microsoft.com/store/detail/9PF8PV2QJ60N)
+- **GitHub Releases**: Windows installer, Linux packages, and macOS (Intel / Apple Silicon) DMGs
 
 # Quick Start
 

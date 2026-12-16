@@ -13,6 +13,15 @@
 - **English**、**简体中文**、**繁体中文**、**日本語**、**한국어**
 - **Windows**、**Linux**、**macOS**
 
+# 下载
+
+<p align="center">
+  <a href="https://apps.microsoft.com/store/detail/9PF8PV2QJ60N"><img src="https://get.microsoft.com/images/zh-cn%20dark.svg" alt="从 Microsoft Store 获取 OncePower" height="56"></a>
+</p>
+
+- **Microsoft Store（Windows）**：[OncePower - Microsoft Store](https://apps.microsoft.com/store/detail/9PF8PV2QJ60N)
+- **GitHub Releases**：Windows 安装包、Linux 安装包以及 macOS（Intel / Apple Silicon）安装包
+
 # 快速上手
 
 目录：[基本操作](#基本操作)、[替换和保留模式](#替换和保留模式)、[CSV 文件命名](#csv-文件命名)、[影视重命名](#影视重命名)、[高级模式](#高级模式)、[整理模式](#整理模式)
